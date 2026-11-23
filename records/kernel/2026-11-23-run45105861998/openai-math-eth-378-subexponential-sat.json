@@ -1,0 +1,29 @@
+{
+  "schema": "coresearcher.kernel-record/v1",
+  "target": "openai-math-eth-378-subexponential-sat",
+  "kind": "comparator",
+  "source": {},
+  "file_sha256": "",
+  "toolchain": "",
+  "lean_version": "",
+  "mathlib_rev": "",
+  "theorems": [],
+  "axioms_by_theorem": {},
+  "axioms": [],
+  "permitted_axioms": [
+    "propext",
+    "Quot.sound",
+    "Classical.choice"
+  ],
+  "wall_time_s": 0.0,
+  "exit_code": null,
+  "result": "BLOCKED",
+  "reasons": [
+    "the job ended (cancelled or out of time) before it wrote a record; no verdict on the proof"
+  ],
+  "status": "NOT_KERNEL_CHECKED",
+  "kernel_log": "openai-math-eth-378-subexponential-sat.log",
+  "kernel_log_sha256": "cb184af3c80eb28dea23a4db9878a098ecbc72e1e6bf28487565c935523952f0",
+  "checked_by": "https://github.com/Fundacion-de-Neurociencias/coresearcher/actions/runs/45105861998",
+  "date": "2026-11-23T05:50:28Z"
+}

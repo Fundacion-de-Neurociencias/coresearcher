@@ -14,10 +14,10 @@ existing knowledge without generating true discovery.
 """
 
 import json
-from pathlib import Path
-from typing import Dict, List, Optional
 from dataclasses import dataclass, field
 from datetime import datetime
+from pathlib import Path
+from typing import Dict, List
 
 # Security tier: PRIVATE — DO NOT MODIFY
 # See python/_tiers.py for classification
@@ -78,53 +78,53 @@ class DiscoveryBenchmark:
       ↓
       Novel Discovery
     """
-    
+
     DISCOVERY_PATTERNS = {
         # Type A: Direct rephrasing - just restating claims
         "direct_rephrase": [
             "predicts", "associated with", "diagnoses", "treats",
             "causes", "increases", "decreases"
         ],
-        
+
         # Type B: Literature synthesis - known combinations
         "synthesis_patterns": [
             "combined with", "together with", "in combination",
             "alongside", "co-occurs"
         ],
-        
+
         # Type C: Novel inference - unstated connections
         "novel_inference": [
             "mediator", "mechanism", "synergistic", "threshold effect",
             "compensatory", "feedback loop", "emergent property",
             "hidden variable", "moderator", "confounder"
         ],
-        
+
         # Type D: Potential discovery - fundamental reframing
         "discovery_patterns": [
             "what if", "instead of", "rather than", "inverse",
             "reverse causality", "protective response", "adaptation",
             "paradigm shift", "fundamentally", "novel pathway"
         ],
-        
+
         # Cross-domain indicators (boosts C/D)
         "cross_domain": [
             "between", "links", "connects", "mediates",
             "bridges", "transfers", "translates"
         ],
-        
+
         # Mechanism depth indicators
         "mechanism_depth": [
             "mechanism", "pathway", "cascade", "signaling",
             "regulatory", "feedback", "network", "loop", "process"
         ]
     }
-    
+
     def __init__(self):
         self.benchmark_dir = Path("evaluation/benchmarks")
         self.results_dir = Path("evaluation/results")
         self.benchmark_dir.mkdir(parents=True, exist_ok=True)
         self.results_dir.mkdir(parents=True, exist_ok=True)
-    
+
     def evaluate_discovery(
         self,
         question: str,
@@ -141,18 +141,18 @@ class DiscoveryBenchmark:
             BenchmarkReport with metrics for each hypothesis
         """
         results = []
-        
+
         for hyp in generated_hypotheses:
             statement = hyp.get("statement", "")
             hyp_id = hyp.get("id", "unknown")
-            
+
             # Calculate metrics
             metrics = self._calculate_metrics(statement, hyp)
             novelty_class = self._classify_novelty(metrics, statement)
-            
+
             # Build rationale
             rationale = self._build_rationale(statement, metrics, novelty_class)
-            
+
             result = DiscoveryResult(
                 hypothesis_id=hyp_id,
                 question=question,
@@ -160,7 +160,7 @@ class DiscoveryBenchmark:
                 rationale=rationale
             )
             results.append(result)
-        
+
         # Summary statistics
         summary = {
             "total_hypotheses": len(results),
@@ -175,7 +175,7 @@ class DiscoveryBenchmark:
             "discovery_hypotheses": [r.hypothesis_id for r in results if r.metrics.novelty_class in ["C", "D"]],
             "breakthrough_potential": any(r.metrics.novelty_class == "D" for r in results),
         }
-        
+
         return BenchmarkReport(
             benchmark_name="discovery_benchmark",
             question=question,
@@ -183,36 +183,36 @@ class DiscoveryBenchmark:
             results=results,
             summary=summary
         )
-    
+
     def _calculate_metrics(self, statement: str, hyp: Dict) -> DiscoveryMetrics:
         """Calculate detailed metrics for a hypothesis."""
         stmt_lower = statement.lower()
-        
+
         # Check for direct claim rephrasing (Type A)
         direct_matches = sum(1 for p in self.DISCOVERY_PATTERNS["direct_rephrase"] if p in stmt_lower)
-        
+
         # Check for synthesis patterns (Type B)
         synthesis_matches = sum(1 for p in self.DISCOVERY_PATTERNS["synthesis_patterns"] if p in stmt_lower)
-        
+
         # Check for novel inference patterns (Type C/D)
         inference_matches = sum(1 for p in self.DISCOVERY_PATTERNS["novel_inference"] if p in stmt_lower)
         discovery_matches = sum(1 for p in self.DISCOVERY_PATTERNS["discovery_patterns"] if p in stmt_lower)
         cross_domain_matches = sum(1 for p in self.DISCOVERY_PATTERNS["cross_domain"] if p in stmt_lower)
-        
+
         # Mechanism depth
         mechanism_depth = sum(1 for p in self.DISCOVERY_PATTERNS["mechanism_depth"] if p in stmt_lower)
-        
+
         # Surprise factor: based on unexpected framing
         surprise_indicators = [
             "inverse", "reverse", "protective", "adaptive", "paradigm",
             "contrary", "unexpected", "counterintuitive", "novel"
         ]
         surprise_score = sum(1 for p in surprise_indicators if p in stmt_lower) / len(surprise_indicators)
-        
+
         # Validation path clarity
         validation_indicators = ["test", "validate", "experiment", "measure", "observe", "trial"]
         validation_score = min(1.0, sum(1 for p in validation_indicators if p in stmt_lower) / 3.0)
-        
+
         # Calculate scores
         if direct_matches > 0 and synthesis_matches == 0:
             # Type A: Direct rephrasing
@@ -231,7 +231,7 @@ class DiscoveryBenchmark:
             # Default to synthesis
             novelty_score = 0.4
             inference_score = 0.2
-        
+
         return DiscoveryMetrics(
             novelty_score=novelty_score,
             inference_score=inference_score,
@@ -242,27 +242,27 @@ class DiscoveryBenchmark:
             surprise_factor=surprise_score,
             validation_path_clarity=validation_score
         )
-    
+
     def _classify_novelty(self, metrics: DiscoveryMetrics, statement: str) -> str:
         """Classify hypothesis novelty type based on patterns and scores."""
         stmt_lower = statement.lower() if statement else ""
-        
+
         # Type D: Discovery patterns (most novel) - fundamental reframing
-        discovery_keywords = ["what if", "instead of", "rather than", "inverse", 
+        discovery_keywords = ["what if", "instead of", "rather than", "inverse",
                               "reverse causality", "protective", "adaptation", "reframes"]
         has_discovery_reframing = any(kw in stmt_lower for kw in discovery_keywords)
-        
+
         # Type C: Novel inference - mediator/hidden/threshold patterns
         inference_keywords = ["mediator", "mechanism", "synergistic", "threshold",
                              "compensatory", "feedback loop", "emergent", "hidden",
                              "moderator", "confounder", "hidden mediator", "threshold-dependent"]
         has_inference = any(kw in stmt_lower for kw in inference_keywords)
-        
+
         # Type A: Direct rephrasing - direct claim language
         rephrase_keywords = ["predicts", "associated with", "diagnoses", "treats",
                             "causes", "increases", "decreases"]
         has_rephrase = any(kw in stmt_lower for kw in rephrase_keywords)
-        
+
         # Classification logic - order matters: D > C > A > B
         if has_discovery_reframing or "what if" in stmt_lower:
             return "D"
@@ -275,7 +275,7 @@ class DiscoveryBenchmark:
             if metrics.novelty_score >= 0.7:
                 return "C"
             return "B"  # Default to synthesis
-    
+
     def _build_rationale(self, statement: str, metrics: DiscoveryMetrics, novelty_class: str) -> str:
         """Build human-readable rationale for the evaluation."""
         rationales = {
@@ -285,23 +285,23 @@ class DiscoveryBenchmark:
             "D": f"Potential discovery - fundamental reframing detected (validation path: {metrics.validation_path_clarity:.2f})"
         }
         return rationales.get(novelty_class, "Unknown classification")
-    
+
     def run_standard_benchmark(self, domain: str = "neurodegeneration") -> BenchmarkReport:
         """Run the standard 10-problem discovery benchmark."""
         from ..discovery.einstein_generator import EinsteinGenerator
-        
+
         questions = self._get_benchmark_questions(domain)
-        
+
         all_results = []
         for question_data in questions:
             # Generate with Einstein Generator
             generator = EinsteinGenerator(domain=domain)
             generator.discover_anomalies()
-            
+
             # Get hypotheses for this question
             # (In real implementation, would target specific question)
             pass
-        
+
         return BenchmarkReport(
             benchmark_name="standard_discovery",
             question=f"Standard {domain} benchmark",
@@ -309,26 +309,26 @@ class DiscoveryBenchmark:
             results=[],
             summary={}
         )
-    
+
     def _get_benchmark_questions(self, domain: str) -> List[Dict]:
         """Get standard benchmark questions for domain."""
-        benchmark_files = list(self.benchmark_dir.glob(f"*.json"))
-        
+        benchmark_files = list(self.benchmark_dir.glob("*.json"))
+
         all_questions = []
         for bf in benchmark_files:
             with open(bf, 'r') as f:
                 data = json.load(f)
                 all_questions.extend(data.get("questions", []))
-        
+
         return all_questions
-    
+
     def save_report(self, report: BenchmarkReport, filename: str = None) -> Path:
         """Save benchmark report to disk."""
         if not filename:
             filename = f"discovery_benchmark_{datetime.now().strftime('%Y%m%d_%H%M%S')}.json"
-        
+
         output_path = self.results_dir / filename
-        
+
         report_data = {
             "benchmark_name": report.benchmark_name,
             "question": report.question,
@@ -355,10 +355,10 @@ class DiscoveryBenchmark:
             "summary": report.summary,
             "timestamp": report.timestamp
         }
-        
+
         with open(output_path, 'w') as f:
             json.dump(report_data, f, indent=2)
-        
+
         return output_path
 
 
@@ -386,7 +386,7 @@ def evaluate_discovery(question: str, generated_hypotheses: List[Dict]) -> Dict:
 if __name__ == "__main__":
     # Quick test
     benchmark = DiscoveryBenchmark()
-    
+
     # Sample hypotheses for testing
     test_hypotheses = [
         {
@@ -402,18 +402,18 @@ if __name__ == "__main__":
             "statement": "What if amyloid deposition is not a cause but a protective response to early-stage neurodegeneration?"
         }
     ]
-    
+
     report = benchmark.evaluate_discovery(
         "What is the relationship between amyloid and tau in Alzheimer's?",
         test_hypotheses
     )
-    
+
     print("=" * 70)
     print("DISCOVERY BENCHMARK RESULTS")
     print("=" * 70)
     print(f"\nQuestion: {report.question}")
     print(f"Total hypotheses: {report.hypotheses_evaluated}")
-    print(f"\nSummary:")
+    print("\nSummary:")
     print(f"  Type A (Rephrasing): {report.summary['type_a_count']}")
     print(f"  Type B (Synthesis): {report.summary['type_b_count']}")
     print(f"  Type C (Inference): {report.summary['type_c_count']}")

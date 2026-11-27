@@ -5,8 +5,8 @@ Scientific reputation system for claims.
 
 from __future__ import annotations
 
-from typing import Optional
 from datetime import datetime
+from typing import Optional
 
 # Security tier: PRIVATE — DO NOT MODIFY
 # See python/_tiers.py for classification
@@ -20,7 +20,7 @@ class TrustScore:
     
     Similar to PageRank/GitHub Stars but for knowledge.
     """
-    
+
     def __init__(self, claim_id: str):
         self.claim_id = claim_id
         self.support_score: float = 0.0  # Based on supporting papers
@@ -30,7 +30,7 @@ class TrustScore:
         self.evidence_score: float = 0.0  # Quality of supporting evidence
         self.community_score: float = 0.0  # Community validation
         self.last_updated: str = datetime.now().isoformat()
-    
+
     def calculate_trust_index(self) -> int:
         """
         Calculate overall trust index (0-100).
@@ -44,10 +44,10 @@ class TrustScore:
         w_reproducibility = 0.20
         w_evidence = 0.10
         w_community = 0.05
-        
+
         # Normalize contradiction (inverse)
         contradiction_penalty = (1.0 - self.contradiction_score)
-        
+
         trust = (
             w_support * self.support_score +
             w_contradiction * contradiction_penalty +
@@ -56,9 +56,9 @@ class TrustScore:
             w_evidence * self.evidence_score +
             w_community * self.community_score
         )
-        
+
         return int(trust * 100)
-    
+
     def to_dict(self) -> dict:
         """Export as dictionary."""
         return {
@@ -80,16 +80,16 @@ class ClaimTrustFramework:
     """
     Framework for calculating and managing trust scores.
     """
-    
+
     def __init__(self):
         self._scores: dict = {}
-    
+
     def get_or_create(self, claim_id: str) -> TrustScore:
         """Get existing or create new trust score."""
         if claim_id not in self._scores:
             self._scores[claim_id] = TrustScore(claim_id)
         return self._scores[claim_id]
-    
+
     def update_support(self, claim_id: str, paper_count: int, avg_quality: float = 0.5):
         """Update support score based on papers."""
         score = self.get_or_create(claim_id)
@@ -97,14 +97,14 @@ class ClaimTrustFramework:
         score.support_score = min(1.0, paper_count / 50.0)
         score.evidence_score = avg_quality
         score.last_updated = datetime.now().isoformat()
-    
+
     def update_contradictions(self, claim_id: str, contradiction_count: int, total_papers: int = 100):
         """Update contradiction score (penalty)."""
         score = self.get_or_create(claim_id)
         # Proportion of contradicting papers
         score.contradiction_score = min(1.0, contradiction_count / total_papers)
         score.last_updated = datetime.now().isoformat()
-    
+
     def update_recency(self, claim_id: str, age_days: int):
         """Update recency score (newer = better)."""
         score = self.get_or_create(claim_id)
@@ -121,14 +121,14 @@ class ClaimTrustFramework:
         else:
             score.recency_score = 0.1
         score.last_updated = datetime.now().isoformat()
-    
+
     def update_reproducibility(self, claim_id: str, replication_count: int, total_attempts: int = 100):
         """Update reproducibility score."""
         score = self.get_or_create(claim_id)
         if total_attempts > 0:
             score.reproducibility_score = min(1.0, replication_count / total_attempts)
         score.last_updated = datetime.now().isoformat()
-    
+
     def get_trust_report(self, claim_id: str) -> dict:
         """Get complete trust report for a claim."""
         score = self.get_or_create(claim_id)
@@ -143,7 +143,7 @@ class KnowledgeHierarchy:
     """
     The epistemic hierarchy of scientific knowledge.
     """
-    
+
     LEVELS = [
         "Observation",      # Raw data point
         "Evidence",         # Structured support
@@ -152,7 +152,7 @@ class KnowledgeHierarchy:
         "ConsensusClaim",   # Community-agreed claim
         "Theory",           # Explanatory framework
     ]
-    
+
     @staticmethod
     def next_level(current: str) -> Optional[str]:
         """Get next level in hierarchy."""
@@ -161,7 +161,7 @@ class KnowledgeHierarchy:
             return KnowledgeHierarchy.LEVELS[idx + 1] if idx + 1 < len(KnowledgeHierarchy.LEVELS) else None
         except ValueError:
             return None
-    
+
     @staticmethod
     def level_requirements(level: str) -> dict:
         """Get requirements to reach a knowledge level."""
@@ -193,27 +193,27 @@ if __name__ == "__main__":
     print("=" * 70)
     print("Claim Trust Framework")
     print("=" * 70)
-    
+
     framework = ClaimTrustFramework()
-    
+
     # Simulate trust calculation for pTau217 claim
     framework.update_support("CLAIM-000001", paper_count=38, avg_quality=0.89)
     framework.update_contradictions("CLAIM-000001", contradiction_count=2, total_papers=100)
     framework.update_recency("CLAIM-000001", age_days=180)
     framework.update_reproducibility("CLAIM-000001", replication_count=15)
-    
+
     report = framework.get_trust_report("CLAIM-000001")
-    
-    print(f"\nClaim: CLAIM-000001")
+
+    print("\nClaim: CLAIM-000001")
     print(f"Trust Index: {report['trust_index']}/100")
     print("\nBreakdown:")
     for key, value in report['breakdown'].items():
         print(f"  {key}: {value:.2f}")
-    
+
     print("\n" + "=" * 70)
     print("Knowledge Hierarchy")
     print("=" * 70)
-    
+
     for level in KnowledgeHierarchy.LEVELS:
         reqs = KnowledgeHierarchy.level_requirements(level)
         if reqs:

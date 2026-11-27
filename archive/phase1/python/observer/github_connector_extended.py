@@ -5,13 +5,12 @@ Maps GitHub evidence to ScientificArtifact objects.
 
 from __future__ import annotations
 
+import json
 import re
 import subprocess
-import json
-from typing import List, Dict, Optional
-from pathlib import Path
+from typing import Dict, List, Optional
 
-from observer.scientific_artifact import ScientificArtifact, Contributor
+from observer.scientific_artifact import Contributor, ScientificArtifact
 
 
 def gh_json(cmd: List[str]) -> Dict:

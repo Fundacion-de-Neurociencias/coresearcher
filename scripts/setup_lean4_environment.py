@@ -6,11 +6,10 @@ the official elan toolchain setup, verifies the compiler binary, and configures
 the local mathlib lake workspace for CoResearcher.
 """
 
-import sys
-import os
+import platform
 import shutil
 import subprocess
-import platform
+import sys
 
 
 def check_lean_installation() -> dict:

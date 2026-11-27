@@ -5,11 +5,10 @@ Extracts scientific network signals from ScientificArtifact objects.
 
 from __future__ import annotations
 
-from typing import List, Dict, Set
-from collections import defaultdict
+from typing import Dict, List, Set
 
 from observer.scientific_artifact import ScientificArtifact
-from observer.scientific_network import ScientificNetwork, NetworkNode, NetworkEdge
+from observer.scientific_network import NetworkEdge, NetworkNode, ScientificNetwork
 
 
 def _standard_tokens(text: str) -> Set[str]:

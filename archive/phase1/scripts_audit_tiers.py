@@ -31,7 +31,7 @@ from typing import List, Tuple
 
 # Ensure we can import _tiers
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "python"))
-from _tiers import MODULE_TIERS, get_tier, is_private
+from _tiers import get_tier
 
 REPO_ROOT = Path(__file__).resolve().parent.parent
 PYTHON_DIR = REPO_ROOT / "python"
@@ -240,7 +240,7 @@ def print_report(results: dict):
     # Summary
     critical = len(results["private_import_violations"]) + len(results["public_docs_private_content"])
     warnings = len(results["annotations_missing"]) + len(results["annotations_mismatch"])
-    
+
     print(f"\n{'=' * 70}")
     if critical > 0:
         print(f"  RESULT: FAIL ({critical} critical violation(s))")
@@ -249,7 +249,7 @@ def print_report(results: dict):
         print(f"  RESULT: WARNING ({warnings} warning(s))")
         sys.exit(1)
     else:
-        print(f"  RESULT: PASS - All tiers properly enforced")
+        print("  RESULT: PASS - All tiers properly enforced")
         sys.exit(0)
 
 

@@ -7,12 +7,13 @@ Executes the universal latent discovery engine across 4 completely distinct scie
 4. Marine Ecology (Ocean Temperature & Upwelling Nutrients)
 """
 
-import sys
 import logging
-from rich.console import Console
-from rich.table import Table
-from rich.panel import Panel
+import sys
+
 from rich import box
+from rich.console import Console
+from rich.panel import Panel
+from rich.table import Table
 
 # Ensure UTF-8 output on Windows console
 if sys.platform == "win32":

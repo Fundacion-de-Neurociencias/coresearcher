@@ -4,9 +4,9 @@ Formal adversarial cross-examination and Bayesian adjudication between incompati
 (e.g., Amyloid-first vs Tau-first vs Vascular-first vs Neuroinflammation-first).
 """
 
-from dataclasses import dataclass, field
-from typing import List, Dict, Any, Optional
 import uuid
+from dataclasses import dataclass
+from typing import Any, Dict, Optional
 
 
 @dataclass

@@ -9,26 +9,24 @@ Tests:
 5. Verify API endpoints via FastAPI TestClient.
 """
 
-import sys
 import os
+import sys
 
 root_dir = os.path.abspath(os.path.join(os.path.dirname(__file__), ".."))
 if root_dir not in sys.path:
     sys.path.insert(0, root_dir)
 
-from python.discovery.grounded_search_sensor import (
-    GroundedSearchSensor,
-    PaperAgentMCPAdapter,
-)
-from python.discovery.reality_contact_score import RealityContactLevel
-from fastapi.testclient import TestClient
+
 from api.server import app
 from api.testing import authenticated_client
+from python.discovery.grounded_search_sensor import (
+    GroundedSearchSensor,
+)
 
 
 def test_mcp_adapter_query():
     print("--- 1. Testing GroundedSearchSensor.query_paper_agents ---")
-    
+
     # Query for genomics / AlphaGenome
     genomics_agents = GroundedSearchSensor.query_paper_agents("genomics variant pathogenicity")
     assert len(genomics_agents) >= 1, "Expected at least 1 agent for genomics query"
@@ -59,7 +57,7 @@ def test_mcp_adapter_query():
 
 def test_mcp_adapter_execution():
     print("\n--- 2. Testing GroundedSearchSensor.execute_paper_agent_method ---")
-    
+
     # Execute AlphaGenome score_genetic_perturbation
     variant_args = {
         "target_gene": "TYK2",

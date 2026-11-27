@@ -10,11 +10,11 @@ scientific claim stated in natural language mathematical prose.
 
 from __future__ import annotations
 
-import re
 import hashlib
-from enum import Enum
-from typing import Dict, List, Optional, Any, Tuple
+import re
 from dataclasses import dataclass, field
+from enum import Enum
+from typing import Any, Dict, List, Optional
 
 
 class DriftType(str, Enum):

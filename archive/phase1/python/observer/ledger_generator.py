@@ -5,13 +5,12 @@ Generates Scientific Activity Ledger from artifacts and workstreams.
 
 from __future__ import annotations
 
-from datetime import datetime
-from typing import List, Dict, Optional
+from typing import List
 
+from observer.intellectual_extractor import GateVerdict, build_extraction_prompt, run_cheap_gate
 from observer.scientific_artifact import ScientificArtifact
-from observer.scientific_ledger import ScientificLedger, LedgerWorkstream, LedgerContributor
+from observer.scientific_ledger import LedgerContributor, LedgerWorkstream, ScientificLedger
 from observer.workstream_resolver import infer_workstreams
-from observer.intellectual_extractor import run_cheap_gate, GateVerdict, build_extraction_prompt
 
 
 def build_ledger(artifacts: List[ScientificArtifact], ledger_id: str, name: str = "", description: str = "") -> ScientificLedger:

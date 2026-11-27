@@ -26,10 +26,9 @@ from __future__ import annotations
 import enum
 import hashlib
 import json
-import math
 import time
 from dataclasses import dataclass, field
-from typing import Any, Dict, List, Optional, Tuple
+from typing import Any, Dict, List, Optional
 
 from python.observer.scientific_ledger import ScientificLedger
 

@@ -20,9 +20,8 @@ spending compute or human time on formal Lean 4 derivations.
 from __future__ import annotations
 
 import enum
-import hashlib
 from dataclasses import dataclass, field
-from typing import Any, Callable, Dict, List, Optional, Set, Tuple
+from typing import Any, Callable, Dict, List, Optional
 
 
 class ElementaryRule(enum.Enum):

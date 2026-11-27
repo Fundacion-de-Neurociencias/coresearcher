@@ -4,10 +4,10 @@ Maintains an immutable public registry of fatally refuted hypotheses, the exact 
 the empirical counterexamples, and the epistemic lessons learned.
 """
 
-from dataclasses import dataclass, field
-from typing import List, Dict, Any, Optional
-from datetime import datetime, timezone
 import uuid
+from dataclasses import dataclass
+from datetime import datetime, timezone
+from typing import Any, Dict, List, Optional
 
 
 @dataclass

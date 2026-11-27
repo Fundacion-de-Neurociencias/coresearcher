@@ -5,10 +5,9 @@ Formal architectural contracts for the Scientific Knowledge Utility.
 
 from __future__ import annotations
 
-from typing import List, Dict, Optional
-from enum import Enum
-from pathlib import Path
 import json
+from pathlib import Path
+from typing import Dict, List, Optional
 
 # Security tier: PUBLIC — DO NOT MODIFY
 # See python/_tiers.py for classification
@@ -33,17 +32,17 @@ class KnowledgeProducerContract:
     - FINDING-XXXXXX
     - CONCEPT-XXXXXX
     """
-    
+
     AUTHORIZED_TYPES = ["CLAIM", "EVIDENCE", "FINDING", "CONCEPT"]
-    
+
     def __init__(self, producer_id: str, name: str):
         self.producer_id = producer_id
         self.name = name
         self.authorized_types = self.AUTHORIZED_TYPES.copy()
-    
+
     def can_produce(self, knowledge_type: str) -> bool:
         return knowledge_type.upper() in self.authorized_types
-    
+
     def produce(self, knowledge_type: str, data: dict) -> Optional[str]:
         """Produce a knowledge artifact."""
         if not self.can_produce(knowledge_type):
@@ -65,8 +64,8 @@ class KnowledgeConsumerContract:
     - predicates
     - trust thresholds
     """
-    
-    def __init__(self, 
+
+    def __init__(self,
                  consumer_id: str,
                  domain: str,
                  entities: List[str] = None,
@@ -79,10 +78,10 @@ class KnowledgeConsumerContract:
         self.predicates = predicates or []
         self.trust_threshold = trust_threshold
         self.accepted_formats = accepted_formats or ["json", "rdf"]
-        
+
         # Save contract
         self._save_contract()
-    
+
     def _save_contract(self):
         """Save consumer contract to disk."""
         contract_file = CONTRACTS_DIR / f"{self.consumer_id}_consumer.json"
@@ -96,26 +95,26 @@ class KnowledgeConsumerContract:
         }
         with open(contract_file, 'w') as f:
             json.dump(contract_data, f, indent=2)
-    
+
     def can_consume(self, finding: dict) -> bool:
         """Check if consumer can accept this finding."""
         # Check trust
         trust = finding.get("trust", 0)
         if trust < self.trust_threshold:
             return False
-        
+
         # Check entity alignment (optional filter)
         if self.entities:
             subject = finding.get("subject", "").lower()
             if subject not in [e.lower() for e in self.entities]:
                 return False
-        
+
         # Check predicate (optional filter)
         if self.predicates:
             predicate = finding.get("predicate", "").lower()
             if predicate not in [p.lower() for p in self.predicates]:
                 return False
-        
+
         return True
 
 
@@ -141,7 +140,7 @@ class KnowledgeExchangeFormat:
       "provenance": [...]
     }
     """
-    
+
     @staticmethod
     def from_finding(finding: dict, trust_report: dict = None, consensus: str = None) -> dict:
         """Convert a finding to exchange format."""
@@ -157,7 +156,7 @@ class KnowledgeExchangeFormat:
             "p_value": finding.get("p_value"),
             "provenance": finding.get("derivedFrom", []),
         }
-    
+
     @staticmethod
     def from_claim(claim: dict, trust_report: dict = None, consensus: str = None) -> dict:
         """Convert a claim to exchange format."""
@@ -215,24 +214,24 @@ class DSLRegistry:
     
     Maps domains to their consumers.
     """
-    
+
     _consumers: Dict[str, KnowledgeConsumerContract] = {
         "neurodiagnoses": NEURODIAGNOSES_CONSUMER,
         "medicalia": MEDICALIA_CONSUMER,
         "geneforge": GENEFORGE_CONSUMER,
         "vademecum": VADEMECUM_CONSUMER,
     }
-    
+
     @classmethod
     def get_consumer(cls, domain: str) -> Optional[KnowledgeConsumerContract]:
         """Get consumer by domain."""
         return cls._consumers.get(domain)
-    
+
     @classmethod
     def register_consumer(cls, consumer: KnowledgeConsumerContract):
         """Register a new consumer."""
         cls._consumers[consumer.consumer_id] = consumer
-    
+
     @classmethod
     def list_consumers(cls) -> List[str]:
         """List all registered consumers."""
@@ -247,18 +246,18 @@ if __name__ == "__main__":
     print("=" * 70)
     print("Knowledge Contracts - Sprint 16")
     print("=" * 70)
-    
+
     print("\nDeclared Consumers:")
     for domain, consumer in DSLRegistry._consumers.items():
         print(f"\n  {domain}:")
         print(f"    Domain: {consumer.domain}")
         print(f"    Trust Threshold: {consumer.trust_threshold}")
         print(f"    Entities: {consumer.entities[:3] if consumer.entities else 'any'}...")
-    
+
     print("\n" + "=" * 70)
     print("Knowledge Exchange Format")
     print("=" * 70)
-    
+
     sample_finding = {
         "id": "FIND-000001",
         "subject": "ptau217",
@@ -268,7 +267,7 @@ if __name__ == "__main__":
         "effect_size": 0.78,
         "p_value": 0.001,
     }
-    
+
     exchange = KnowledgeExchangeFormat.from_finding(sample_finding)
-    print(f"\nSample Exchange Format:")
+    print("\nSample Exchange Format:")
     print(json.dumps(exchange, indent=2))

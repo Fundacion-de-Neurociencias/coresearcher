@@ -20,11 +20,11 @@ Ataque principal:
 Criterio:
   OED sobrevive solo si resiste control por complejidad y auditoría de clasificación.
 """
-import sys
 import json
-from pathlib import Path
+import sys
 from datetime import datetime, timezone
-from typing import Dict, Any, List
+from pathlib import Path
+from typing import Any, Dict, List
 
 project_root = Path(__file__).resolve().parent.parent
 

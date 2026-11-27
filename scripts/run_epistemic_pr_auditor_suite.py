@@ -10,20 +10,20 @@ Simulates realistic Pull Requests on scientific codebases and audits them for:
 
 import sys
 from pathlib import Path
+
 from rich.console import Console
-from rich.table import Table
 from rich.panel import Panel
+from rich.table import Table
 
 # Add repository root to path
 ROOT_DIR = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT_DIR))
 
 from python.discovery.epistemic_pr_auditor import (
-    ScientificEpistemicPRAuditor,
-    PullRequestDiffSnapshot,
     FileDiffChunk,
-    ReviewSeverity,
-    OverallRecommendation
+    OverallRecommendation,
+    PullRequestDiffSnapshot,
+    ScientificEpistemicPRAuditor,
 )
 
 console = Console(force_terminal=True, legacy_windows=False)

@@ -3,13 +3,14 @@
 SPRINT 60C: Master pipeline to run full trajectory reconstruction.
 Orchestrates extract -> classify -> link -> reconstruct -> evaluate.
 """
+import argparse
 import json
 import os
-import sys
-import argparse
 import subprocess
+import sys
 from datetime import datetime
 from typing import Dict
+
 
 def run_command(cmd: str, description: str) -> bool:
     """Run a shell command and report success/failure."""
@@ -17,13 +18,13 @@ def run_command(cmd: str, description: str) -> bool:
     print(f"STEP: {description}")
     print(f"{'='*60}")
     print(f"Command: {cmd}")
-    
+
     result = subprocess.run(cmd, shell=True, capture_output=True, text=True)
-    
+
     print(result.stdout)
     if result.stderr:
         print(result.stderr)
-    
+
     if result.returncode != 0:
         print(f"FAILED: {description}")
         return False
@@ -33,10 +34,10 @@ def run_command(cmd: str, description: str) -> bool:
 
 def run_sprint60c_pipeline(repo: str, output_dir: str, token: str = None) -> Dict:
     """Run full SPRINT 60C pipeline on a repository."""
-    
+
     # Create output directory
     os.makedirs(output_dir, exist_ok=True)
-    
+
     # Define pipeline steps
     repo_safe = repo.replace("/", "_")
     token_arg = f"--token {token}" if token else ""
@@ -67,46 +68,46 @@ def run_sprint60c_pipeline(repo: str, output_dir: str, token: str = None) -> Dic
             "output": f"{output_dir}/evaluation_report.json"
         }
     ]
-    
+
     results = {
         "repository": repo,
         "pipeline_run_at": datetime.utcnow().isoformat() + "Z",
         "steps": [],
         "success": True
     }
-    
+
     for step in steps:
         success = run_command(step["cmd"], step["name"])
-        
+
         step_result = {
             "name": step["name"],
             "success": success,
             "output": step["output"]
         }
         results["steps"].append(step_result)
-        
+
         if not success:
             results["success"] = False
             print(f"\nPipeline stopped at: {step['name']}")
             break
-    
+
     # Save pipeline results
     results_path = os.path.join(output_dir, "pipeline_results.json")
     with open(results_path, "w") as f:
         json.dump(results, f, indent=2)
-    
+
     print(f"\n{'='*60}")
-    print(f"PIPELINE SUMMARY")
+    print("PIPELINE SUMMARY")
     print(f"{'='*60}")
     print(f"Repository: {repo}")
     print(f"Status: {'SUCCESS' if results['success'] else 'FAILED'}")
     print(f"Results: {results_path}")
-    
+
     if results["success"]:
         print("\nSPRINT 60C pipeline completed successfully")
     else:
         print("\nSPRINT 60C pipeline failed")
-    
+
     return results
 
 def main():
@@ -114,17 +115,17 @@ def main():
     parser.add_argument("--repo", required=True, help="Repository in format owner/repo")
     parser.add_argument("--output", default=None, help="Output directory (default: data/trajectories/{repo})")
     parser.add_argument("--token", help="GitHub token (optional)")
-    
+
     args = parser.parse_args()
-    
+
     # Set default output directory
     if not args.output:
         repo_safe = args.repo.replace("/", "_")
         args.output = f"data/trajectories/{repo_safe}"
-    
+
     # Run pipeline
     results = run_sprint60c_pipeline(args.repo, args.output, args.token)
-    
+
     sys.exit(0 if results["success"] else 1)
 
 if __name__ == "__main__":

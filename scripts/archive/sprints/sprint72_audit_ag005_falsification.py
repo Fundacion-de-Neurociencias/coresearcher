@@ -20,10 +20,10 @@ Phases:
 Special rule: Creating Context Engine / Context Graph / Memory Layer /
 Knowledge Layer is FORBIDDEN during this audit.
 """
-import json
 import datetime
+import json
 from pathlib import Path
-from typing import Any, Dict, List
+from typing import Any, Dict
 
 PROJECT_ROOT = Path(__file__).resolve().parent.parent
 
@@ -517,7 +517,7 @@ def main():
     print(f"\nFASE 1: {len(phase1['hypotheses'])} hypothesis competidoras (A-E, sin privilegios)")
     print(f"FASE 2: Counterfactual replay — {phase2['summary']}")
     print(f"  → BA-002 (Behavior-as-Text): {[c['classification'] for c in phase2['cases'] if c['id'] == 'BA-002'][0]}")
-    print(f"FASE 3: 3 configuraciones teóricas analizadas (A/B/C)")
+    print("FASE 3: 3 configuraciones teóricas analizadas (A/B/C)")
     print(f"FASE 4: Compression ratio (MD líneas): {phase4['compression_ratio_md_lines']} — Verdict: {phase4['verdict'][:80]}...")
     print(f"FASE 5: {phase5['overall_status'][:100]}")
     print(f"\nVEREDICTO FINAL: {verdict['verdict']}")

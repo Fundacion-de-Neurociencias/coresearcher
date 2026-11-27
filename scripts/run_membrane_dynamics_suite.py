@@ -9,28 +9,27 @@ Tests:
 """
 
 import sys
-import os
 from pathlib import Path
 
 # Ensure repo root is on sys.path
 REPO_ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(REPO_ROOT))
 
+
+from api.server import app
+from api.testing import authenticated_client
+from python.discovery.failure_engine import DuhemQuineBlameType
 from python.discovery.membrane_dynamics_auditor import (
-    MembraneLipidSpecies,
-    ForceFieldArchetype,
-    PressureCouplingScheme,
-    TargetMembraneSystem,
     BiophysicalBlameTarget,
     BiophysicalContractBuilder,
     BiophysicalDuhemQuineAuditor,
+    ForceFieldArchetype,
     MembraneInvariantVerifier,
+    MembraneLipidSpecies,
     MembraneSimulationObservables,
+    PressureCouplingScheme,
+    TargetMembraneSystem,
 )
-from python.discovery.failure_engine import DuhemQuineBlameType
-from fastapi.testclient import TestClient
-from api.server import app
-from api.testing import authenticated_client
 
 
 def test_contract_construction():

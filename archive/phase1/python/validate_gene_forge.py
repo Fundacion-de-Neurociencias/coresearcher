@@ -4,13 +4,12 @@ Validates whether the Observer reconstructs scientific reality.
 """
 
 import sys
-import json
+
 sys.path.insert(0, '.')
 
-from observer.git_scanner import extract_commit_messages, reconstruct_ledger
 from observer.evidence_extractor import extract_evidence, group_scientific_evidence
+from observer.git_scanner import extract_commit_messages
 from observer.ledger_generator import generate_ledger
-from pathlib import Path
 
 REPO_PATH = "agents/gene-forge-tmp"
 
@@ -37,6 +36,7 @@ print(f"   Objectives inferred: {len(objectives)}")
 # Step 4: Infer artifacts
 print("\n4. Inferring artifacts...")
 import subprocess
+
 result = subprocess.run(
     ["git", "tag"],
     cwd=REPO_PATH,
@@ -123,12 +123,12 @@ with open("artifacts/gene_forge_validation_report.md", "w", encoding="utf-8") as
 print("\n" + "=" * 70)
 print("VALIDATION REPORT SAVED")
 print("=" * 70)
-print(f"- artifacts/gene_forge_validation_report.md")
+print("- artifacts/gene_forge_validation_report.md")
 
 # Print summary
 print("\n## Summary")
-print(f"| Metric | Value |")
-print(f"|--------|-------|")
+print("| Metric | Value |")
+print("|--------|-------|")
 print(f"| Commits analyzed | {len(commits)} |")
 print(f"| Scientific evidence | {len(evidence.get('scientific', []))} |")
 print(f"| Engineering evidence | {len(evidence.get('engineering', []))} |")

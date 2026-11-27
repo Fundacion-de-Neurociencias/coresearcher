@@ -4,15 +4,14 @@ Implements Epistemic Tree Search (ETS) over candidate reasoning paths, scoring t
 by mathematical Discovery Value (DV) and state-space Ω exclusion rather than text token likelihood.
 """
 
-from dataclasses import dataclass, field
-from typing import List, Dict, Any, Optional
 import uuid
+from dataclasses import dataclass
+from typing import Any, Dict, List, Optional
 
 from python.discovery.epistemic_trajectory import (
-    ExplanationLevel,
-    Constraint,
-    RivalHypothesis,
     DecomposedDiscoveryValue,
+    ExplanationLevel,
+    RivalHypothesis,
 )
 from python.discovery.scientific_logic import AuxiliaryAssumption, FormalImplication
 from python.discovery.state_space import StateSpaceOmega
@@ -213,12 +212,12 @@ class EpistemicTreeSearch:
 
         # Physical Court Audit on winning candidate
         from python.discovery.physical_theorem_court import (
-            PhysicalCoherenceCourt,
+            CourtVerdict,
+            DeductionRule,
             PhysicalClaimSpec,
+            PhysicalCoherenceCourt,
             ProofDependencyDAG,
             ProofLemmaNode,
-            DeductionRule,
-            CourtVerdict
         )
 
         court = PhysicalCoherenceCourt()

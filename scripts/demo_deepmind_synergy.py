@@ -6,9 +6,8 @@ Demonstrates:
 3. Multi-Expert Blinded Reliability & Hallucination Elimination Audit
 """
 
-import sys
 import os
-import json
+import sys
 
 if sys.stdout.encoding != 'utf-8':
     try:
@@ -20,7 +19,6 @@ root_dir = os.path.abspath(os.path.join(os.path.dirname(__file__), ".."))
 if root_dir not in sys.path:
     sys.path.insert(0, root_dir)
 
-from fastapi.testclient import TestClient
 from api.server import app
 from api.testing import authenticated_client
 
@@ -36,7 +34,7 @@ def run_deepmind_synergy_demo():
     # 1. Inference-Time Epistemic Scaling (Epistemic Tree Search)
     # -------------------------------------------------------------------------
     question = "Does plasma pTau217 elevation drive longitudinal cognitive decline via connectome-mediated hub propagation, or via independent vascular/cell-intrinsic collapse?"
-    print(f"\n[1] INFERENCE-TIME EPISTEMIC SCALING (Epistemic Tree Search):")
+    print("\n[1] INFERENCE-TIME EPISTEMIC SCALING (Epistemic Tree Search):")
     print(f"    Target Question: \"{question}\"")
     print("    Searching competing scientific trajectories in test-time compute...\n")
 
@@ -85,7 +83,7 @@ def run_deepmind_synergy_demo():
     print(f"    • Target Hardware:       {recipe['instrument_type']}")
     print(f"    • Readout Metric:        {recipe['readout_metric']} (Falsification cutoff >= {recipe['falsification_cutoff']})")
     print(f"    • Hardware Constraints:  {', '.join(recipe['hardware_constraints'][:2])}")
-    print(f"\n    🧪 EMPIRICAL REAL-WORLD INGESTION:")
+    print("\n    🧪 EMPIRICAL REAL-WORLD INGESTION:")
     print(f"    • Observed Wet-Lab Mean: {ingest['observed_value']} (Cutoff: {ingest['falsification_cutoff']})")
     print(f"    • Cryptographic Hash:    {ingest['som_cryptographic_hash'][:28]}... (Deterministic SOM)")
     print(f"    • Prediction Status:     {ingest['prediction_outcome']}")

@@ -6,9 +6,8 @@ Performs real OLS regression, patient-level anomaly extraction, Duhem-Quine fail
 adversarial Constraint Court trial, and independent holdout cross-validation replication (RCS = 3).
 """
 
-import sys
 import os
-import json
+import sys
 
 if sys.stdout.encoding != 'utf-8':
     try:
@@ -20,7 +19,6 @@ root_dir = os.path.abspath(os.path.join(os.path.dirname(__file__), ".."))
 if root_dir not in sys.path:
     sys.path.insert(0, root_dir)
 
-from fastapi.testclient import TestClient
 from api.server import app
 from api.testing import authenticated_client
 
@@ -39,17 +37,17 @@ def run_empirical_demo():
     # -------------------------------------------------------------------------
     # 1. Real Data Ingestion
     # -------------------------------------------------------------------------
-    print(f"\n[1] PHYSICAL DATASET VERIFICATION & INGESTION:")
+    print("\n[1] PHYSICAL DATASET VERIFICATION & INGESTION:")
     print(f"    • File Path:       {res['dataset_file_path']}")
     print(f"    • File Size:       {res['dataset_file_size_bytes']} bytes")
     print(f"    • Total Patients:  N = {res['total_patients_loaded']} clinical subjects loaded")
-    print(f"    • Key Variables:   axis0_age, axis0_education, axis2_csf_ptau181_pg_ml, axis3_fdg_pet_mean_zscore, axis3_moca_total, clinical_ad_state")
+    print("    • Key Variables:   axis0_age, axis0_education, axis2_csf_ptau181_pg_ml, axis3_fdg_pet_mean_zscore, axis3_moca_total, clinical_ad_state")
 
     # -------------------------------------------------------------------------
     # 2. Real OLS Regression Baseline
     # -------------------------------------------------------------------------
     bm = res["baseline_model"]
-    print(f"\n[2] BASELINE EMPIRICAL REGRESSION (MoCA = β0 + β1 * pTau181):")
+    print("\n[2] BASELINE EMPIRICAL REGRESSION (MoCA = β0 + β1 * pTau181):")
     print(f"    • Predictor Variable (X): {bm['predictor']}")
     print(f"    • Target Outcome (Y):     {bm['target']}")
     print(f"    • Valid Sample Size:      n = {bm['n']} patients with complete CSF + MoCA pairs")
@@ -63,8 +61,8 @@ def run_empirical_demo():
     # -------------------------------------------------------------------------
     # 3. Patient-by-Patient Anomaly Extraction
     # -------------------------------------------------------------------------
-    print(f"\n[3] PATIENT-LEVEL ANOMALY EXTRACTION (Residuals = Observed − Predicted):")
-    print(f"    Identified real clinical outlier patients where the naive linear model fails:\n")
+    print("\n[3] PATIENT-LEVEL ANOMALY EXTRACTION (Residuals = Observed − Predicted):")
+    print("    Identified real clinical outlier patients where the naive linear model fails:\n")
     print(f"    {'Patient ID':<12} | {'Age':<4} | {'Gender':<7} | {'CSF pTau181':<12} | {'FDG-PET Z':<10} | {'Observed MoCA':<14} | {'Predicted MoCA':<15} | {'Residual':<9}")
     print("    " + "-" * 105)
     for p in res["top_anomalous_patients"]:
@@ -76,7 +74,7 @@ def run_empirical_demo():
     # 4. Duhem-Quine Failure Autopsy
     # -------------------------------------------------------------------------
     dq = res["duhem_quine_autopsy_summary"]
-    print(f"\n[4] DUHEM-QUINE FAILURE AUTOPSY:")
+    print("\n[4] DUHEM-QUINE FAILURE AUTOPSY:")
     print(f"    • Failed Naive Theory:   \"{dq['failed_naive_hypothesis']}\"")
     print(f"    • Empirical Failure Rate:{dq['empirical_failure_rate']}")
     print(f"    • Blame Allocation:      {dq['blame_attribution']}")
@@ -87,7 +85,7 @@ def run_empirical_demo():
     # 5. Emergent Invariant Constraint
     # -------------------------------------------------------------------------
     c = res["discovered_invariant_constraint"]
-    print(f"\n[5] DISCOVERED INVARIANT CONSTRAINT:")
+    print("\n[5] DISCOVERED INVARIANT CONSTRAINT:")
     print(f"    • Constraint ID:         [{c['constraint_id']}]")
     print(f"    • Formal Statement:      \"{c['formal_statement']}\"")
     print(f"    • Domain:                {c['biological_domain']}")
@@ -110,7 +108,7 @@ def run_empirical_demo():
     # 7. Independent Holdout Replication & RCS Promotion
     # -------------------------------------------------------------------------
     hr = res["holdout_replication_metrics"]
-    print(f"\n[7] INDEPENDENT HOLDOUT CROSS-VALIDATION REPLICATION (50/50 Split):")
+    print("\n[7] INDEPENDENT HOLDOUT CROSS-VALIDATION REPLICATION (50/50 Split):")
     print(f"    • Discovery Cohort Split:    n = {hr['discovery_split_sample_size']} patients")
     print(f"    • Holdout Replication Split:  n = {hr['replication_holdout_sample_size']} patients")
     print(f"    • Naive Model Holdout RMSE:   {hr['naive_holdout_rmse']} points")

@@ -23,8 +23,13 @@ import json
 import sys
 from pathlib import Path
 
-from python.discovery import biomedical_conventions, biomedical_domain, biomedical_units, formal_status
-from python.discovery import mechanistic_chain
+from python.discovery import (
+    biomedical_conventions,
+    biomedical_domain,
+    biomedical_units,
+    formal_status,
+    mechanistic_chain,
+)
 from python.discovery.formal_hypothesis import FormalHypothesisError
 from python.discovery.formal_status import FormalStatus
 

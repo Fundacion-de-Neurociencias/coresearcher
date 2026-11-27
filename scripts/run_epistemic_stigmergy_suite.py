@@ -8,27 +8,24 @@ Tests:
 """
 
 import sys
-import os
 from pathlib import Path
 
 # Ensure repo root is on sys.path
 REPO_ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(REPO_ROOT))
 
+from api.server import app
+from api.testing import authenticated_client
 from python.discovery.epistemic_stigmergy import (
-    PheromoneType,
-    EpistemicPheromone,
-    PheromoneLandscapeReport,
     EpistemicPheromoneField,
     MetaRecursiveInstrument,
     MetaRecursiveInstrumentCompiler,
-    RealityContactFirewallReport,
+    PheromoneLandscapeReport,
+    PheromoneType,
     RealityContactFirewall,
+    RealityContactFirewallReport,
 )
 from python.discovery.scientific_git_history import EpistemicGitRepo
-from fastapi.testclient import TestClient
-from api.server import app
-from api.testing import authenticated_client
 
 
 def test_pheromone_field_scanning():
@@ -105,7 +102,7 @@ def test_meta_recursive_instrument_compiler():
         key_variables=["FDG_SUVr"]
     )
     assert inst_c.executable_rules[0]["rule_type"] == "BOUNDARY_THRESHOLD"
-    print(f"  [PASS] Instrument C: default -> BOUNDARY_THRESHOLD")
+    print("  [PASS] Instrument C: default -> BOUNDARY_THRESHOLD")
 
     # Verify to_dict
     d = inst_a.to_dict()
@@ -131,7 +128,7 @@ def test_reality_contact_firewall():
     assert "BLOCKED" in report_a.rejection_reason
     assert report_a.epistemic_directive == "REJECT_PROMOTION_AND_DEMAND_PHYSICAL_BENCHMARK"
     assert report_a.som_firewall_hash.startswith("sha256:")
-    print(f"  [PASS] Firewall correctly BLOCKED RCS Level 1 theory")
+    print("  [PASS] Firewall correctly BLOCKED RCS Level 1 theory")
     print(f"  [PASS] Rejection: {report_a.rejection_reason[:60]}...")
 
     # Scenario B: Sufficient RCS (Level 3) with empirical anchors -> PASSED
@@ -144,7 +141,7 @@ def test_reality_contact_firewall():
     assert report_b.is_firewall_passed is True
     assert report_b.rejection_reason is None
     assert report_b.epistemic_directive == "PROMOTE_TO_INVARIANT_CONSTRAINT"
-    print(f"  [PASS] Firewall correctly PASSED RCS Level 3 theory with physical anchors")
+    print("  [PASS] Firewall correctly PASSED RCS Level 3 theory with physical anchors")
 
     # Scenario C: Sufficient RCS but NO empirical anchors -> BLOCKED
     report_c = RealityContactFirewall.audit_promotion_request(
@@ -154,7 +151,7 @@ def test_reality_contact_firewall():
         empirical_anchors=[]
     )
     assert report_c.is_firewall_passed is False
-    print(f"  [PASS] Firewall correctly BLOCKED: high RCS but empty anchors")
+    print("  [PASS] Firewall correctly BLOCKED: high RCS but empty anchors")
 
     # Verify to_dict
     d = report_a.to_dict()
@@ -206,7 +203,7 @@ def test_rest_api_endpoints():
     data = resp.json()
     assert data["is_firewall_passed"] is False
     assert data["epistemic_directive"] == "REJECT_PROMOTION_AND_DEMAND_PHYSICAL_BENCHMARK"
-    print(f"  [PASS] POST /api/discovery/stigmergy/audit-reality-firewall -> BLOCKED (RCS=0, no anchors)")
+    print("  [PASS] POST /api/discovery/stigmergy/audit-reality-firewall -> BLOCKED (RCS=0, no anchors)")
 
     # 4d. Audit Reality Firewall - PASS scenario
     resp = client.post("/api/discovery/stigmergy/audit-reality-firewall", json={
@@ -219,7 +216,7 @@ def test_rest_api_endpoints():
     data = resp.json()
     assert data["is_firewall_passed"] is True
     assert data["epistemic_directive"] == "PROMOTE_TO_INVARIANT_CONSTRAINT"
-    print(f"  [PASS] POST /api/discovery/stigmergy/audit-reality-firewall -> PROMOTED (RCS=2, anchored)")
+    print("  [PASS] POST /api/discovery/stigmergy/audit-reality-firewall -> PROMOTED (RCS=2, anchored)")
 
 
 def main():

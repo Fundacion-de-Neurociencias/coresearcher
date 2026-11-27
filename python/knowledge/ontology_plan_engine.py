@@ -10,13 +10,13 @@ Enforces:
 """
 
 from __future__ import annotations
+
+import copy
+import hashlib
+import uuid
 from dataclasses import dataclass, field
 from enum import Enum
-from typing import Dict, Any, List, Optional, Set, Tuple
-import hashlib
-import json
-import uuid
-import copy
+from typing import Any, Dict, List, Optional, Set, Tuple
 
 
 class AxiomType(str, Enum):

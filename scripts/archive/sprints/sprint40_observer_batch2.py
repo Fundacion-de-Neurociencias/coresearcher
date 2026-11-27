@@ -2,8 +2,10 @@
 """
 Sprint 40 - Fetch additional samples for observation batch 2
 """
-import json, subprocess
+import json
+import subprocess
 from pathlib import Path
+
 
 def fetch_issue_details(repo, number):
     r = subprocess.run(
@@ -50,7 +52,7 @@ if __name__ == '__main__':
         'nilearn/nilearn': [219, 651, 693, 2738, 2000, 3525, 589, 698, 3173, 2946],
         'bids-standard/pybids': [308, 552, 746, 840, 395, 36, 547, 100, 649, 487, 555]
     }
-    
+
     for repo, issues in candidates.items():
         repo_name = repo.replace('/', '_')
         for num in issues:

@@ -8,14 +8,12 @@ from __future__ import annotations
 import json
 import os
 import sys
-import tempfile
-from typing import Optional
 
 sys.path.insert(0, os.path.abspath(os.path.join(os.path.dirname(__file__), '..', '..')))
 
-from observer.scientific_ledger import ScientificLedger, LedgerWorkstream, LedgerContributor
 from observer.ledger_generator import build_ledger
-from observer.ledger_normalizer import normalize_for_zenodo, build_description
+from observer.ledger_normalizer import build_description, normalize_for_zenodo
+from observer.scientific_ledger import ScientificLedger
 from observer.zenodo_publisher import ZenodoPublisher
 
 
@@ -55,7 +53,7 @@ class ValidationResult:
 
 def _build_sample_ledger() -> ScientificLedger:
     """Build a minimal ledger from synthetic artifacts for testing."""
-    from observer.scientific_artifact import ScientificArtifact, Contributor
+    from observer.scientific_artifact import Contributor, ScientificArtifact
 
     artifacts = [
         ScientificArtifact(

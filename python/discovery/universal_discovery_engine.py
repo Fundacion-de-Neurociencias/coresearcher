@@ -4,13 +4,12 @@ Domain-Agnostic Causal Discovery Circuit with Pure Algorithmic Threshold Optimiz
 Executes across 4 distinct scientific fields: Neuroscience, Astronomy, Macroeconomics, and Marine Ecology.
 """
 
-from dataclasses import dataclass, field
-from typing import List, Dict, Any, Optional, Tuple
+from dataclasses import dataclass
+from typing import Any, Dict, List
+
 import numpy as np
-import scipy.stats as stats
 import pandas as pd
-import uuid
-import os
+import scipy.stats as stats
 
 
 @dataclass
@@ -88,10 +87,10 @@ class UniversalLatentDiscoveryEngine:
         """Loads real patient data from disk (metaboad_atn_processed.csv)."""
         file_path = r"C:\Users\usuario\Neurodiagnoses Ecosystem\data\metaboad_atn_processed.csv"
         df = pd.read_csv(file_path).dropna(subset=["axis3_moca_total", "axis2_csf_ptau181_pg_ml"])
-        
+
         x = df["axis2_csf_ptau181_pg_ml"].values.astype(float)
         y = df["axis3_moca_total"].values.astype(float)
-        
+
         # Replace NaN in FDG with mean for complete analysis
         pet_raw = df["axis3_fdg_pet_mean_zscore"].fillna(df["axis3_fdg_pet_mean_zscore"].mean()).values.astype(float)
         edu_raw = df["axis0_education"].fillna(df["axis0_education"].mean()).values.astype(float)
@@ -126,7 +125,7 @@ class UniversalLatentDiscoveryEngine:
         mass_baryonic = np.random.uniform(9.0, 11.5, n)  # log10 M_sun
         halo_scale_radius = np.random.uniform(5.0, 35.0, n)  # kpc
         gas_fraction = np.random.uniform(0.05, 0.40, n)
-        
+
         # True physics: v_rot depends heavily on halo scale radius (dark matter potential well)
         # Naive Keplerian v_baryonic = sqrt(G*M/R) fails if DM halo scale is neglected
         v_rot = 40.0 + 8.5 * (mass_baryonic - 9.0) + 4.2 * halo_scale_radius + np.random.normal(0, 8.0, n)

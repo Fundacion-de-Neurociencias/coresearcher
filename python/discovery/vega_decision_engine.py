@@ -24,15 +24,11 @@ from __future__ import annotations
 
 import enum
 import hashlib
-import json
 import math
-import os
 import re
 import time
-from dataclasses import dataclass, field
-from typing import Any, Dict, List, Optional, Set, Tuple
-
-import numpy as np
+from dataclasses import dataclass
+from typing import Any, Dict, List
 
 from python.observer.scientific_ledger import ScientificLedger
 

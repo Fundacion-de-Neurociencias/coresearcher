@@ -5,9 +5,9 @@ Audits research outputs across 4 formal axes: Modus Tollens validity, Marr non-c
 SOM cryptographic lineage, and anti-circularity.
 """
 
-from dataclasses import dataclass, field
-from typing import List, Dict, Any, Optional
 import uuid
+from dataclasses import dataclass
+from typing import Any, Dict, List
 
 
 @dataclass

@@ -4,9 +4,9 @@ Evaluates hypotheses and invariant constraints across the 3 substrate tiers:
 Dry (Synthetic Worlds) -> Damp (Surrogate Oracles) -> Wet (Real Physical / Clinical Data).
 """
 
+from dataclasses import dataclass
 from enum import Enum
-from dataclasses import dataclass, field
-from typing import List, Dict, Any, Optional
+from typing import Any, Dict, List, Optional
 
 
 class SubstrateTier(str, Enum):

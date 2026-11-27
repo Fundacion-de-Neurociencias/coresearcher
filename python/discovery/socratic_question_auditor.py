@@ -27,12 +27,10 @@ from __future__ import annotations
 import enum
 import hashlib
 import json
-import math
-import os
 import re
 import time
 from dataclasses import dataclass, field
-from typing import Any, Dict, List, Optional, Set, Tuple
+from typing import Any, Dict, List, Optional, Tuple
 
 from python.observer.scientific_ledger import ScientificLedger
 
@@ -362,7 +360,7 @@ class SocraticQuestionAuditor:
         counters.append(
             CounterQuestion(
                 counter_id=f"{q_id}-CQ{idx}",
-                formulation=f"Under what physiological or environmental boundary conditions does the hypothesized effect completely disappear or invert?",
+                formulation="Under what physiological or environmental boundary conditions does the hypothesized effect completely disappear or invert?",
                 epistemic_angle="BOUNDARY_CONDITION",
                 expected_delta_omega=0.80,
             )

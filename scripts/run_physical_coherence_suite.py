@@ -5,26 +5,27 @@ Stress-tests mathematical theorems and physical claims (including 2D/3D Navier-S
 and enstrophy bounds) through Lemma DAG Auditing, Conservation Constraints, and Adversarial Singularity Search.
 """
 
-import sys
 import math
+import sys
 from pathlib import Path
+
 from rich.console import Console
-from rich.table import Table
 from rich.panel import Panel
+from rich.table import Table
 
 # Add repository root to path
 ROOT_DIR = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT_DIR))
 
 from python.discovery.physical_theorem_court import (
-    PhysicalCoherenceCourt,
+    CourtVerdict,
+    DeductionRule,
     PhysicalClaimSpec,
+    PhysicalCoherenceCourt,
+    PhysicalConservationConstraint,
+    PhysicalConservationType,
     ProofDependencyDAG,
     ProofLemmaNode,
-    DeductionRule,
-    PhysicalConservationType,
-    PhysicalConservationConstraint,
-    CourtVerdict,
 )
 
 console = Console(force_terminal=True, legacy_windows=False)
@@ -36,7 +37,7 @@ def build_valid_2d_navier_stokes_claim() -> PhysicalClaimSpec:
     Vorticity satisfies maximum principle and enstrophy is strictly bounded for all time.
     """
     dag = ProofDependencyDAG(theorem_id="THM-NS-2D-REGULARITY", root_lemma_id="LEMMA-2D-GLOBAL-SMOOTH")
-    
+
     l1 = ProofLemmaNode(
         lemma_id="LEMMA-2D-ENERGY-IDENTITY",
         title="2D Kinetic Energy Dissipation",
@@ -91,7 +92,7 @@ def build_flawed_circular_3d_claim() -> PhysicalClaimSpec:
     Lemma 3 assumes enstrophy bound to estimate velocity gradient, which in turn proves Lemma 3.
     """
     dag = ProofDependencyDAG(theorem_id="THM-NS-3D-CIRCULAR", root_lemma_id="LEMMA-3D-GLOBAL-BOUND")
-    
+
     l1 = ProofLemmaNode(
         lemma_id="LEMMA-3D-LOCAL-EXISTENCE",
         title="Local smooth solution in [0, T*)",
@@ -142,7 +143,7 @@ def build_conservation_violating_claim() -> PhysicalClaimSpec:
     (violating the 2nd Law of Thermodynamics / Leray-Hopf dissipation).
     """
     dag = ProofDependencyDAG(theorem_id="THM-PERPETUAL-FLUID", root_lemma_id="LEMMA-ENERGY-AMPLIFICATION")
-    
+
     l1 = ProofLemmaNode(
         lemma_id="LEMMA-NEGATIVE-EDDY-VISCOSITY",
         title="Spontaneous Negative Viscosity Pumping",
@@ -188,7 +189,7 @@ def build_adversarial_enstrophy_blowup_claim() -> PhysicalClaimSpec:
     but susceptible to Hou-Luo type self-similar vortex collapse counterexamples at Re >= 1e5.
     """
     dag = ProofDependencyDAG(theorem_id="THM-NS-3D-NAIVE-BOUND", root_lemma_id="LEMMA-STATIC-ENSTROPHY")
-    
+
     l1 = ProofLemmaNode(
         lemma_id="LEMMA-LOCAL-SMOOTH",
         title="Local Incompressibility",
@@ -263,7 +264,7 @@ def main():
             simulated_test_states=states,
             is_adversarially_singular=is_singular
         )
-        
+
         # Color verdict
         if report.verdict == CourtVerdict.VERIFIED_COHERENT:
             v_style = "[bold green]VERIFIED_COHERENT[/bold green]"

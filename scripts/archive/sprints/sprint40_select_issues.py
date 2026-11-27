@@ -37,7 +37,7 @@ def fetch_candidates(repo, include_prs=True, max_items=100):
     if r.returncode != 0:
         print(f"  ERROR: {r.stderr[:200]}")
         return []
-    
+
     all_items = json.loads(r.stdout)
     items = []
     for raw in all_items:
@@ -49,7 +49,7 @@ def fetch_candidates(repo, include_prs=True, max_items=100):
             duration_days = 0
             if created and closed:
                 duration_days = (closed - created).total_seconds() / 86400
-            
+
             items.append({
                 'number': raw['number'],
                 'title': raw['title'],
@@ -60,7 +60,7 @@ def fetch_candidates(repo, include_prs=True, max_items=100):
                 'duration_days': duration_days,
                 'is_pr': 'pull_request' in raw
             })
-    
+
     return items
 
 
@@ -70,22 +70,22 @@ def main():
         'nilearn/nilearn',
         'bids-standard/pybids'
     ]
-    
+
     all_candidates = {}
-    
+
     for repo in repos:
         raw_items = fetch_candidates(repo, include_prs=True, max_items=100)
         raw_items.sort(key=lambda x: x.get('comments', 0), reverse=True)
-        
+
         selected = raw_items[:30]
         all_candidates[repo] = selected
         print(f"{repo}: {len(selected)} items selected")
-    
+
     Path('data').mkdir(exist_ok=True)
     output_path = Path('data/sprint40_candidates.json')
     with open(output_path, 'w', encoding='utf-8') as f:
         json.dump(all_candidates, f, indent=2, ensure_ascii=False)
-    
+
     print(f"\nSaved candidates to {output_path}")
 
 

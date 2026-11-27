@@ -5,8 +5,9 @@ Discovers unobserved causal latent axes Z* directly from high-dimensional backgr
 where naive single-predictor models (X -> Y) fail.
 """
 
-from dataclasses import dataclass, field
-from typing import List, Dict, Any, Optional, Tuple
+from dataclasses import dataclass
+from typing import Any, Dict, List, Optional
+
 import numpy as np
 import scipy.stats as stats
 
@@ -77,7 +78,7 @@ class LatentFactorDiscoveryEngine:
         dataset_name: str = "High-Dimensional Scientific Cohort",
         n_components: int = 4
     ) -> UnsupervisedLatentDecompositionResult:
-        """
+        r"""
         Executes SVD/PCA-based residual latent decomposition:
         1. Regress Y on X to compute empirical residuals e = Y - \hat{Y}.
         2. Perform SVD on the centered background matrix M.

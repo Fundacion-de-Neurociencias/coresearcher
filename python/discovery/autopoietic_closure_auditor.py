@@ -23,20 +23,11 @@ from __future__ import annotations
 
 import enum
 import hashlib
-import json
-import math
-import time
-from dataclasses import dataclass, field
-from typing import Any, Dict, List, Optional, Set, Tuple
+from dataclasses import dataclass
+from typing import Any, Dict, List, Set
 
 import numpy as np
 
-from python.discovery.categorical_epistemic_engine import (
-    CategoryMorphism,
-    CategoryObject,
-    EpistemicCategory,
-    MorphismType,
-)
 from python.observer.scientific_ledger import ScientificLedger
 
 

@@ -5,8 +5,8 @@ Represents networks connecting artifacts, contributors, organizations, and stand
 
 from __future__ import annotations
 
-from dataclasses import dataclass, field, asdict
-from typing import Optional, List, Dict
+from dataclasses import asdict, dataclass, field
+from typing import Dict, List
 
 
 @dataclass

@@ -23,42 +23,25 @@ from __future__ import annotations
 
 import enum
 import hashlib
-import json
-import math
-import os
 import re
-import time
 from dataclasses import dataclass, field
-from typing import Any, Dict, List, Optional, Set, Tuple
+from typing import Any, Dict, List, Optional
 
 from python.discovery.algebraic_structure_compiler import (
-    AlgebraicStructureClass,
     AlgebraicStructureCompiler,
     CompiledAlgebraicOperator,
-    FlywheelCycleResult,
     MathematicalFlywheelRunner,
 )
 from python.discovery.hakken_dream_rsi_engine import (
-    BranchOrderingHeuristic,
     DiscoveryHistoryNode,
     DreamRSIOfflineReplayEngine,
-    SearchPolicyConfig,
 )
 from python.discovery.lean_formalization_engine import LeanFormalizationEngine, LeanProofStatus
-from python.discovery.result_family_orchestrator import (
-    FamilyManuscriptNode,
-    FormalizationTier,
-    ResultFamilyAuditVerdict,
-    ResultFamilyOrchestrator,
-    ResultRole,
-)
 from python.discovery.semantic_bijectivity_auditor import (
     BijectivityVerdict,
-    DriftType,
     SemanticBijectivityAuditor,
 )
 from python.observer.scientific_ledger import ScientificLedger
-
 
 # ---------------------------------------------------------------------------
 # Frontier Math Ingestion Data Models

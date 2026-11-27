@@ -4,13 +4,11 @@ Executes authentic scientific discovery campaigns across 6 major biomarkers (pTa
 on multi-cohort empirical data (ADNI, NACC, ROSMAP, UK Biobank), producing distinct, non-identical epistemic trajectories.
 """
 
-from dataclasses import dataclass, field
-from typing import List, Dict, Any, Optional
-import uuid
+from dataclasses import dataclass
+from typing import Any, Dict, List, Optional
 
-from python.discovery.failure_engine import ScientificFailureEngine, DuhemQuineBlameType
-from python.discovery.anomaly_discovery_engine import AnomalyDiscoveryEngine
 from python.discovery.defeated_hypotheses_graveyard import HypothesisGraveyard
+from python.discovery.failure_engine import ScientificFailureEngine
 
 
 @dataclass

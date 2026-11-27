@@ -16,10 +16,10 @@ Para cada entidad evaluar:
 
 Entregable: artifacts/scientific_constructs_reality.json
 """
-import sys
 import json
-from pathlib import Path
+import sys
 from datetime import datetime, timezone
+from pathlib import Path
 
 project_root = Path(__file__).resolve().parent.parent
 

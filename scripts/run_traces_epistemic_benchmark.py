@@ -13,12 +13,13 @@ Computes the 5 Epistemic Meta-Metrics:
 - CSR: Constraint Survival Rate
 """
 
-import sys
 import logging
-from rich.console import Console
-from rich.table import Table
-from rich.panel import Panel
+import sys
+
 from rich import box
+from rich.console import Console
+from rich.panel import Panel
+from rich.table import Table
 
 if sys.platform == "win32":
     sys.stdout.reconfigure(encoding='utf-8')

@@ -124,13 +124,13 @@ def validate_genomics_pack():
         {"statement": "BRCA1 mutations cause breast cancer", "entities": ["brca1", "breast cancer"]},
         {"statement": "PCSK9 variant reduces cardiovascular risk", "entities": ["pcsk9", "cardiovascular"]},
     ]
-    
+
     # All should resolve with genomics types
     for claim in sample_claims:
         for entity in claim["entities"]:
             # Should work with genomics resolver or fall back to universal
             resolved = GENOMICS_RESOLVERS.get(entity.lower(), entity)
-    
+
     return True
 
 
@@ -142,26 +142,26 @@ if __name__ == "__main__":
     print("=" * 70)
     print("Genomics Domain Pack - Sprint 3.5")
     print("=" * 70)
-    
+
     manifest = get_genomics_manifest()
     print(f"\nPack: {manifest['name']}")
     print(f"Node types: {manifest['nodeTypes']}")
     print(f"Relationships: {manifest['relationshipTypes']}")
-    
+
     # Test that pack works for both neuro and non-neuro diseases
     test_cases = [
         ("Neuroscience", ["apoe4", "tau"]),
         ("Oncology", ["brca1", "egfr"]),
         ("Cardiovascular", ["pcsk9", "apoa1"]),
     ]
-    
+
     print("\n" + "=" * 70)
     for domain, entities in test_cases:
         print(f"\n{domain}: ", end="")
         for e in entities:
             resolved = GENOMICS_RESOLVERS.get(e.lower(), e)
             print(f"{e} → {resolved} ✓")
-    
+
     print("\n" + "=" * 70)
     print("Scientific Core validation: Genomics pack is domain-agnostic ✓")
     print("=" * 70)

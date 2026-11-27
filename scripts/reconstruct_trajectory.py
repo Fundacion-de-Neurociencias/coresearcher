@@ -6,15 +6,16 @@ Produces EvidenceGraph-compatible output with DecisionNodes.
 import json
 from typing import Dict, List
 
+
 class TrajectoryReconstructor:
     """Reconstruct trajectory graph from decisions and edges."""
-    
+
     def __init__(self, repository: str):
         self.repository = repository
         self.nodes = []
         self.edges = []
         self.node_map = {}
-    
+
     def add_decisions(self, decisions: List[Dict]):
         """Add decision nodes to graph."""
         for d in decisions:
@@ -33,7 +34,7 @@ class TrajectoryReconstructor:
             }
             self.nodes.append(node)
             self.node_map[d["decision_id"]] = node
-    
+
     def add_edges(self, edges: List[Dict]):
         """Add edges to graph."""
         for edge in edges:
@@ -45,13 +46,13 @@ class TrajectoryReconstructor:
                 "timestamp": "",
                 "evidence": edge.get("evidence", [])
             })
-    
+
     def build_graph(self) -> Dict:
         """Build complete EvidenceGraph."""
         # Calculate metrics
         total = len(self.nodes)
         outcomes = [n.get("outcome") for n in self.nodes]
-        
+
         metrics = {
             "total_decisions": total,
             "abandoned_decisions": sum(1 for o in outcomes if o == "abandoned"),
@@ -61,7 +62,7 @@ class TrajectoryReconstructor:
             "edges_count": len(self.edges),
             "avg_confidence": round(sum(n.get("confidence", 0.5) for n in self.nodes) / total, 2) if total > 0 else 0.0
         }
-        
+
         graph = {
             "graph_id": "",  # Assigned by caller
             "request_id": "",  # Assigned by caller
@@ -78,9 +79,9 @@ class TrajectoryReconstructor:
                 ]
             }
         }
-        
+
         return graph
-    
+
     def to_evidence_graph(self, trajectory: Dict) -> Dict:
         """Convert trajectory to EvidenceGraph format."""
         # Transform decision nodes into EvidenceGraph node format
@@ -96,7 +97,7 @@ class TrajectoryReconstructor:
                 "confidence": node.get("confidence", 0.5),
                 "classification": node.get("classification", "derivable")
             })
-        
+
         eg_edges = []
         for edge in trajectory.get("edges", []):
             eg_edges.append({
@@ -105,7 +106,7 @@ class TrajectoryReconstructor:
                 "type": edge["type"],
                 "weight": edge.get("weight", 0.5)
             })
-        
+
         return {
             "graph_id": trajectory.get("graph_id", ""),
             "request_id": trajectory.get("request_id", ""),
@@ -125,7 +126,7 @@ def main():
     parser.add_argument("--graph-id", default="EG-000001", help="Graph ID")
     parser.add_argument("--request-id", default="ER-000001", help="Request ID")
     args = parser.parse_args()
-    
+
     # Load decisions
     decisions = []
     with open(args.decisions, "r", encoding="utf-8") as f:
@@ -133,7 +134,7 @@ def main():
             line = line.strip()
             if line:
                 decisions.append(json.loads(line))
-    
+
     # Load edges
     edges = []
     with open(args.edges, "r", encoding="utf-8") as f:
@@ -141,22 +142,22 @@ def main():
             line = line.strip()
             if line:
                 edges.append(json.loads(line))
-    
+
     # Reconstruct
     reconstructor = TrajectoryReconstructor(args.repository)
     reconstructor.add_decisions(decisions)
     reconstructor.add_edges(edges)
-    
+
     trajectory = reconstructor.build_graph()
     trajectory["graph_id"] = args.graph_id
     trajectory["request_id"] = args.request_id
     trajectory["provenance"]["timestamp"] = __import__("datetime").datetime.now(__import__("datetime").timezone.utc).isoformat()
-    
+
     evidence_graph = reconstructor.to_evidence_graph(trajectory)
-    
+
     with open(args.output, "w", encoding="utf-8") as f:
         json.dump(evidence_graph, f, indent=2, default=str)
-    
+
     print(f"Reconstructed trajectory: {len(decisions)} decisions, {len(edges)} edges")
     print(f"Output: {args.output}")
 

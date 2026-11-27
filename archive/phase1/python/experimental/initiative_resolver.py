@@ -5,11 +5,11 @@ Infers initiatives from workstreams and shared network signals.
 
 from __future__ import annotations
 
-from typing import List, Dict, Set
 from collections import defaultdict
+from typing import Dict, List
 
-from observer.workstream import Workstream, Initiative
 from observer.scientific_artifact import ScientificArtifact
+from observer.workstream import Initiative, Workstream
 
 
 def infer_initiatives(workstreams: List[Workstream], artifacts: List[ScientificArtifact]) -> List[Initiative]:

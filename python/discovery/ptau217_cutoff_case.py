@@ -30,7 +30,7 @@ from __future__ import annotations
 import math
 import random
 from dataclasses import dataclass
-from typing import Any, Callable, Dict, List, Optional, Tuple
+from typing import Any, Dict, List, Optional, Tuple
 
 from python.discovery.formal_hypothesis import FormalHypothesisError, Hypothesis, HypothesisEvaluator, Variable
 

@@ -5,9 +5,9 @@ Real MCP tool that queries NCBI E-utilities API for biomedical literature.
 
 import json
 import sys
-from typing import Any, Optional
-from urllib.request import urlopen, Request
+from typing import Optional
 from urllib.parse import urlencode
+from urllib.request import Request, urlopen
 
 # Security tier: COMMUNITY — DO NOT MODIFY
 # See python/_tiers.py for classification
@@ -38,12 +38,12 @@ class PubMedAgent:
         }
         url = f"{self.SEARCH_URL}?{urlencode(params)}"
         req = Request(url, headers={"User-Agent": "CoResearcherOS/0.1"})
-        
+
         with urlopen(req, timeout=30) as resp:
             data = json.loads(resp.read().decode())
-        
+
         id_list = data.get("esearchresult", {}).get("idlist", [])
-        
+
         if not id_list:
             return {"query": query, "total": 0, "results": []}
 
@@ -80,7 +80,7 @@ class PubMedAgent:
                 ),
                 "abstract": None,  # Requires efetch
             })
-        
+
         return {
             "query": query,
             "total": int(data.get("esearchresult", {}).get("count", 0)),
@@ -109,7 +109,7 @@ class PubMedAgent:
                 end = data.find("</AbstractText>", start)
                 if end == -1:
                     return None
-                
+
                 abstract = data[start:end]
                 # Extract text between tags
                 text_start = abstract.find(">") + 1
@@ -134,10 +134,10 @@ class PubMedAgent:
             data = json.loads(resp.read().decode())
 
         result = data.get("result", {}).get(pmid, {})
-        
+
         # Get abstract separately
         abstract = self.get_abstract(pmid)
-        
+
         return {
             "pmid": pmid,
             "title": result.get("title", ""),
@@ -174,7 +174,7 @@ def handle_mcp_request(request: dict) -> dict:
             max_results = params.get("max_results", 20)
             result = agent.search(query, max_results)
             return {"jsonrpc": "2.0", "id": request.get("id"), "result": result}
-        
+
         elif method == "get_pubmed_abstract":
             pmid = params.get("pmid", "")
             result = agent.get_abstract(pmid)
@@ -183,12 +183,12 @@ def handle_mcp_request(request: dict) -> dict:
                 "id": request.get("id"),
                 "result": {"pmid": pmid, "abstract": result},
             }
-        
+
         elif method == "get_pubmed_metadata":
             pmid = params.get("pmid", "")
             result = agent.get_metadata(pmid)
             return {"jsonrpc": "2.0", "id": request.get("id"), "result": result}
-        
+
         else:
             return {
                 "jsonrpc": "2.0",

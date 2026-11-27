@@ -18,7 +18,7 @@ VALIDATION_REPOSITORIES = {
         ],
         "validation_weight": 1.0
     },
-    
+
     # GeneForge ecosystem
     "GeneForge": {
         "repo": "Fundacion-de-Neurociencias/geneforge",
@@ -30,7 +30,7 @@ VALIDATION_REPOSITORIES = {
         ],
         "validation_weight": 1.0
     },
-    
+
     # High-impact neuroscience tools
     "Nilearn": {
         "repo": "nilearn/nilearn",
@@ -42,7 +42,7 @@ VALIDATION_REPOSITORIES = {
         ],
         "validation_weight": 0.8
     },
-    
+
     "BIDS": {
         "repo": "bids-standard/bids-specification",
         "domain": "Neuroscience",
@@ -53,7 +53,7 @@ VALIDATION_REPOSITORIES = {
         ],
         "validation_weight": 0.8
     },
-    
+
     # Computational biology
     "Scanpy": {
         "repo": "scverse/scanpy",
@@ -65,7 +65,7 @@ VALIDATION_REPOSITORIES = {
         ],
         "validation_weight": 0.7
     },
-    
+
     # Medical AI
     "MONAI": {
         "repo": "Project-MONAI/MONAI",

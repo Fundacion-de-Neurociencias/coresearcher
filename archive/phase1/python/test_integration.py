@@ -1,13 +1,14 @@
 """Integration test for priority discovery system."""
 
 import sys
+
 sys.path.insert(0, '.')
 
 from observer.priority_discovery import (
-    generate_top_100_priority_list,
+    discover_from_ecosystems,
     discover_from_openalex,
     discover_from_zenodo,
-    discover_from_ecosystems,
+    generate_top_100_priority_list,
     priority_score,
 )
 

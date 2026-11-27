@@ -5,11 +5,10 @@ Multi-model cognitive routing for scientific discovery.
 Routes tasks to optimal agent + model combinations.
 """
 
-import os
 import json
-from typing import Optional, Any
+import os
 from datetime import datetime
-from pathlib import Path
+from typing import Optional
 
 # Security tier: PUBLIC — DO NOT MODIFY
 # See python/_tiers.py for classification
@@ -218,11 +217,11 @@ class AgentRouter:
         """
         active_table = LOCAL_TASK_ROUTING if self.local_mode else TASK_ROUTING
         routing = active_table.get(task, {"agent": "literature", "model": "qwen"})
-        
+
         # Validate agent exists
         if routing["agent"] not in AGENT_REGISTRY:
             routing = {"agent": "literature", "model": "qwen"}
-        
+
         # Validate model exists
         if routing["model"] not in MODEL_REGISTRY:
             routing = {"agent": routing["agent"], "model": "qwen"}
@@ -241,7 +240,7 @@ class AgentRouter:
                 "confidence": 0.95 if self.local_mode else 0.9,
             },
         }
-        
+
         self.routing_history.append(decision)
         return decision
 
@@ -401,11 +400,11 @@ class TrackedHypothesis:
 
 if __name__ == "__main__":
     router = AgentRouter()
-    
+
     print("=" * 70)
     print("Scientific Agent Router - Sprint 4")
     print("=" * 70)
-    
+
     # Test routing
     tasks = [
         "literature_review",
@@ -413,7 +412,7 @@ if __name__ == "__main__":
         "hypothesis_critique",
         "hypothesis_ranking",
     ]
-    
+
     print("\nRouting decisions:")
     for task in tasks:
         routing = router.route(task)
@@ -423,12 +422,12 @@ if __name__ == "__main__":
         print(f"    → Agent: {routing['agent']:15s} ({agent.get('module', 'unknown')})")
         print(f"    → Model: {routing['model']:15s} ({model.get('provider', 'unknown')})")
         print(f"    → Strengths: {', '.join(model.get('strengths', []))}")
-    
+
     # Test tracked hypothesis
     print("\n" + "=" * 70)
     print("Tracked Hypothesis:")
     print("=" * 70)
-    
+
     hyp = TrackedHypothesis(
         "APOE4 → Microglia → Tau in Alzheimer's",
         router
@@ -436,12 +435,12 @@ if __name__ == "__main__":
     hyp.add_model_usage("claude", "hypothesis_generation", "Generate causal chain...")
     hyp.add_criticism({"type": "novelty", "severity": "medium"}, "claude")
     hyp.add_ranking(1500, "gpt", 1)
-    
+
     print(f"\n  Statement: {hyp.statement}")
     print(f"  Models used: {len(hyp.provenance['models_used'])}")
     print(f"  Criticisms: {len(hyp.provenance['criticisms'])}")
     print(f"  Rankings: {len(hyp.provenance['ranking_history'])}")
-    
+
     print("\n" + "=" * 70)
     print("Router test passed!")
     print("=" * 70)

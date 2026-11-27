@@ -5,10 +5,10 @@ Merges and links ScientificArtifact objects across evidence sources.
 
 from __future__ import annotations
 
-from typing import List, Dict, Optional
 from collections import defaultdict
+from typing import Dict, List, Optional
 
-from observer.scientific_artifact import ScientificArtifact, Contributor
+from observer.scientific_artifact import Contributor, ScientificArtifact
 
 
 def normalize_doi(doi: Optional[str]) -> Optional[str]:

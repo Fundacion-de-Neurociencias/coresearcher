@@ -5,10 +5,11 @@ Minimal connector returning ScientificArtifact objects.
 
 from __future__ import annotations
 
-import requests
-from typing import List, Dict, Optional
+from typing import Dict, List, Optional
 
-from observer.scientific_artifact import ScientificArtifact, Contributor
+import requests
+
+from observer.scientific_artifact import Contributor, ScientificArtifact
 
 BASE = "https://api.openalex.org/works"
 

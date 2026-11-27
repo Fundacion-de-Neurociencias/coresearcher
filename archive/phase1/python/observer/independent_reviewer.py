@@ -4,7 +4,7 @@ Test if two independent reviewers reach same learnings from same observations.
 """
 
 import json
-import hashlib
+
 
 # Reviewer 1 logic (current)
 def reviewer_1(observations):
@@ -47,14 +47,14 @@ def compare_reviewers(learned_a, learned_b):
 if __name__ == '__main__':
     with open('data/observatory/adni_structured_observations.json') as f:
         observations = json.load(f)
-    
+
     # Run both reviewers
     learned_1 = reviewer_1(observations)
     learned_2 = reviewer_2(observations)
-    
+
     # Compare
     comparison = compare_reviewers(learned_1, learned_2)
-    
+
     result = {
         'total_observations': len(observations),
         'reviewer_1_clusters': len(learned_1),
@@ -62,7 +62,7 @@ if __name__ == '__main__':
         'agreement_matrix': comparison,
         'interpretation_risk': any(v['jaccard'] < 0.5 for v in comparison.values())
     }
-    
+
     print(json.dumps(result, indent=2))
     with open('data/observatory/reviewer_comparison.json', 'w') as f:
         json.dump(result, f, indent=2)

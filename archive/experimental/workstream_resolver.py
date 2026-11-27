@@ -5,8 +5,8 @@ Infers workstreams from artifact clusters with shared signals.
 
 from __future__ import annotations
 
-from typing import List, Dict, Set
 from collections import defaultdict
+from typing import Dict, List, Set
 
 from observer.scientific_artifact import ScientificArtifact
 from observer.workstream import Workstream

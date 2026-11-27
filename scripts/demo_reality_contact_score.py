@@ -6,9 +6,8 @@ Demonstrates how a hypothesis ascends the 5-step Reality Earning Ladder:
 Level 0 (Literature) -> Level 1 (Retrospective) -> Level 2 (Prospective) -> Level 3 (Physical Lab) -> Level 4 (Ledgered Invariant).
 """
 
-import sys
 import os
-import json
+import sys
 
 if sys.stdout.encoding != 'utf-8':
     try:
@@ -20,7 +19,6 @@ root_dir = os.path.abspath(os.path.join(os.path.dirname(__file__), ".."))
 if root_dir not in sys.path:
     sys.path.insert(0, root_dir)
 
-from fastapi.testclient import TestClient
 from api.server import app
 from api.testing import authenticated_client
 

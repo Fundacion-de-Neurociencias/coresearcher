@@ -16,17 +16,14 @@ Calculates:
 - Weighted Constraint Survival Rate (CSR_weighted = Survival * Novelty * ExplanatoryPower)
 """
 
-from dataclasses import dataclass, field
-from typing import List, Dict, Any, Optional, Tuple
-from enum import Enum
-import numpy as np
-import scipy.stats as stats
 import uuid
-import datetime
+from dataclasses import dataclass
+from enum import Enum
+from typing import Any, Dict, List, Optional
 
-from python.discovery.failure_engine import ScientificFailureEngine, DuhemQuineBlameType
-from python.discovery.defeated_hypotheses_graveyard import DefeatedHypothesisRecord, HypothesisGraveyard
-from python.discovery.bayesian_surprise_engine import BayesianSurpriseEngine
+import numpy as np
+
+from python.discovery.defeated_hypotheses_graveyard import HypothesisGraveyard
 
 
 class AdversarialTrapArchetype(str, Enum):
@@ -119,7 +116,7 @@ class AdversarialDestructionEngine:
         suite_id = f"DESTRUCT-50-{uuid.uuid4().hex[:6].upper()}"
         graveyard = HypothesisGraveyard()
         cases: List[AdversarialCaseResult] = []
-        
+
         archetype_counts = {
             AdversarialTrapArchetype.SPURIOUS_CORRELATION: 8,
             AdversarialTrapArchetype.SIMPSONS_PARADOX: 7,

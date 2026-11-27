@@ -10,18 +10,18 @@ Inspired by Markus Buehler (MIT, SwarmWorld, arXiv 2608.26081) and harmonized wi
 """
 
 from __future__ import annotations
-from dataclasses import dataclass, field
-from enum import Enum
-from typing import Dict, Any, List, Optional
-import time
-import math
+
 import hashlib
 import json
+import time
 import uuid
+from dataclasses import dataclass, field
+from enum import Enum
+from typing import Any, Dict, List, Optional
 
-from python.discovery.scientific_git_history import EpistemicGitRepo, BranchStatus
+from python.discovery.constraint_box import ConstraintTypeRule
 from python.discovery.reality_contact_score import RealityContactLevel
-from python.discovery.constraint_box import SyntheticWorldOracle, SyntheticConstraintRule, ConstraintTypeRule
+from python.discovery.scientific_git_history import BranchStatus, EpistemicGitRepo
 
 
 class PheromoneType(str, Enum):

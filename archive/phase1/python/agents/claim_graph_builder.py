@@ -13,11 +13,8 @@ Architecture:
   pipeline_result → Entity Resolution → Claim Graph → Contradiction Check → Neo4j
 """
 
-import json
 import re
 import sys
-from collections import defaultdict, Counter
-from typing import Optional
 
 # Security tier: PRIVATE — DO NOT MODIFY
 # See python/_tiers.py for classification
@@ -149,22 +146,22 @@ class EntityResolver:
              "type": "Biomarker", "matched": True}
         """
         cleaned = entity.lower().strip().rstrip(".")
-        
+
         # Direct alias match
         if cleaned in self.alias_map:
             key = self.alias_map[cleaned]
             return {**self.canonical_registry[key], "matched": True}
-        
+
         # Partial match: check if any alias is contained in or contains the entity
         for key, canonical in self.canonical_registry.items():
             for alias in canonical["aliases"]:
                 if alias in cleaned or cleaned in alias:
                     return {**canonical, "matched": True}
-        
+
         # Check custom entities (previously resolved unknowns)
         if cleaned in self._custom_entities:
             return {**self._custom_entities[cleaned], "matched": True}
-        
+
         # Unknown entity: register as custom
         custom_id = f"ENTITY:{cleaned.replace(' ', '_').title()}"
         custom = {
@@ -241,25 +238,25 @@ class EvidenceRanker:
         - Publication venue (via metadata)
         """
         score = claim.get("confidence", 0.5)  # Base from extractor
-        
+
         # Study type boost (from paper metadata)
         study_type = (paper_metadata or {}).get("type", "").lower()
         if study_type in EVIDENCE_WEIGHTS:
             score = score * 0.7 + EVIDENCE_WEIGHTS[study_type] * 0.3
-        
+
         # Statistical evidence boost
         evidence = claim.get("evidence", [])
         has_p_value = any("p<" in e.get("value", "") or "p≤" in e.get("value", "") for e in evidence)
         has_hr = any(e.get("value", "").startswith("HR") for e in evidence)
         has_auc = any("AUC" in e.get("value", "") for e in evidence)
-        
+
         if has_p_value:
             score = min(1.0, score + 0.1)
         if has_hr:
             score = min(1.0, score + 0.08)
         if has_auc:
             score = min(1.0, score + 0.08)
-        
+
         # Sample size boost (from text)
         claim_text = claim.get("statement", "")
         n_matches = re.findall(r'n\s*[=≈]\s*(\d+)', claim_text)
@@ -269,7 +266,7 @@ class EvidenceRanker:
                 if n >= threshold:
                     score = min(1.0, score + boost)
                     break
-        
+
         # Determine evidence strength label
         if score >= 0.8:
             strength = "HIGH"
@@ -279,7 +276,7 @@ class EvidenceRanker:
             strength = "LOW"
         else:
             strength = "INSUFFICIENT"
-        
+
         return {
             "evidence_score": round(score, 3),
             "evidence_strength": strength,
@@ -322,7 +319,7 @@ class ContradictionDetector:
         """Classify claim as 'positive', 'negative', or 'neutral'."""
         has_negation = bool(self.negation_re.search(claim_text))
         has_positive = bool(self.positive_re.search(claim_text))
-        
+
         if has_negation and not has_positive:
             return "negative"
         elif has_positive and not has_negation:
@@ -339,26 +336,26 @@ class ContradictionDetector:
         """Extract (subject, predicate) pair for comparison."""
         # Simple extraction: first entity-like term + verb phrase
         text = claim_text.lower()
-        
+
         # Try to find "X predicts/associated with Y" pattern
         subject = None
         obj = None
-        
+
         # Pattern: "X is associated with Y"
         m = re.search(r'(\w+(?:\s+\w+){0,3})\s+(?:is|are)\s+(?:significantly|strongly|)?\s*(?:associated|correlated|predictive)\s+(?:with|of)\s+(\w+(?:\s+\w+){0,3})', text)
         if m:
             subject, obj = m.group(1).strip(), m.group(2).strip()
-        
+
         # Pattern: "X predicts Y"
         m = re.search(r'(\w+(?:\s+\w+){0,3})\s+predicts?\s+(\w+(?:\s+\w+){0,3})', text)
         if m and not subject:
             subject, obj = m.group(1).strip(), m.group(2).strip()
-        
+
         # Pattern: "X levels are higher/lower in Y"
         m = re.search(r'(\w+(?:\s+\w+){0,2})\s+(?:levels|concentration|expression)\s+(?:are|is|were)\s+(\w+)', text)
         if m and not subject:
             subject = f"{m.group(1)} {m.group(2)}"
-        
+
         return subject, obj
 
     def find_contradictions(self, claims: list[dict]) -> list[dict]:
@@ -370,21 +367,21 @@ class ContradictionDetector:
         - One is positive and the other negative
         """
         contradictions = []
-        
+
         for i, c1 in enumerate(claims):
             s1, o1 = self.extract_subject_predicate(c1.get("statement", ""))
             sentiment1 = self.classify_sentiment(c1.get("statement", ""))
-            
+
             for j, c2 in enumerate(claims[i+1:], i+1):
                 s2, o2 = self.extract_subject_predicate(c2.get("statement", ""))
                 sentiment2 = self.classify_sentiment(c2.get("statement", ""))
-                
+
                 # Check if they share subject or object
                 shares_subject = s1 and s2 and (
-                    s1 in s2 or s2 in s1 or 
+                    s1 in s2 or s2 in s1 or
                     any(w in s2 for w in s1.split()[:2])
                 )
-                
+
                 # Check opposite sentiments
                 if shares_subject and sentiment1 != sentiment2:
                     if (sentiment1 == "positive" and sentiment2 == "negative") or \
@@ -399,7 +396,7 @@ class ContradictionDetector:
                             "shared_subject": s1 if s1 == s2 else f"{s1} / {s2}",
                             "contradiction_type": "DIRECT" if sentiment1 != sentiment2 else "PARTIAL",
                         })
-        
+
         return contradictions
 
 
@@ -432,7 +429,7 @@ class ClaimGraphBuilder:
         client = neo4j_client
         total_resolved = 0
         total_contradictions = 0
-        
+
         for paper_data in pipeline_result.get("papers", []):
             for claim in paper_data.get("claims", []):
                 # 1. Entity Resolution
@@ -440,44 +437,44 @@ class ClaimGraphBuilder:
                 resolved = self.resolver.resolve_entities(raw_entities)
                 claim["resolved_entities"] = resolved
                 total_resolved += len(resolved)
-                
+
                 # Update domain based on resolved entities
                 for ent in resolved:
                     if ent.get("type") == "Disease":
                         claim["domain"] = "neurodegeneration"
                         break
-                
+
                 # 2. Evidence Ranking
                 rank = self.ranker.rank_claim(claim, paper_data.get("source", {}))
                 claim["evidence_ranking"] = rank
-                
+
                 # Replace confidence with evidence score
                 claim["confidence"] = rank["evidence_score"]
-            
+
             # 3. Contradiction Detection (within this paper)
             contradictions = self.detector.find_contradictions(paper_data.get("claims", []))
             total_contradictions += len(contradictions)
-            
+
             if contradictions:
                 if "contradictions" not in paper_data:
                     paper_data["contradictions"] = []
                 paper_data["contradictions"].extend(contradictions)
-        
+
         # Cross-paper contradiction detection
         all_claims = []
         for paper_data in pipeline_result.get("papers", []):
             for claim in paper_data.get("claims", []):
                 all_claims.append(claim)
-        
+
         cross_contradictions = self.detector.find_contradictions(all_claims)
-        
+
         enriched = {
             "total_resolved_entities": total_resolved,
             "total_contradictions": total_contradictions + len(cross_contradictions),
             "cross_paper_contradictions": len(cross_contradictions),
             "cross_contradictions": cross_contradictions[:20],  # Limit output
         }
-        
+
         pipeline_result["claim_graph"] = enriched
         return pipeline_result
 
@@ -497,27 +494,27 @@ class ClaimGraphBuilder:
         - (Disease)-[:HAS_AXIS0|HAS_AXIS1|HAS_AXIS2]->(Axis)
         """
         queries = []
-        
+
         for paper_data in pipeline_result.get("papers", []):
             source = paper_data.get("source", {})
             pmid = source.get("pmid", "")
-            
+
             for claim in paper_data.get("claims", []):
                 claim_id = f"C{abs(hash(claim.get('statement', ''))) % 10**12}"
-                
+
                 # Create typed entity nodes based on resolved entities
                 for ent in claim.get("resolved_entities", []):
                     entity_id = ent.get("id", "")
                     canonical = ent.get("canonical", "")
                     etype = ent.get("type", "Concept")
-                    
+
                     # Create typed node
                     safe_name = canonical.replace("'", "\\'")
                     queries.append(
                         f"MERGE (e:{etype} {{id: '{entity_id}'}}) "
                         f"SET e.name = '{safe_name}'"
                     )
-                    
+
                     # Link Claim to typed entity with proper relationship
                     rel_type = self._get_claim_entity_relation(claim.get("type", ""), etype)
                     queries.append(
@@ -525,7 +522,7 @@ class ClaimGraphBuilder:
                         f"(e:{etype} {{id: '{entity_id}'}}) "
                         f"MERGE (c)-[:{rel_type}]->(e)"
                     )
-                    
+
                     # Create inter-entity relationships for known connections
                     if etype == "Biomarker":
                         # Biomarker → PREDICTS → Disease (based on claim)
@@ -575,7 +572,7 @@ class ClaimGraphBuilder:
                                     f"(m:Mechanism {{id: '{e2_id}'}}) "
                                     f"MERGE (a)-[:HAS_MECHANISM]->(m)"
                                 )
-                
+
                 # Evidence score as node property + claim metadata
                 rank = claim.get("evidence_ranking", {})
                 if rank:
@@ -588,7 +585,7 @@ class ClaimGraphBuilder:
                         f"c.supportCount = 0, "
                         f"c.contradictionCount = 0"
                     )
-                
+
                 # Evidence nodes with full scoring
                 for ev_idx, evidence in enumerate(claim.get("evidence", [])):
                     ev_value = evidence.get("value", "").replace("'", "\\'")[:200]
@@ -602,7 +599,7 @@ class ClaimGraphBuilder:
                         f"e.qualityScore = {rank.get('evidence_score', 0.5) if rank else 0.5}, "
                         f"e.hasStatisticalEvidence = {str(rank.get('has_statistical_evidence', False) if rank else False).lower()}"
                     )
-            
+
             # Create CONTRADICTS relationships
             for contra in paper_data.get("contradictions", []):
                 c1_text = contra.get("claim_1", "")
@@ -624,7 +621,7 @@ class ClaimGraphBuilder:
                     f"MATCH (c2:Claim {{id: '{c2_id}'}}) "
                     f"SET c2.contradictionCount = c2.contradictionCount + 1"
                 )
-        
+
         return queries
 
     def _get_claim_entity_relation(self, claim_type: str, entity_type: str) -> str:
@@ -722,7 +719,7 @@ class ScientificTraversals:
 
 if __name__ == "__main__":
     builder = ClaimGraphBuilder()
-    
+
     if len(sys.argv) > 1 and sys.argv[1] == "test":
         # Test with sample data
         sample = {
@@ -763,14 +760,14 @@ if __name__ == "__main__":
                 },
             ],
         }
-        
+
         print("=" * 70)
         print("Claim Graph Builder - Test Run")
         print("=" * 70)
-        
+
         # Process
         result = builder.process_pipeline_result(sample)
-        
+
         # Show results
         for i, paper in enumerate(result["papers"]):
             print(f"\n[Paper {i+1}] {paper['source']['title'][:70]}")
@@ -778,20 +775,20 @@ if __name__ == "__main__":
                 print(f"  Claim {j+1}: {claim['statement'][:80]}...")
                 print(f"    Evidence Score: {claim['evidence_ranking']['evidence_score']}")
                 print(f"    Strength: {claim['evidence_ranking']['evidence_strength']}")
-                print(f"    Resolved entities:")
+                print("    Resolved entities:")
                 for ent in claim.get("resolved_entities", []):
                     print(f"      - {ent['canonical']} ({ent['type']}) [{ent['id']}]")
                 if paper.get("contradictions"):
-                    print(f"    CONTRADICTS:")
+                    print("    CONTRADICTS:")
                     for c in paper["contradictions"]:
                         print(f"      - vs: {c['claim_2'][:60]}...")
-        
+
         print(f"\nCross-paper contradictions: {result['claim_graph']['cross_paper_contradictions']}")
-        
+
         # Generate Cypher
         print("\n--- Generated Cypher ---")
         queries = builder.generate_neo4j_queries(result)
         for q in queries:
             print(f"  {q}")
-        
+
         print(f"\nTotal Cypher queries: {len(queries)}")

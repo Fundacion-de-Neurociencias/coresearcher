@@ -14,17 +14,16 @@ Enforces:
 """
 
 from __future__ import annotations
-from dataclasses import dataclass, field, asdict
-from enum import Enum
-from typing import Dict, Any, List, Optional, Tuple
+
 import hashlib
 import json
 import time
+from dataclasses import asdict, dataclass
+from enum import Enum
+from typing import Any, Dict, List, Optional
 
 from python.discovery.provenance_sidecar_engine import (
-    ProvenanceSidecar,
     ProvenanceSidecarEngine,
-    ToolExecutionStatus,
 )
 
 

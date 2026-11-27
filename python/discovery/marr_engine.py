@@ -4,7 +4,8 @@ Validates alignment between Computational, Algorithmic, and Implementational lev
 and prevents category mistakes (e.g. confusing biomarkers with mechanisms).
 """
 
-from typing import Dict, Any, List
+from typing import Any, Dict, List
+
 from python.discovery.epistemic_trajectory import ExplanationLevel
 
 

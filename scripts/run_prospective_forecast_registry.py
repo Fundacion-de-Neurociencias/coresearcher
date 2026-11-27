@@ -7,9 +7,10 @@ of unprompted, prospective scientific forecasts across open frontiers in biology
 
 import sys
 from pathlib import Path
+
 from rich.console import Console
-from rich.table import Table
 from rich.panel import Panel
+from rich.table import Table
 
 # Add repository root to path
 ROOT_DIR = Path(__file__).resolve().parent.parent
@@ -18,7 +19,7 @@ sys.path.insert(0, str(ROOT_DIR))
 from python.discovery.discovery_forecast_registry import (
     DiscoveryForecastRegistry,
     ProspectiveForecastEntry,
-    QuantitativePredictionWindow
+    QuantitativePredictionWindow,
 )
 
 console = Console(force_terminal=True, legacy_windows=False)

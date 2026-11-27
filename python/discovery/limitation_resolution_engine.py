@@ -10,7 +10,7 @@ Inspired by ScientistTwo (Nam, Meng, Pfister et al., 2026), providing:
 from __future__ import annotations
 
 import enum
-from dataclasses import dataclass, field
+from dataclasses import dataclass
 from typing import Any, Callable, Dict, List, Optional, Tuple
 
 

@@ -5,13 +5,15 @@ Validates Observer reconstruction against known public neuroscience repos.
 
 import sys
 from pathlib import Path
+
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 
-from observer.github_connector import get_repo, get_commits, get_issues, get_prs, get_readme
-from observer.evidence_extractor import extract_evidence
-from observer.ledger_generator import generate_ledger
-from observer.entity_resolver import resolve_entities
 from pathlib import Path
+
+from observer.entity_resolver import resolve_entities
+from observer.evidence_extractor import extract_evidence
+from observer.github_connector import get_commits, get_issues, get_prs, get_readme, get_repo
+from observer.ledger_generator import generate_ledger
 
 TARGETS = [
     "MNE-Python/mne-python",

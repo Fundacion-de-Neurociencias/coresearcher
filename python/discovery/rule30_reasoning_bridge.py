@@ -17,12 +17,11 @@ from __future__ import annotations
 
 import json
 import subprocess
-from dataclasses import dataclass, field
-from typing import Any, Dict, List, Optional, Set, Tuple
+from dataclasses import dataclass
+from typing import Any, Dict, List, Optional, Set
 
 from python.discovery.cellular_automata_barrier_auditor import (
     CellularAutomataBarrierAuditor,
-    CellularBarrierType,
     ElementaryRule,
 )
 
@@ -223,7 +222,7 @@ class Rule30ReasoningBridge:
         else:
             is_cleared = True
             critique = (
-                f"BARRIER CLEARED: Certificate holds on Rule 30 and breaks on Rule 90 and Rule 150. "
+                "BARRIER CLEARED: Certificate holds on Rule 30 and breaks on Rule 90 and Rule 150. "
                 "Structural dependence on non-linear boolean OR interaction confirmed."
             )
 

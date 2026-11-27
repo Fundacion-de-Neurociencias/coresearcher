@@ -13,10 +13,10 @@ Entregable: artifacts/constraint_operationalization.json
 
 Ver: docs/SPRINT_62_OPERATIONALIZATION.md
 """
-import sys
 import json
-from pathlib import Path
+import sys
 from datetime import datetime, timezone
+from pathlib import Path
 
 # Add python/ to path
 project_root = Path(__file__).resolve().parent.parent
@@ -24,7 +24,6 @@ python_dir = project_root / "python"
 if str(python_dir) not in sys.path:
     sys.path.insert(0, str(python_dir))
 
-from discovery.epistemic_gap_detector import EpistemicStatus
 
 
 # 12 hypotheses of SPRINT 61 evaluated against 4 operational criteria

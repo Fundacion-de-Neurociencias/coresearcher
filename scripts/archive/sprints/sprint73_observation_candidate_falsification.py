@@ -47,11 +47,11 @@ Phases:
 Special rule: No new architecture, no new entities, no new hypotheses.
               Only falsification of the existing observation-candidate.
 """
+import datetime
 import json
 import os
-import datetime
 from pathlib import Path
-from typing import Any, Dict, List
+from typing import Any, Dict
 
 PROJECT_ROOT = Path(__file__).resolve().parent.parent
 

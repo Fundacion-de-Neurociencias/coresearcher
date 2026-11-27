@@ -6,9 +6,9 @@ Central registry for domain packs in the ecosystem.
 from __future__ import annotations
 
 import json
-from pathlib import Path
-from typing import Optional, List
 from datetime import datetime
+from pathlib import Path
+from typing import List, Optional
 
 # Security tier: PUBLIC — DO NOT MODIFY
 # See python/_tiers.py for classification
@@ -31,23 +31,23 @@ class DomainPackRegistry:
     - Pack capabilities
     - Pack lifecycle (register, unregister, resolve)
     """
-    
+
     def __init__(self):
         self._packs: dict = self._load()
         self._capability_index: dict = {}
-    
+
     def _load(self) -> dict:
         """Load registry from disk."""
         if PACKS_FILE.exists():
             with open(PACKS_FILE, 'r') as f:
                 return json.load(f)
         return {"packs": {}, "next_id": 1}
-    
+
     def _save(self):
         """Save registry to disk."""
         with open(PACKS_FILE, 'w') as f:
             json.dump(self._packs, f, indent=2)
-    
+
     def register(self, pack: dict) -> str:
         """
         Register a domain pack.
@@ -56,26 +56,26 @@ class DomainPackRegistry:
             Pack ID
         """
         pack_id = pack.get("id") or f"pack_{self._packs['next_id']}"
-        
+
         # Validate pack structure
         required_fields = ["id", "name", "version", "entities", "relationships", "workflows", "prompts"]
         for field in required_fields:
             if field not in pack:
                 raise ValueError(f"Missing required field: {field}")
-        
+
         # Ensure id is set
         pack["id"] = pack_id
         pack["registered_at"] = datetime.now().isoformat()
-        
+
         self._packs["packs"][pack_id] = pack
         self._packs["next_id"] += 1
         self._save()
-        
+
         # Update capability index
         self._rebuild_capability_index()
-        
+
         return pack_id
-    
+
     def unregister(self, pack_id: str) -> bool:
         """Unregister a domain pack."""
         if pack_id in self._packs["packs"]:
@@ -84,19 +84,19 @@ class DomainPackRegistry:
             self._rebuild_capability_index()
             return True
         return False
-    
+
     def get(self, pack_id: str) -> Optional[dict]:
         """Get a domain pack by ID."""
         return self._packs["packs"].get(pack_id)
-    
+
     def list(self) -> List[dict]:
         """List all registered domain packs."""
         return list(self._packs["packs"].values())
-    
+
     def list_by_capability(self, capability: str) -> List[dict]:
         """List packs that provide a capability."""
         return self._capability_index.get(capability, [])
-    
+
     def _rebuild_capability_index(self):
         """Rebuild the capability index from registered packs."""
         self._capability_index = {}
@@ -122,7 +122,7 @@ class DomainPackRegistry:
                     if capability not in self._capability_index:
                         self._capability_index[capability] = []
                     self._capability_index[capability].append(pack)
-    
+
     def resolve_dependencies(self, pack_id: str) -> List[dict]:
         """
         Resolve all dependencies for a pack.
@@ -132,15 +132,15 @@ class DomainPackRegistry:
         pack = self.get(pack_id)
         if not pack:
             return []
-        
+
         # Get direct dependencies
         direct_deps = pack.get("depends_on", [])
-        
+
         # Find extends pack
         extends = pack.get("extends")
         if extends:
             direct_deps.append(extends)
-        
+
         # Resolve transitive
         all_deps = []
         for dep_id in direct_deps:
@@ -152,7 +152,7 @@ class DomainPackRegistry:
                 for n in nested:
                     if n["id"] not in [d["id"] for d in all_deps]:
                         all_deps.append(n)
-        
+
         return all_deps
 
 
@@ -284,34 +284,34 @@ if __name__ == "__main__":
     print("=" * 70)
     print("Domain Pack Registry - Sprint 6")
     print("=" * 70)
-    
+
     registry = DomainPackRegistry()
-    
+
     # Register built-in packs
     registry.register(NEURODIAGNOSES_PACK)
     registry.register(GENOMICS_PACK)
     registry.register(CLINICAL_EVIDENCE_PACK)
     registry.register(GENE_FORGE_PACK)
     registry.register(MEDICALIA_PACK)
-    
+
     print(f"\nRegistered packs: {len(registry.list())}")
-    
+
     # Test dependency resolution
     print("\n" + "=" * 70)
     print("Dependency Resolution:")
     print("=" * 70)
-    
+
     neuro_deps = registry.resolve_dependencies("neurodiagnoses")
     print(f"\nNeurodiagnoses depends on: {[d['id'] for d in neuro_deps]}")
-    
+
     forge_deps = registry.resolve_dependencies("geneforge")
     print(f"GeneForge depends on: {[d['id'] for d in forge_deps]}")
-    
+
     # Test capability indexing
     print("\n" + "=" * 70)
     print("Capability Index:")
     print("=" * 70)
-    
+
     for cap in ["Discovery", "LiteratureReview", "GenomicsAnalysis"]:
         packs = registry.list_by_capability(cap)
         print(f"\n{cap}: {[p['id'] for p in packs]}")

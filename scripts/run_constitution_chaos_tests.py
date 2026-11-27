@@ -1,13 +1,15 @@
 import json
 from pathlib import Path
+
 from validate_constitution import load_rules, validate_graph
+
 
 def run_tests():
     rules_path = Path("schemas/constitution_rules.yaml")
     rules = load_rules(rules_path)
-    
+
     print("Iniciando Chaos Engineering Constitucional...\n")
-    
+
     tests = [
         {
             "name": "Caso 1: EvidenceGraph con ciclos",
@@ -94,25 +96,25 @@ def run_tests():
             }
         }
     ]
-    
+
     passed_tests = 0
-    
+
     for test in tests:
         print(f"Probando {test['name']}...")
         results = validate_graph(test["graph"], rules)
-        
+
         # Check if the expected rule was REJECTED
         rule_result = next((r for r in results if r["adr"] == test["expected_fail_rule"]), None)
-        
+
         if rule_result and rule_result["status"] == "REJECTED":
             print(f"[PASS] EXITO: Violación detectada correctamente por {test['expected_fail_rule']}")
             passed_tests += 1
         else:
             print(f"[FAIL] FALLO: El sistema no detectó la violación esperada de {test['expected_fail_rule']}")
             print(f"Resultados: {json.dumps(results, indent=2)}")
-            
+
         print("-" * 40)
-        
+
     print(f"\nResultados del Chaos Test: {passed_tests}/{len(tests)} pasados.")
 
 if __name__ == "__main__":

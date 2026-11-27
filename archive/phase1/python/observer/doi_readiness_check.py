@@ -4,7 +4,7 @@ Validate ledger before public publication.
 """
 
 import json
-import os
+
 
 def check_provenance(ledger):
     """Every observation must have source."""
@@ -47,15 +47,15 @@ def check_scope(ledger):
 def doi_readiness_check(ledger_path):
     with open(ledger_path) as f:
         ledger = json.load(f)
-    
+
     provenance = check_provenance(ledger)
     reproducibility = check_reproducibility(ledger)
     privacy = check_privacy(ledger)
     scope = check_scope(ledger)
-    
-    all_passed = all([provenance['passed'], reproducibility['passed'], 
+
+    all_passed = all([provenance['passed'], reproducibility['passed'],
                       privacy['passed'], scope['passed']])
-    
+
     return {
         'doi_ready': all_passed,
         'checks': {

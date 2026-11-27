@@ -12,10 +12,10 @@ Connectors:
 """
 
 from .base_connector import ScientificConnector
-from .connector_registry import ConnectorRegistry
-from .clinicaltrials_connector import ClinicalTrialsConnector
-from .opentargets_connector import OpenTargetsConnector
 from .chembl_connector import ChEMBLConnector
+from .clinicaltrials_connector import ClinicalTrialsConnector
+from .connector_registry import ConnectorRegistry
+from .opentargets_connector import OpenTargetsConnector
 from .uniprot_connector import UniProtConnector
 
 # Security tier: PUBLIC — DO NOT MODIFY

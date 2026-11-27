@@ -4,10 +4,9 @@ Computes empirical residuals: Anomaly = |Observed - Predicted|.
 Clusters unexplained outlier patterns across cohorts (ADNI, NACC, ROSMAP) to generate new emergent constraints.
 """
 
-from dataclasses import dataclass, field
-from typing import List, Dict, Any, Optional
 import uuid
-import numpy as np
+from dataclasses import dataclass
+from typing import Any, Dict, List
 
 
 @dataclass

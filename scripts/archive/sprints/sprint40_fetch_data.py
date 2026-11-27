@@ -1,4 +1,6 @@
-import subprocess, json, sys
+import json
+import subprocess
+
 
 def fetch_issues(repo, count=30):
     r = subprocess.run(['gh', 'api', f'repos/{repo}/issues?state=all&sort=comments&direction=desc&per_page={count}'], capture_output=True, text=True)
@@ -20,7 +22,7 @@ for repo in repos:
     print(f"\n{'='*70}")
     print(f"REPO: {repo}")
     print(f"{'='*70}")
-    
+
     issues = fetch_issues(repo, 25)
     print(f"\nFound {len(issues)} top-commented issues")
     print(f"{'='*50}")

@@ -13,10 +13,12 @@ and its simplified regions approximate theirs):
 """
 
 from __future__ import annotations
-from dataclasses import dataclass, field, asdict
-from typing import Dict, Any, List, Optional, Tuple
-from enum import Enum
+
 import math
+from dataclasses import asdict, dataclass
+from enum import Enum
+from typing import Any, Dict, List, Optional
+
 import numpy as np
 
 
@@ -197,7 +199,7 @@ def classify_ramachandran_region(phi_deg: float, psi_deg: float, res_name: str =
     (Core/Favored, Allowed, Outlier) based on Lovell et al. / MolProbity contours.
     """
     res = res_name.strip().upper()
-    
+
     # Glycine has high conformational freedom
     if res == "GLY":
         if (-180 <= phi_deg <= 180) and (-180 <= psi_deg <= 180):
@@ -244,10 +246,10 @@ def classify_rotamer_outlier(chi1_deg: Optional[float], res_name: str = "LEU") -
     """
     if chi1_deg is None:
         return False
-    
+
     # Normalize to [-180, 180]
     angle = (chi1_deg + 180.0) % 360.0 - 180.0
-    
+
     # Near g+ (60 +/- 30)
     if abs(angle - 60.0) <= 30.0:
         return False
@@ -318,7 +320,7 @@ class PhenixMolProbityOracle:
             p1 = a1.pos
             for j in range(i + 1, n_atoms):
                 a2 = atoms[j]
-                
+
                 # Exclude 1-2 and 1-3 bonded atom pairs in the same or immediately adjacent residues
                 if a1.chain_id == a2.chain_id:
                     seq_diff = abs(a1.residue_seq - a2.residue_seq)

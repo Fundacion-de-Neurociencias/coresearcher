@@ -8,12 +8,12 @@ from __future__ import annotations
 import json
 import os
 import tempfile
-from typing import Optional, Dict, List
+from typing import Dict, Optional
 
 import requests
 
-from observer.scientific_ledger import ScientificLedger
 from observer.ledger_normalizer import normalize_for_zenodo
+from observer.scientific_ledger import ScientificLedger
 
 SANDBOX_API = "https://sandbox.zenodo.org/api"
 PRODUCTION_API = "https://zenodo.org/api"

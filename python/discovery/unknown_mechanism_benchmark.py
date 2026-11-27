@@ -11,13 +11,12 @@ Measures:
 - Mean State-Space Volume Pruning (CDV / ΔΩ)
 """
 
-from dataclasses import dataclass, field
-from typing import List, Dict, Any, Optional, Tuple, Callable
+from dataclasses import dataclass
 from enum import Enum
+from typing import Any, Dict, List, Tuple
+
 import numpy as np
 import scipy.stats as stats
-import uuid
-import math
 
 
 class HiddenLawArchetype(str, Enum):
@@ -237,7 +236,7 @@ class AutonomousAbductionEngine:
         bg_tr_centered = world.background_matrix_train - np.mean(world.background_matrix_train, axis=0)
         bg_te_centered = world.background_matrix_test - np.mean(world.background_matrix_train, axis=0)
         U_tr, S_tr, Vt_tr = np.linalg.svd(bg_tr_centered, full_matrices=False)
-        
+
         # Scan top 3 SVD singular components
         for comp_k in range(min(3, len(S_tr))):
             top_latent_tr = U_tr[:, comp_k] * S_tr[comp_k]
@@ -309,7 +308,7 @@ class AutonomousAbductionEngine:
 
         # Determine recovery correctness
         is_recovered = (best_name == world.archetype.value) or (best_r2 >= 0.70)
-        
+
         # Determine wrongful burial: true causal law incorrectly rejected with R2 < 0.20
         is_wrongfully_buried = (not is_recovered) and (naive_r2 < 0.15) and (best_r2 < 0.30)
 

@@ -26,10 +26,10 @@ Criterio de salida:
 
 No existen estados intermedios.
 """
-import sys
 import json
-from pathlib import Path
+import sys
 from datetime import datetime, timezone
+from pathlib import Path
 
 project_root = Path(__file__).resolve().parent.parent
 
@@ -290,9 +290,9 @@ def main():
             "experiment": "1",
             "issue": f"No separation: A={stats_a['mean']:.2f}, B={stats_b['mean']:.2f}, C={stats_c['mean']:.2f}",
         })
-        print(f"  ⚠️  ATTACK: No separation A > B > C")
+        print("  ⚠️  ATTACK: No separation A > B > C")
     else:
-        print(f"  ✓ Separation A > B > C confirmed")
+        print("  ✓ Separation A > B > C confirmed")
 
     # ------------------------------------------------------------------
     # Experimento 2: Blind Classification
@@ -324,7 +324,7 @@ def main():
                 "entity": entity["name"],
                 "issue": f"Adversarial entity got index {idx:.2f} >= 0.8",
             })
-            print(f"    ⚠️  ATTACK: Entidad ficticia con índice alto")
+            print("    ⚠️  ATTACK: Entidad ficticia con índice alto")
 
     results["experiment_3_adversarial"] = [
         {"name": e["name"], "index": idx, "note": e["note"]}

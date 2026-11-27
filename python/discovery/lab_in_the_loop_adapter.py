@@ -4,11 +4,11 @@ Connects CoResearcher epistemic discovery to physical laboratory instruments,
 sparse imaging arrays, automated reactors, and wet-lab assay protocols.
 """
 
-from dataclasses import dataclass, field
-from typing import List, Dict, Any, Optional
 import hashlib
 import json
 import uuid
+from dataclasses import dataclass
+from typing import Any, Dict, List
 
 
 @dataclass
@@ -98,7 +98,7 @@ class LabInTheLoopAdapter:
 
         observed_value = raw_measurement_feed.get("measured_mean_value", 0.0)
         cutoff = recipe.falsification_cutoff
-        
+
         # In our assay, higher transport velocity / slope indicates trans-synaptic activity
         survived = observed_value >= cutoff
 

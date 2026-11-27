@@ -9,26 +9,13 @@ the authentic epistemic quality of scientific discovery through 5 constitutional
 5. CSR (Constraint Survival Rate: invariance stability across K subsequent campaigns)
 """
 
-from dataclasses import dataclass, field
-from typing import List, Dict, Any, Optional, Tuple
-import numpy as np
 import uuid
-import datetime
+from dataclasses import dataclass
+from typing import Any, Dict, List, Optional
 
-from python.discovery.epistemic_trajectory import (
-    ExplanationLevel,
-    Constraint,
-    BiologicalProgram,
-    RivalHypothesis,
-    AlternativeStatus,
-    DecomposedDiscoveryValue
-)
-from python.discovery.scientific_logic import AuxiliaryAssumption, FormalImplication
-from python.discovery.state_space import StateSpaceOmega
-from python.discovery.failure_engine import ScientificFailureEngine, DuhemQuineBlameType
+import numpy as np
+
 from python.discovery.bayesian_surprise_engine import BayesianSurpriseEngine
-from python.discovery.reality_contact_score import RealityContactLevel
-from python.discovery.reality_distance import SubstrateTier
 
 
 @dataclass
@@ -123,7 +110,7 @@ class TracesEpistemicAdapter:
         # 1. Compute 5 Epistemic Meta-Metrics
         # FRI: Failure Recovery Index = Successful Revisions / Total Falsifications
         fri = round(successful_revisions_count / max(1, falsifications_count), 4)
-        
+
         # CSR: Constraint Survival Rate = Survived Invariants / Promoted Invariants
         csr = round(surviving_invariants_after_k_campaigns / max(1, promoted_invariants_count), 4)
 
@@ -208,7 +195,7 @@ class TracesEpistemicAdapter:
                 epistemic_metric_name="Constraint Survival Rate (CSR)",
                 epistemic_metric_value=csr,
                 epistemic_pass=(csr >= 0.80),
-                epistemic_audit_log=f"Invariant rule tested across 4 heterogeneous cohorts; 100% boundary integrity preserved."
+                epistemic_audit_log="Invariant rule tested across 4 heterogeneous cohorts; 100% boundary integrity preserved."
             ),
         ]
 

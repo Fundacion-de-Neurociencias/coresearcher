@@ -5,9 +5,9 @@ Observes external assets and extracts Learnings.
 
 from __future__ import annotations
 
-from dataclasses import dataclass, field, asdict
+from dataclasses import asdict, dataclass, field
 from datetime import datetime
-from typing import Optional, List
+from typing import List
 
 
 @dataclass

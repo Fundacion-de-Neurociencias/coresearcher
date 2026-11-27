@@ -15,34 +15,31 @@ Implements the 9 canonical epistemic functional agents:
 Includes DiscoveryCampaign and persistent immutable CampaignLedger.
 """
 
-from dataclasses import dataclass, field
-from typing import List, Dict, Any, Optional
-from datetime import datetime, timezone
 import uuid
+from dataclasses import dataclass, field
+from datetime import datetime, timezone
+from typing import Any, Dict, List
 
+from python.discovery.biological_programs_catalog import get_canonical_biological_programs
 from python.discovery.epistemic_trajectory import (
-    ExplanationLevel,
-    ConstraintType,
-    EpistemicConstraintStatus,
-    AlternativeStatus,
-    Representation,
-    Constraint,
     BiologicalProgram,
+    Constraint,
+    ConstraintType,
+    DecomposedDiscoveryValue,
+    EpistemicConstraintStatus,
+    ExplanationLevel,
+    Representation,
     RivalHypothesis,
     ScopeConditions,
-    DecomposedDiscoveryValue,
 )
+from python.discovery.marr_engine import MarrTranslationEngine
 from python.discovery.scientific_logic import (
     AuxiliaryAssumption,
-    FormalImplication,
     DeductionEngine,
+    FormalImplication,
     ModusTollensResult,
-    AssumptionStatus
 )
 from python.discovery.state_space import StateSpaceOmega
-from python.discovery.biological_programs_catalog import get_canonical_biological_programs
-from python.discovery.marr_engine import MarrTranslationEngine
-
 
 # -----------------------------------------------------------------------------
 # 1. Immutable Campaign Ledger Models
@@ -272,7 +269,7 @@ class DiscoveryValueAuditorAgent:
     ) -> Dict[str, Any]:
         exclusion_data = state_space.evaluate_constraint_exclusion(constraint_rule_fn=constraint_predicate_fn)
         cdv = exclusion_data["mathematical_cdv"]
-        
+
         decomposed = DecomposedDiscoveryValue(
             representation_novelty_dv=0.82,
             constraint_discovery_dv=cdv,

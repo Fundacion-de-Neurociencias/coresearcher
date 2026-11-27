@@ -17,11 +17,11 @@ Dataset:
 Resultado esperado:
   Uno de tres: Caso A (máxima gana credibilidad), Caso B (sin diferencia), Caso C (máxima falsada)
 """
-import sys
 import json
-from pathlib import Path
+import sys
 from datetime import datetime, timezone
-from typing import Dict, Any, List
+from pathlib import Path
+from typing import Any, Dict, List
 
 project_root = Path(__file__).resolve().parent.parent
 

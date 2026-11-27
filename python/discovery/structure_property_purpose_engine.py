@@ -20,13 +20,11 @@ Provides causal biomimetic modeling bridging molecular structure to physiologica
 """
 
 from __future__ import annotations
+
+import hashlib
 from dataclasses import dataclass, field
 from enum import Enum
-from typing import Dict, Any, List, Optional, Tuple
-import hashlib
-import json
-import math
-import numpy as np
+from typing import Any, Dict, List, Tuple
 
 
 class TeleonomicPurposeClass(str, Enum):

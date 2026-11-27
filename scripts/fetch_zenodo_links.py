@@ -7,8 +7,9 @@ Builds a minimal trajectory graph: paper -> dataset -> software -> release.
 """
 
 import json
-import urllib.request
 import urllib.parse
+import urllib.request
+
 
 def fetch_zenodo_records(github_repo):
     """Fetch Zenodo records associated with a GitHub repository."""

@@ -4,10 +4,12 @@ Outputs a markdown ledger with top 100 scientific objects.
 """
 
 import sys
+
 sys.path.insert(0, '.')
 
-from observer.priority_discovery import generate_priority_ledger
 from datetime import datetime
+
+from observer.priority_discovery import generate_priority_ledger
 
 # Generate the ledger
 ledger = generate_priority_ledger(fetch_metadata=False)
@@ -39,22 +41,22 @@ for i, obj in enumerate(ledger['top_20'], 1):
     score = obj.get('final_score', obj.get('score', 0))
     if obj['type'] == 'paper':
         md += f"### {i}. [{score:.2f}] {obj.get('title', 'Unknown')[:60]}\n"
-        md += f"- **Type**: Paper\n"
-        md += f"- **Source**: OpenAlex\n"
+        md += "- **Type**: Paper\n"
+        md += "- **Source**: OpenAlex\n"
         md += f"- **Citations**: {obj.get('citations', 0)}\n"
         md += f"- **Year**: {obj.get('year', 'Unknown')}\n"
         if obj.get('github_url'):
             md += f"- **GitHub**: {obj['github_url']}\n"
     elif obj['type'] == 'zenodo_record':
         md += f"### {i}. [{score:.2f}] {obj.get('title', 'Unknown')[:60]}\n"
-        md += f"- **Type**: Zenodo Record\n"
-        md += f"- **Source**: Zenodo\n"
+        md += "- **Type**: Zenodo Record\n"
+        md += "- **Source**: Zenodo\n"
         md += f"- **DOI**: {obj.get('doi', 'Unknown')}\n"
         md += f"- **Query**: {obj.get('search_query', 'Unknown')}\n"
     else:
         md += f"### {i}. [{score:.2f}] {obj.get('name', 'Unknown')}\n"
-        md += f"- **Type**: Ecosystem Repository\n"
-        md += f"- **Source**: Ecosystem\n"
+        md += "- **Type**: Ecosystem Repository\n"
+        md += "- **Source**: Ecosystem\n"
         md += f"- **Domain**: {obj.get('domain', 'Unknown')}\n"
         md += f"- **Repo**: {obj.get('repo', 'Unknown')}\n"
     md += "\n"

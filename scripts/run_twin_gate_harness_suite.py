@@ -9,33 +9,32 @@ Tests:
 """
 
 import sys
-import os
 from pathlib import Path
 
 # Ensure repo root is on sys.path
 REPO_ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(REPO_ROOT))
 
-from python.discovery.twin_gate_harness import (
-    ExecutionFailureCategory,
-    InvariantCheckStatus,
-    HakkenEvidenceGate,
-    DreamRSIStrategyGate,
-    ScienceIDEInvariantRunner,
-    JevContinuousVerifier,
-)
-from python.discovery.fast_system_one_classifier import (
-    FastSystemOneClassifier,
-    ClassificationDomain,
-)
-from fastapi.testclient import TestClient
+
 from api.server import app
 from api.testing import authenticated_client
+from python.discovery.fast_system_one_classifier import (
+    ClassificationDomain,
+    FastSystemOneClassifier,
+)
+from python.discovery.twin_gate_harness import (
+    DreamRSIStrategyGate,
+    ExecutionFailureCategory,
+    HakkenEvidenceGate,
+    InvariantCheckStatus,
+    JevContinuousVerifier,
+    ScienceIDEInvariantRunner,
+)
 
 
 def test_hakken_evidence_gate():
     print("\n--- 1. Testing Hakken Evidence Gate (PHELInE Path Perturbation) ---")
-    
+
     # Construct a 3-hop scientific evidence chain:
     # APOE-e4 -> Microglial Glycolytic Impairment -> Tau Hyperphosphorylation
     path_hops = [

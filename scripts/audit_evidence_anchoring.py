@@ -11,6 +11,7 @@ Key metric: observable_ratio = observable / total
 import json
 import re
 
+
 def load_raw_data(path):
     """Load raw GitHub data."""
     with open(path, 'r', encoding='utf-8', errors='replace') as f:
@@ -213,7 +214,7 @@ def main():
         "unanchored_claims": unanchored,
     }
 
-    print(f"\nResults:")
+    print("\nResults:")
     print(f"  Observable: {counts['observable']}")
     print(f"  Derivable: {counts['derivable']}")
     print(f"  Inferred: {counts['inferred']}")
@@ -257,7 +258,7 @@ def main():
         for c in unanchored:
             f.write(f"### {c['type']}: {c['claim'][:100]}\n\n")
             f.write(f"- **Clasificación**: {c['classification']}\n")
-            f.write(f"- **Problema**: No se encontró evidencia rastreable\n\n")
+            f.write("- **Problema**: No se encontró evidencia rastreable\n\n")
 
     print(f"Markdown saved to: {output_md}")
 

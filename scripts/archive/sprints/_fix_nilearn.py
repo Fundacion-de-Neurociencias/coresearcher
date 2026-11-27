@@ -1,4 +1,5 @@
-import csv, json
+import csv
+import json
 
 d = json.load(open('data/sprint40_candidates.json'))
 csv_needed = [i['number'] for i in d['nilearn/nilearn']]

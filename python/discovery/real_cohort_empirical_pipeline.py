@@ -6,13 +6,13 @@ adversarial Constraint Court trial, and independent holdout cross-validation rep
 """
 
 import os
-import sys
-from dataclasses import dataclass, field
-from typing import List, Dict, Any, Optional, Tuple
-import pandas as pd
-import numpy as np
-import scipy.stats as stats
 import uuid
+from dataclasses import dataclass
+from typing import Any, Dict, List, Optional, Tuple
+
+import numpy as np
+import pandas as pd
+import scipy.stats as stats
 
 
 @dataclass
@@ -113,7 +113,7 @@ class RealCohortEmpiricalPipeline:
         path = file_path or cls.DEFAULT_DATA_PATH
         if not os.path.exists(path):
             raise FileNotFoundError(f"Real patient file not found at: {path}")
-        
+
         file_size = os.path.getsize(path)
         df = pd.read_csv(path)
         return df, path, file_size
@@ -228,7 +228,7 @@ class RealCohortEmpiricalPipeline:
 
         # Fit on train
         s_tr, i_tr, _, _, _ = stats.linregress(train_df["axis2_csf_ptau181_pg_ml"], train_df["axis3_moca_total"])
-        
+
         # Predict on holdout test set
         test_y = test_df["axis3_moca_total"].values
         test_x = test_df["axis2_csf_ptau181_pg_ml"].values

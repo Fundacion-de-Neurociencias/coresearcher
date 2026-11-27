@@ -8,10 +8,9 @@ Mathematical Algebra of Scientific Thought:
 """
 
 from dataclasses import dataclass, field
-from typing import List, Dict, Any, Optional, Callable, Set, Tuple
 from enum import Enum
-import hashlib
-import json
+from typing import Any, Dict, List, Optional, Tuple
+
 import numpy as np
 
 

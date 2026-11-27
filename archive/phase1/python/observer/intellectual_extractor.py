@@ -14,12 +14,10 @@ Two-stage pipeline:
 Ground truth test harness included (12 manually-labeled examples from cross-validation).
 """
 
-import json
 import re
-from dataclasses import dataclass, field, asdict
+from dataclasses import dataclass, field
 from enum import Enum
 from typing import Optional
-
 
 # =============================================================================
 # TAXONOMY (validated across 5 projects)
@@ -463,7 +461,7 @@ def run_stage_2_mock():
             print(f"   Expected to find: {[t.value for t in gt['expected_types']]}")
         else:
             print(f"\n🔴 {gt['id']} rejected by gate (UNLIKELY). Skipping LLM call.")
-            print(f"   Saved ~3000 tokens of evaluation context.")
+            print("   Saved ~3000 tokens of evaluation context.")
 
 def run_cheap_gate_test():
     """Test the Cheap Gate against ground truth."""

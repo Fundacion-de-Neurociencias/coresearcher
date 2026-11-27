@@ -20,27 +20,17 @@ from __future__ import annotations
 
 import enum
 import hashlib
-import json
 import time
 from dataclasses import dataclass, field
-from typing import Any, Dict, List, Optional, Set, Tuple
+from typing import Any, Dict, List, Optional
 
 import sympy as sp
 
 from python.discovery.exact_symbolic_court import (
-    EpistemicLemmaStatus,
-    ExactLemmaNode,
-    ExactProofDAG,
     ExactSymbolicCourt,
-    ExactSymbolicVerdict,
 )
 from python.discovery.scientific_logic import (
-    AuxiliaryAssumption,
-    CounterExample,
     DeductionEngine,
-    FormalImplication,
-    ImplicationStrength,
-    ModusTollensResult,
 )
 from python.observer.scientific_ledger import ScientificLedger
 

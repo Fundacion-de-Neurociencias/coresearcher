@@ -4,9 +4,8 @@ Demonstrates the 9 canonical epistemic agents executing an autonomous discovery 
 with persistent immutable memory ledger and state-space Ω reduction.
 """
 
-import sys
 import os
-import json
+import sys
 
 if sys.stdout.encoding != 'utf-8':
     try:
@@ -18,7 +17,6 @@ root_dir = os.path.abspath(os.path.join(os.path.dirname(__file__), ".."))
 if root_dir not in sys.path:
     sys.path.insert(0, root_dir)
 
-from fastapi.testclient import TestClient
 from api.server import app
 from api.testing import authenticated_client
 
@@ -32,9 +30,9 @@ def run_campaign_demo():
 
     # 1. Start Campaign
     question = "Does plasma pTau217 elevation drive longitudinal cognitive decline via connectome-mediated hub propagation, or via independent vascular/cell-intrinsic collapse?"
-    print(f"\n[INITIATING CAMPAIGN] Target Question:")
+    print("\n[INITIATING CAMPAIGN] Target Question:")
     print(f"\"{question}\"")
-    print(f"Executing 9 canonical epistemic agents across 10 discovery iterations...\n")
+    print("Executing 9 canonical epistemic agents across 10 discovery iterations...\n")
 
     res = client.post("/api/discovery/campaign/run", json={"question": question, "iterations": 10})
     campaign = res.json()

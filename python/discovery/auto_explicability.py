@@ -5,7 +5,7 @@ Explains WHAT IT ACTUALLY MEANS for scientific progress, clinical translation, a
 rather than merely recounting what actions were performed.
 """
 
-from typing import Dict, Any, List
+from typing import Any, Dict, List
 
 
 class AutoExplicabilityEngine:

@@ -2,6 +2,7 @@ import json
 import sys
 from pathlib import Path
 
+
 def evaluate_claim_structural(claim_id, nodes, edges):
     """
     Fase A: Verificación estructural sin LLM.
@@ -11,7 +12,7 @@ def evaluate_claim_structural(claim_id, nodes, edges):
     """
     valid = True
     errors = []
-    
+
     # Encontrar el claim
     claim = next((n for n in nodes if n["id"] == claim_id), None)
     if not claim:
@@ -19,7 +20,7 @@ def evaluate_claim_structural(claim_id, nodes, edges):
 
     # Buscar aristas de soporte salientes (Claim -> Quote -> Source)
     support_edges = [e for e in edges if e["from"] == claim_id and e.get("type") == "supported_by"]
-    
+
     if not support_edges:
         valid = False
         errors.append(f"El Claim {claim_id} no tiene aristas 'supported_by'")
@@ -31,20 +32,20 @@ def evaluate_claim_structural(claim_id, nodes, edges):
             valid = False
             errors.append(f"Referencia rota: Quote {quote_id} no existe")
             continue
-            
+
         # Verificar hops desde Quote a Source
         sourced_edges = [e for e in edges if e["from"] == quote_id and e.get("type") == "sourced_from"]
         if not sourced_edges:
             valid = False
             errors.append(f"El Quote {quote_id} no proviene de un 'sourced_from'")
-            
+
         for sedge in sourced_edges:
             source_id = sedge["to"]
             source = next((n for n in nodes if n["id"] == source_id), None)
             if not source:
                 valid = False
                 errors.append(f"Referencia rota: Source {source_id} no existe")
-                
+
             # Validar Hops
             if edge.get("hops", 1) + sedge.get("hops", 1) > 3:
                 valid = False
@@ -63,24 +64,24 @@ def evaluate_claim_semantic(claim_id, claim_text, nodes, edges):
     # Find quotes upon which it depends
     support_edges = [e for e in edges if e["from"] == claim_id and e.get("type") == "supported_by"]
     evidence_texts = []
-    
+
     for edge in support_edges:
         quote_id = edge["to"]
         quote = next((n for n in nodes if n["id"] == quote_id), None)
         if quote and "text" in quote:
             evidence_texts.append(quote["text"])
-            
+
     if not evidence_texts:
         return False, 0.0, "Falta texto de evidencia para reconstrucción ciega"
-        
-    # Production LLM API call would be placed here. 
+
+    # Production LLM API call would be placed here.
     # For audit, simulate confidence match based on heuristic coverage.
     # If quotes are non-empty, assume reconstructible in validation mock.
     reconstructable = len(evidence_texts) > 0 and len(" ".join(evidence_texts)) > 10
     confidence = 0.92 if reconstructable else 0.1
-    
+
     msg = "Simulación LLM: Conclusión reconstruida con éxito" if reconstructable else "Simulación LLM: Evidencia insuficiente para inferir Claim"
-    
+
     return reconstructable, confidence, msg
 
 
@@ -89,36 +90,36 @@ def main():
     if not graph_path.exists():
         print(f"Error: {graph_path} no encontrado")
         sys.exit(1)
-        
+
     with open(graph_path, "r", encoding="utf-8") as f:
         graph = json.load(f)
-        
+
     nodes = graph.get("nodes", [])
     edges = graph.get("edges", [])
-    
+
     claims = [n for n in nodes if n.get("type", "").lower() == "claim"]
-    
+
     results = []
     all_structurally_valid = True
     all_semantically_reconstructable = True
-    
+
     print(f"Auditoría iniciada para {len(claims)} Claims en el Grafo.")
-    
+
     for claim in claims:
         claim_id = claim["id"]
         claim_text = claim.get("text", "")
-        
+
         # Fase A
         struct_valid, struct_errors = evaluate_claim_structural(claim_id, nodes, edges)
-        
+
         # Fase B
         semantic_valid, confidence, sem_msg = evaluate_claim_semantic(claim_id, claim_text, nodes, edges)
-        
+
         if not struct_valid:
             all_structurally_valid = False
         if not semantic_valid:
             all_semantically_reconstructable = False
-            
+
         results.append({
             "claim_id": claim_id,
             "structurally_valid": struct_valid,
@@ -127,17 +128,17 @@ def main():
             "confidence": confidence,
             "semantic_message": sem_msg
         })
-        
+
     output = {
         "total_claims": len(claims),
         "audit_pass": all_structurally_valid and all_semantically_reconstructable,
         "details": results
     }
-    
+
     with open("artifacts/claim_reconstruction_audit.json", "w", encoding="utf-8") as f:
         json.dump(output, f, indent=2, ensure_ascii=False)
-        
-    print(f"Auditoría Finalizada. Resultado guardado en artifacts/claim_reconstruction_audit.json")
+
+    print("Auditoría Finalizada. Resultado guardado en artifacts/claim_reconstruction_audit.json")
     if output["audit_pass"]:
         print("VEREDICTO: EL EVIDENCEGRAPH ES AUTOSUFICIENTE.")
     else:

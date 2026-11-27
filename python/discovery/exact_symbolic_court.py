@@ -10,11 +10,12 @@ Core Invariants:
 """
 
 from __future__ import annotations
+
+import hashlib
 from dataclasses import dataclass, field
 from enum import Enum
-from typing import List, Dict, Any, Optional, Callable, Set, Tuple
-import hashlib
-import json
+from typing import Any, Callable, Dict, List, Optional, Tuple
+
 import sympy as sp
 
 
@@ -71,7 +72,7 @@ class ExactProofDAG:
         for lid, node in self.lemmas.items():
             if node.status in (EpistemicLemmaStatus.OPEN_CONJECTURE, EpistemicLemmaStatus.REFUTED):
                 conjecture_dependencies.append(lid)
-        
+
         is_pure = len(conjecture_dependencies) == 0
         return is_pure, conjecture_dependencies
 

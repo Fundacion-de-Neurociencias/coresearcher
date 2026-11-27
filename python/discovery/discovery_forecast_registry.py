@@ -5,13 +5,12 @@ Guarantees zero retrospective contamination through SHA-256 Merkle hashes, RFC-3
 and immutable state transitions.
 """
 
-from dataclasses import dataclass, field
-from typing import List, Dict, Any, Optional
-from datetime import datetime, timezone
-from pathlib import Path
 import hashlib
 import json
-import uuid
+from dataclasses import dataclass
+from datetime import datetime, timezone
+from pathlib import Path
+from typing import Any, Dict, List, Optional
 
 
 @dataclass
@@ -207,7 +206,7 @@ class DiscoveryForecastRegistry:
     def register_forecast(self, entry: ProspectiveForecastEntry) -> ProspectiveForecastEntry:
         if entry.forecast_id in self.entries:
             raise ValueError(f"Forecast ID {entry.forecast_id} already exists in immutable registry.")
-        
+
         # Verify integrity of seal before accepting
         canonical = ProspectiveForecastEntry.compute_canonical_payload(
             forecast_id=entry.forecast_id,
@@ -233,7 +232,7 @@ class DiscoveryForecastRegistry:
     def compute_merkle_root(self) -> str:
         if not self.entries:
             return hashlib.sha256(b"EMPTY_REGISTRY").hexdigest()
-        
+
         sorted_seals = sorted([e.cryptographic_seal_sha256 for e in self.entries.values()])
         combined = ":".join(sorted_seals)
         return hashlib.sha256(combined.encode("utf-8")).hexdigest()
@@ -290,7 +289,7 @@ class DiscoveryForecastRegistry:
         entry = self.entries[forecast_id]
         window = entry.quantitative_prediction
         lower, upper = window.predicted_interval
-        
+
         is_corroborated = lower <= observed_value <= upper
         entry.status = "CORROBORATED" if is_corroborated else "FALSIFIED_BURIED"
         entry.resolved_timestamp_utc = datetime.now(timezone.utc).isoformat()

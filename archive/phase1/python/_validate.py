@@ -1,4 +1,5 @@
 import csv
+
 f = open('artifacts/sprint40_decision_observation.csv', 'r', encoding='utf-8')
 rows = list(csv.DictReader(f))
 f.close()

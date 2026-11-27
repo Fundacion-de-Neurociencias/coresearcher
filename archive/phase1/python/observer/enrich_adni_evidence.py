@@ -3,6 +3,7 @@ Enrich ADNI observations with evidence quality metadata.
 Uses real data from OpenAlex - no placeholders.
 """
 import json
+
 import requests
 
 # Load existing observations
@@ -15,25 +16,25 @@ for obs in observations:
     doi = obs.get("source_url", "")
     if not doi:
         continue
-    
+
     # Extract DOI clean
     doi_clean = doi.replace("https://doi.org/", "") if doi.startswith("https://doi.org/") else doi
-    
+
     # Fetch real metadata from OpenAlex
     try:
         r = requests.get(f"https://api.openalex.org/works/doi:{doi_clean}", timeout=10)
         work = r.json() if r.status_code == 200 else {}
     except:
         work = {}
-    
+
     # Extract evidence quality fields
     pub_year = str(work.get("publication_year", ""))
     cited_by = work.get("cited_by_count", 0)
-    
+
     # Determine study design from concepts
     concepts = [c.get("display_name", "").lower() for c in work.get("concepts", [])]
     study_design = "longitudinal" if any("longitudinal" in c or "cohort" in c for c in concepts) else "cross_sectional"
-    
+
     # Determine evidence type
     if any("method" in c or "protocol" in c for c in concepts):
         evidence_type = "methodology"
@@ -45,7 +46,7 @@ for obs in observations:
         evidence_type = "clinical_outcome"
     else:
         evidence_type = "dataset"
-    
+
     # Evidence strength based on methodology, not citations
     evidence_strength = "moderate"
     if study_design == "longitudinal" and cited_by > 500:
@@ -56,10 +57,10 @@ for obs in observations:
         evidence_strength = "suggestive"
     else:
         evidence_strength = "preliminary"
-    
+
     # Sample size estimation from evidence patterns
     sample_size = "N/A"  # Would require more specific data
-    
+
     enriched_obs = {
         "observation_id": obs["observation_id"],
         "asset": obs["asset"],

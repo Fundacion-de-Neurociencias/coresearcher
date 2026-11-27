@@ -1,4 +1,6 @@
-import csv, json, statistics
+import csv
+import json
+import statistics
 from pathlib import Path
 
 raw = Path("artifacts/cross_repo_metrics.json").read_text(encoding="utf-8")

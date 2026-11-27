@@ -8,6 +8,7 @@ import json
 import subprocess
 from pathlib import Path
 
+
 def fetch_issue_details(repo, number):
     """Fetch full issue/PR details including body."""
     r = subprocess.run(
@@ -56,7 +57,7 @@ def summarize_for_observation(issue, comments, max_comments=20):
 if __name__ == '__main__':
     candidates = json.load(open('data/sprint40_candidates.json'))
     Path('data/sprint40_samples').mkdir(exist_ok=True)
-    
+
     for repo, items in candidates.items():
         repo_name = repo.replace('/', '_')
         for i, item in enumerate(items[:5] if repo == 'mne-tools/mne-python' else items[:3]):

@@ -5,10 +5,10 @@ Was the Core Hypothesis fatally refuted? Was an Auxiliary Assumption defective?
 Did the Scope Condition breach? Or was it Measurement Noise / Statistical Confounder?
 """
 
-from enum import Enum
-from dataclasses import dataclass, field
-from typing import List, Dict, Any, Optional
 import uuid
+from dataclasses import dataclass
+from enum import Enum
+from typing import Any, Dict, List
 
 
 class DuhemQuineBlameType(str, Enum):

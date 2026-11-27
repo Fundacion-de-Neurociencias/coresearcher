@@ -7,8 +7,8 @@ End-to-end scientific workflows that connect all system components.
 # See python/_tiers.py for classification
 SECURITY_TIER = "COMMUNITY"
 
-from .research_scout import ResearchScout
-from .hypothesis_discovery import HypothesisDiscovery
 from .grant_writer import GrantWriter
+from .hypothesis_discovery import HypothesisDiscovery
+from .research_scout import ResearchScout
 
 __all__ = ["ResearchScout", "HypothesisDiscovery", "GrantWriter"]

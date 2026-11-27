@@ -13,8 +13,8 @@ Exit code:
 """
 
 import os
-import sys
 import re
+import sys
 from typing import List, Tuple
 
 SPANISH_STRONG_INDICATORS = {
@@ -66,7 +66,7 @@ def audit_file(file_path: str) -> List[Tuple[int, str]]:
                 continue
 
         line_lower = " " + text_to_check.lower() + " "
-        
+
         # Check strong indicator words
         for indicator in SPANISH_STRONG_INDICATORS:
             if re.search(r'\b' + indicator + r'\b', line_lower):

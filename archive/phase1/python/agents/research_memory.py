@@ -4,10 +4,9 @@ Persistent memory of hypotheses, experiments, failures, and lessons.
 """
 
 import json
-import sys
 from datetime import datetime
-from typing import Optional
 from pathlib import Path
+from typing import Optional
 
 # Security tier: COMMUNITY — DO NOT MODIFY
 # See python/_tiers.py for classification
@@ -97,7 +96,7 @@ class ResearchMemory:
             if exp["id"] == experiment_id:
                 exp["outcome"] = outcome
                 exp["status"] = "completed"
-                
+
                 # Update hypothesis status
                 for hyp in self._memory["hypotheses"]:
                     if hyp["id"] == exp["hypothesis_id"]:
@@ -130,19 +129,19 @@ class ResearchMemory:
         """Get previously rejected hypotheses."""
         failed_ids = {f["hypohesis_id"] for f in self._memory["failures"]}
         hypotheses = [h for h in self._memory["hypotheses"] if h["id"] in failed_ids]
-        
+
         if entity:
-            hypotheses = [h for h in hypotheses 
-                         if any(entity.lower() in e.lower() 
+            hypotheses = [h for h in hypotheses
+                         if any(entity.lower() in e.lower()
                                 for e in h.get("entities_involved", []))]
         return hypotheses
 
     def get_hypothesis_history(self, hypothesis_id: str) -> dict:
         """Get full history of a hypothesis."""
         history = {
-            "hypotheses": [h for h in self._memory["hypotheses"] 
+            "hypotheses": [h for h in self._memory["hypotheses"]
                           if h["id"] == hypothesis_id or h.get("parent_hypothesis") == hypothesis_id],
-            "experiments": [e for e in self._memory["experiments"] 
+            "experiments": [e for e in self._memory["experiments"]
                          if e.get("hypothesis_id") == hypothesis_id],
             "lessons": self._memory["lessons"],
         }
@@ -155,10 +154,10 @@ class ResearchMemory:
             if hyp["id"] == hypothesis_id:
                 old_hyp = hyp
                 break
-        
+
         if not old_hyp:
             return None
-        
+
         new_id = f"HYP{len(self._memory['hypotheses']) + 1:06d}"
         evolved = {
             "id": new_id,
@@ -199,7 +198,7 @@ class CriticAgent:
         Critique a hypothesis and return objections.
         """
         objections = []
-        
+
         # Check 1: Novelty
         entities = hypothesis.get("entities_involved", [])
         existing = self.memory.get_failed_hypotheses(entities[0] if entities else None)
@@ -210,7 +209,7 @@ class CriticAgent:
                     "severity": "critical",
                     "message": "This exact hypothesis has been previously rejected",
                 })
-        
+
         # Check 2: Evidence sufficiency
         confidence = hypothesis.get("confidence", 0.5)
         if confidence < 0.4:
@@ -219,7 +218,7 @@ class CriticAgent:
                 "severity": "high",
                 "message": f"Low confidence ({confidence}) - insufficient supporting evidence",
             })
-        
+
         # Check 3: Alternative explanations (simple heuristic)
         statement = hypothesis.get("statement", "").lower()
         if "predicts" in statement:
@@ -230,7 +229,7 @@ class CriticAgent:
                     "severity": "medium",
                     "message": "Multiple entities - potential confounding factors",
                 })
-        
+
         return {
             "hypothesis_id": hypothesis.get("id"),
             "objections": objections,
@@ -275,23 +274,23 @@ class HypothesisTournament:
         # Initialize Elo ratings
         for h in hypotheses:
             h["elo_rating"] = h.get("confidence", 0.5) * 1000  # Scale to 0-1000
-        
+
         # Pairwise comparison
         for i, h1 in enumerate(hypotheses):
             for h2 in hypotheses[i+1:]:
                 # Determine winner (simple scoring)
                 s1 = self._score_hypothesis(h1)
                 s2 = self._score_hypothesis(h2)
-                
+
                 e1 = self.expected_score(h1["elo_rating"], h2["elo_rating"])
                 e2 = self.expected_score(h2["elo_rating"], h1["elo_rating"])
-                
+
                 actual1 = 1 if s1 > s2 else (0.5 if s1 == s2 else 0)
                 actual2 = 1 - actual1
-                
+
                 h1["elo_rating"] = self.update_elo(h1["elo_rating"], e1, actual1, k)
                 h2["elo_rating"] = self.update_elo(h2["elo_rating"], e2, actual2, k)
-        
+
         # Sort by Elo
         return sorted(hypotheses, key=lambda h: h["elo_rating"], reverse=True)
 
@@ -317,7 +316,7 @@ class EvolutionAgent:
     def __init__(self, research_memory: ResearchMemory):
         self.memory = research_memory
 
-    def evolve_top_hypotheses(self, ranked_hypotheses: list[dict], 
+    def evolve_top_hypotheses(self, ranked_hypotheses: list[dict],
                             threshold: float = 1500) -> list[dict]:
         """
         Evolve hypotheses that survive the tournament.
@@ -333,7 +332,7 @@ class EvolutionAgent:
     def _merge_similar(self, target: dict, all_hypotheses: list[dict]) -> dict:
         """Merge with similar hypotheses to create stronger version."""
         entities = set(target.get("entities_involved", []))
-        
+
         for h in all_hypotheses:
             if h["id"] == target["id"]:
                 continue
@@ -345,7 +344,7 @@ class EvolutionAgent:
                 if not target.get("merged_from"):
                     target["merged_from"] = []
                 target["merged_from"].append(h["id"])
-        
+
         target["evolution_type"] = "merged"
         return target
 
@@ -356,7 +355,7 @@ class EvolutionAgent:
 
 if __name__ == "__main__":
     memory = ResearchMemory("test")
-    
+
     # Store hypotheses
     h1_id = memory.store_hypothesis({
         "statement": "APOE4 influences amyloid aggregation leading to tau pathology",
@@ -370,24 +369,24 @@ if __name__ == "__main__":
         "entities_involved": ["Lipid dysregulation", "Neuroinflammation", "Alzheimer"],
         "confidence": 0.4,
     })
-    
+
     print("=" * 70)
     print("Research Memory Test")
     print("=" * 70)
     print(f"\nStored hypotheses: {len(memory._memory['hypotheses'])}")
-    
+
     # Critic test
     critic = CriticAgent(memory)
     result = critic.critique(memory._memory["hypotheses"][0])
     print(f"\nCritic result: {result}")
-    
+
     # Tournament test
     tournament = HypothesisTournament(memory)
     ranked = tournament.run_tournament(memory._memory["hypotheses"])
-    print(f"\nTournament ranking:")
+    print("\nTournament ranking:")
     for h in ranked[:3]:
         print(f"  {h['elo_rating']:.0f}: {h['statement'][:60]}...")
-    
+
     print("\n" + "=" * 70)
     print("Sprint 3.5 tests passed!")
     print("=" * 70)

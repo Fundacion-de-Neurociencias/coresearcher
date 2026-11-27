@@ -5,12 +5,12 @@ Groups artifacts from multiple repos/DOIs/orgs into distributed scientific progr
 
 from __future__ import annotations
 
-from typing import List, Dict, Optional
 from collections import defaultdict
+from typing import Dict, List
 
-from observer.scientific_artifact import ScientificArtifact
-from observer.program import Program, Workstream, Contributor
 from observer.artifact_resolver import resolve as resolve_artifacts
+from observer.program import Program, Workstream
+from observer.scientific_artifact import ScientificArtifact
 
 
 def _normalized_dois(artifacts: List[ScientificArtifact]) -> set:

@@ -5,13 +5,12 @@ Clusters artifacts into programs using network neighborhoods.
 
 from __future__ import annotations
 
-from typing import List, Dict, Set
 from collections import defaultdict
+from typing import List, Set
 
-from observer.scientific_artifact import ScientificArtifact
-from observer.scientific_network import ScientificNetwork, NetworkNode, NetworkEdge
 from observer.network_extractor import artifact_neighborhoods
-from observer.program import Program, Workstream, Contributor
+from observer.program import Program, Workstream
+from observer.scientific_artifact import ScientificArtifact
 
 
 def _jaccard(a: Set[str], b: Set[str]) -> float:

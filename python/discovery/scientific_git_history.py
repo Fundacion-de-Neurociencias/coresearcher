@@ -4,12 +4,11 @@ Tracks theories, constraints, and biological programs as version-controlled comm
 epistemic diffs, mutation triggers (what failed prediction forced the change), and SOM cryptographic provenance.
 """
 
-from dataclasses import dataclass, field
-from typing import List, Dict, Any, Optional
-from datetime import datetime, timezone
 import hashlib
 import json
-import uuid
+from dataclasses import dataclass, field
+from datetime import datetime, timezone
+from typing import Any, Dict, List, Optional
 
 
 @dataclass
@@ -247,7 +246,7 @@ class EpistemicGitRepo:
             parent_sha = parent_commit_sha or self.head_by_entity.get(entity_id)
 
         now_iso = datetime.now(timezone.utc).isoformat()
-        
+
         # Deterministic SHA computation
         content_for_hash = f"{entity_id}:{version_tag}:{parent_sha}:{now_iso}:{commit_message}"
         commit_sha = f"sha1:{hashlib.sha1(content_for_hash.encode('utf-8')).hexdigest()[:16]}"

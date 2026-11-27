@@ -3,571 +3,571 @@
 SECURITY_TIER = "PRIVATE"
 
 from .manifold_detector import ManifoldDetector
+
 try:
     from .epistemic_gap_detector import (
-        EpistemicGapDetector,
-        EpistemicGap,
-        ParadigmResidue,
         ConstraintHypothesis,
-        GapType,
-        GapCharacterization,
-        RestrictionType,
+        EpistemicGap,
+        EpistemicGapDetector,
         EpistemicStatus,
+        GapCharacterization,
+        GapType,
+        ParadigmResidue,
+        RestrictionType,
         Severity,
         determine_restriction_epistemic_status,
     )
 except ImportError:  # epistemic_gap_detector is a private module (licensed deployments only)
     pass
-from .epistemic_trajectory import (
-    ExplanationLevel,
-    ConstraintType,
-    EpistemicConstraintStatus,
-    AlternativeStatus,
-    Representation,
-    RepresentationLedger,
-    Constraint,
-    BiologicalProgram,
-    DiscriminativePrediction,
-    RivalHypothesis,
-    DecomposedDiscoveryValue,
-    ScopeConditions,
-    PopperEngine,
+from .ablation_rebuttal_engine import (
+    AblationRebuttalEngine,
+    AblationStatus,
+    FullAblationRebuttalDossier,
+    RebuttalVerdict,
+    SimulatedObjection,
+    SimulatedRebuttalResponse,
+    TheoreticalTermAblation,
 )
-from .scientific_logic import (
-    AuxiliaryAssumption,
-    FormalImplication,
-    CounterExample,
-    DeductionEngine,
-    ModusTollensResult,
-    AssumptionStatus,
-    ImplicationStrength,
+from .adversarial_destruction_test import (
+    AdversarialCaseResult,
+    AdversarialDestructionEngine,
+    AdversarialDestructionReport,
+    AdversarialTrapArchetype,
 )
-from .state_space import StateSpaceAxis, StateSpaceOmega
-from .biological_programs_catalog import get_canonical_biological_programs
-from .marr_engine import MarrTranslationEngine
-from .trajectory_evolution import TrajectoryStep, TrajectoryEvolutionEngine
+from .algebraic_structure_compiler import (
+    AlgebraicStructureClass,
+    AlgebraicStructureCompiler,
+    CompiledAlgebraicOperator,
+    FlywheelCycleResult,
+    MathematicalFlywheelRunner,
+)
+from .anomaly_discovery_engine import (
+    AnomalyCluster,
+    AnomalyDiscoveryEngine,
+    EmpiricalResidualAnomaly,
+)
+from .asymptotic_barrier_auditor import (
+    AsymptoticBarrierAuditor,
+    BarrierAuditVerdict,
+    BarrierType,
+    MathematicalMethodFamily,
+    MethodBarrierProfile,
+)
+from .audited_human_oversight import (
+    AuditedHumanOversightEngine,
+    CognitiveInspectionChallenge,
+    EpistemicTaskCriticality,
+    HumanInteractionTelemetry,
+    OversightAuditRecord,
+    OversightVerdictStatus,
+)
 from .auto_explicability import AutoExplicabilityEngine
-from .discovery_teams import (
-    ConstraintMinerAgent,
-    BiologicalProgramMapperAgent,
-    HypothesisGeneratorAgent,
-    AlternativeGeneratorAgent,
-    MarrClassifierAgent,
-    PredictionEngineAgent,
-    PopperAuditorAgent,
-    ScopeAuditorAgent,
-    DiscoveryValueAuditorAgent,
-    DiscoveryCampaign,
-    CampaignLedgerEntry,
-    LedgerEntryType,
-    DiscoveryTeamOrchestrator,
+from .autopoietic_closure_auditor import (
+    AutopoieticClosureAuditReport,
+    AutopoieticSystemSpec,
+    CatalyticProcess,
+    CausalityType,
+    ClosureVerdictStatus,
+    MetabolicComponent,
+    RosenAutopoieticClosureAuditor,
 )
-from .inference_time_scaling import EpistemicSearchNode, EpistemicTreeSearch
-from .lab_in_the_loop_adapter import LabProtocolRecipe, LabInTheLoopAdapter
-from .reliability_auditor import ExpertReviewReport, ReliabilityAuditor
-from .discovery_workbench import (
-    ResearchQuestion,
-    DiscoveryState,
-    DiscoveryWorkbench,
-    WorkbenchRunner,
+from .backward_execution_synthesizer import (
+    AnalyticalToolPrimitive,
+    BackwardContractSynthesizer,
+    ExecutableAnalyticalTrajectory,
+    ReverseAdversarialFalsifier,
+    ToolExecutionStep,
 )
-from .constraint_discovery_engine import (
-    CohortDatasetSnapshot,
-    CrossCohortStressTestResult,
-    DiscoveredConstraintCandidate,
-    ConstraintDiscoveryEngine,
+from .bayesian_surprise_engine import (
+    BayesianSurpriseEngine,
+    BayesianSurpriseEvaluation,
 )
-from .scientific_git_history import (
-    EpistemicDiff,
-    ScientificCommit,
-    EpistemicGitRepo,
-    BranchStatus,
-    OpenBranchEntry,
-    VerifiedClaimEntry,
-    AgoraSharedIndex,
+from .biological_programs_catalog import get_canonical_biological_programs
+from .biomacromolecular_auditor import (
+    BiomacromolecularAuditReport,
+    BiomacromolecularCoordinationAuditor,
+    ChemicalValidationVerdict,
+    CoordinationGeometry,
+    MetalCoordinationCenter,
+    MetalIonType,
+    OpenMMSimulationRecipe,
+    ProtacTernaryComplexSpec,
 )
-from .constraint_court import (
-    LitigantConstraint,
-    CourtVerdict,
-    ConstraintCourt,
+from .cartan_dec_proteomics_auditor import (
+    CartanDECProteomicsAuditor,
+    CartanDECStructureReport,
+    ConnectionOneForm,
+    CurvatureTwoForm,
+    HolonomyDefectReport,
+    ResidueFrame,
 )
-from .reality_contact_score import (
-    RealityContactLevel,
-    RealityContactEvidence,
-    RealityContactScoreReport,
-    RealityContactEvaluator,
+from .categorical_epistemic_engine import (
+    CategoricalAdjunction,
+    CategoryMorphism,
+    CategoryObject,
+    CommutativeDiagramAuditor,
+    EpistemicCategory,
+    EpistemicFunctor,
+    MorphismType,
 )
-from .grounded_search_sensor import (
-    StructuredSourceSnapshot,
-    GroundedSearchSensor,
-    ConstraintSourceBridge,
-    PaperAgentTool,
-    PaperAgentInvocationResult,
-    VirtualAuthorProfile,
-    PaperAgentMCPAdapter,
+from .cellular_automata_barrier_auditor import (
+    CandidateInvariantAuditResult,
+    CellularAutomataBarrierAuditor,
+    CellularBarrierType,
+    ElementaryRule,
+    RuleDefinition,
+)
+from .coe_integrity_auditor import (
+    CoEIntegrityAuditor,
+    EmpiricalRebuttalDossier,
+    EmpiricalRebuttalVerdict,
+    FullCoEIntegrityReport,
+    IntegrityAuditResult,
+    IntegrityDimension,
+)
+from .cogentic_proof_orchestrator import (
+    AdversarialLemmaVerifier,
+    AdversarialVerdictStatus,
+    AdversarialVerificationResult,
+    CandidateLemmaStep,
+    CogenticCampaignReport,
+    CogenticProofOrchestrator,
+    ProverTrajectoryStatus,
+    VerificationGateType,
+    VerifiedLemmaLedger,
+    VerifiedLemmaRecord,
 )
 from .constraint_box import (
+    ConstraintBoxBenchmark,
+    ConstraintBoxBenchmarkResult,
     ConstraintTypeRule,
     SyntheticConstraintRule,
     SyntheticWorldOracle,
-    ConstraintBoxBenchmarkResult,
-    ConstraintBoxBenchmark,
 )
-from .reality_distance import (
-    SubstrateTier,
-    SubstrateValidationRecord,
-    RealityDistanceReport,
-    RealityDistanceEvaluator,
+from .constraint_court import (
+    ConstraintCourt,
+    CourtVerdict,
+    LitigantConstraint,
+)
+from .constraint_discovery_engine import (
+    CohortDatasetSnapshot,
+    ConstraintDiscoveryEngine,
+    CrossCohortStressTestResult,
+    DiscoveredConstraintCandidate,
+)
+from .defeated_hypotheses_graveyard import (
+    DefeatedHypothesisRecord,
+    HypothesisGraveyard,
+)
+from .discovery_forecast_registry import (
+    DiscoveryForecastRegistry,
+    ProspectiveForecastEntry,
+    QuantitativePredictionWindow,
+)
+from .discovery_teams import (
+    AlternativeGeneratorAgent,
+    BiologicalProgramMapperAgent,
+    CampaignLedgerEntry,
+    ConstraintMinerAgent,
+    DiscoveryCampaign,
+    DiscoveryTeamOrchestrator,
+    DiscoveryValueAuditorAgent,
+    HypothesisGeneratorAgent,
+    LedgerEntryType,
+    MarrClassifierAgent,
+    PopperAuditorAgent,
+    PredictionEngineAgent,
+    ScopeAuditorAgent,
+)
+from .discovery_workbench import (
+    DiscoveryState,
+    DiscoveryWorkbench,
+    ResearchQuestion,
+    WorkbenchRunner,
+)
+from .energy_predictive_auditor import (
+    EnergyAuditVerdict,
+    LatentPhysicalState,
+    ModelPredictiveController,
+    MPCEpistemicPlan,
+    NonGenerativeEpistemicAuditor,
+    VICRegAuditResult,
+    VICRegRegularizer,
+)
+from .epistemic_pr_auditor import (
+    EpistemicReviewReport,
+    FileDiffChunk,
+    InlineEpistemicFinding,
+    OverallRecommendation,
+    PullRequestDiffSnapshot,
+    ReviewSeverity,
+    ScientificEpistemicPRAuditor,
+    ScientificViolationCategory,
+)
+from .epistemic_stigmergy import (
+    EpistemicPheromone,
+    EpistemicPheromoneField,
+    MetaRecursiveInstrument,
+    MetaRecursiveInstrumentCompiler,
+    PheromoneLandscapeReport,
+    PheromoneType,
+    RealityContactFirewall,
+    RealityContactFirewallReport,
+)
+from .epistemic_trajectory import (
+    AlternativeStatus,
+    BiologicalProgram,
+    Constraint,
+    ConstraintType,
+    DecomposedDiscoveryValue,
+    DiscriminativePrediction,
+    EpistemicConstraintStatus,
+    ExplanationLevel,
+    PopperEngine,
+    Representation,
+    RepresentationLedger,
+    RivalHypothesis,
+    ScopeConditions,
+)
+from .era_empirical_engine import (
+    ClinicalLeadTimeEvaluator,
+    CodeVariant,
+    ERAClosedLoopTreeSearch,
+    ERAMethodologicalMutationGenerator,
+    ERASearchCampaignReport,
+    MutationStrategy,
+)
+from .exact_symbolic_court import (
+    EpistemicLemmaStatus,
+    ExactLemmaNode,
+    ExactProofDAG,
+    ExactSymbolicCourt,
+    ExactSymbolicVerdict,
+    ExactVerificationReport,
+    ObstacleAnalysisReport,
+    ObstacleType,
 )
 from .failure_engine import (
     DuhemQuineBlameType,
     FailureAutopsyReport,
     ScientificFailureEngine,
 )
-from .anomaly_discovery_engine import (
-    EmpiricalResidualAnomaly,
-    AnomalyCluster,
-    AnomalyDiscoveryEngine,
+from .fast_system_one_classifier import (
+    ClassificationDomain,
+    FastSystemOneClassifier,
+    TypedClassificationResult,
 )
-from .defeated_hypotheses_graveyard import (
-    DefeatedHypothesisRecord,
-    HypothesisGraveyard,
+from .frontier_math_flywheel import (
+    AdmissibilityAuditReport,
+    AdmissibilityStatus,
+    ClosedLoopFlywheelResult,
+    ExtractedBridgeLemma,
+    FrontierMathFlywheelEngine,
+    FrontierMathProblemTask,
+    ProofEquivalenceAuditor,
+    ProofEquivalenceScore,
+)
+from .grounded_search_sensor import (
+    ConstraintSourceBridge,
+    GroundedSearchSensor,
+    PaperAgentInvocationResult,
+    PaperAgentMCPAdapter,
+    PaperAgentTool,
+    StructuredSourceSnapshot,
+    VirtualAuthorProfile,
+)
+from .hakken_dream_rsi_engine import (
+    BranchOrderingHeuristic,
+    DiscoveryHistoryNode,
+    DreamRSIOfflineReplayEngine,
+    HakkenLiteratureLinkEngine,
+    LiteratureHop,
+    LiteratureLinkCandidate,
+    PheliNeEvidenceChain,
+    PolicyReplayResult,
+    ScientificDomainType,
+    SearchPolicyConfig,
+    TemporalEntityNode,
+)
+from .hypothesis_tournament_arena import (
+    DebateAxis,
+    DebateMatchResult,
+    HypothesisEloTournamentOrchestrator,
+    PairwiseDebateEngine,
+    TournamentHypothesis,
+    TournamentReport,
+)
+from .inference_time_scaling import EpistemicSearchNode, EpistemicTreeSearch
+from .isaac_sim_grounding_adapter import (
+    ContactFrictionModel,
+    IsaacSimExecutionMode,
+    IsaacSimGroundingAdapter,
+    IsaacSimVerificationReport,
+    JointType,
+    RigidBodyDefinition,
+)
+from .lab_in_the_loop_adapter import LabInTheLoopAdapter, LabProtocolRecipe
+from .lagrangian_epistemic_engine import (
+    DynamicalSystemType,
+    LagrangianAuditReport,
+    LagrangianEpistemicEngine,
+    LagrangianProposal,
+    LagrangianVerificationVerdict,
+)
+from .latent_factor_discovery import (
+    DiscoveredLatentAxis,
+    LatentFactorDiscoveryEngine,
+    UnsupervisedLatentDecompositionResult,
+)
+from .lean_formalization_engine import (
+    LeanFormalizationEngine,
+    LeanProofStatus,
+    LeanVerificationReport,
+)
+from .limitation_resolution_engine import (
+    BaselineLimitation,
+    LimitationCategory,
+    LimitationResolutionEngine,
+    ScreeningVerdict,
+    SubsetScreeningReport,
+    SupplementaryRebuttalExecution,
+    TargetedSeedIdea,
+)
+from .long_horizon_campaign_engine import (
+    CampaignCycleRecord,
+    LongHorizonCampaignEngine,
+    LongHorizonCampaignState,
+)
+from .marr_engine import MarrTranslationEngine
+from .membrane_dynamics_auditor import (
+    AuxiliarySimulationParams,
+    BiophysicalBlameTarget,
+    BiophysicalContractBuilder,
+    BiophysicalDuhemQuineAuditor,
+    BiophysicalDuhemQuineDiagnosis,
+    ExperimentalReferenceConstraints,
+    ForceFieldArchetype,
+    LipidCompositionItem,
+    MembraneInvariantVerificationReport,
+    MembraneInvariantVerifier,
+    MembraneLipidSpecies,
+    MembraneSimulationContract,
+    MembraneSimulationObservables,
+    PressureCouplingScheme,
+    TargetMembraneSystem,
+    ThermostatScheme,
+)
+from .multiscale_abstraction_engine import (
+    AbstractionLevel,
+    ActionConditionedPredictionVerdict,
+    ActionConditionedPredictor,
+    MultiscaleAbstractionEngine,
+    MultiscaleStateNode,
+    RepresentationSuitabilityReport,
+)
+from .openfoam_continuum_oracle import (
+    OpenFoamCaseConfig,
+    OpenFoamContinuumOracle,
+    OpenFoamExecutionMode,
+    OpenFoamSolverType,
+    OpenFoamVerificationReport,
+)
+from .phenix_molprobity_oracle import (
+    AtomCoordinate,
+    MolProbityReport,
+    PhenixMolProbityOracle,
+    RamachandranConformation,
+    ResidueBackboneAngles,
+    StericClashDetail,
+    StructuralQualityTier,
+    classify_ramachandran_region,
+    classify_rotamer_outlier,
+    compute_dihedral_angle,
+)
+from .physical_theorem_court import (
+    AdversarialSingularitySearchEngine,
+    AdversarialSingularitySearchResult,
+    CourtVerdict,
+    DeductionRule,
+    PhysicalClaimSpec,
+    PhysicalCoherenceCourt,
+    PhysicalConservationConstraint,
+    PhysicalConservationType,
+    PhysicalProofAuditReport,
+    ProofDependencyDAG,
+    ProofLemmaNode,
+)
+from .preclinical_gates_engine import (
+    GateThresholdsConfig,
+    PassportVerdict,
+    PreClinicalGatesValidator,
+    PreClinicalGateType,
+    PreClinicalPassport,
+    SingleGateEvaluation,
+)
+from .provenance_sidecar_engine import (
+    ProvenanceSidecar,
+    ProvenanceSidecarEngine,
+    ToolExecutionStatus,
+)
+from .quasi_riemann_synergistic_auditor import (
+    LeanMicrokernelReplayVerdict,
+    QuasiRiemannSynergisticAuditor,
+    QuasiRiemannVerificationReport,
 )
 from .real_cohort_campaign_runner import (
     HeterogeneousCampaignOutcome,
     RealCohortDiscoveryRunner,
 )
 from .real_cohort_empirical_pipeline import (
-    RealStatisticalModelResult,
-    RealPatientAnomalyRecord,
     EmpiricalDiscoveryPipelineReport,
     RealCohortEmpiricalPipeline,
+    RealPatientAnomalyRecord,
+    RealStatisticalModelResult,
 )
-from .universal_discovery_engine import (
-    UniversalDomainDataset,
-    DiscoveredDomainInvariant,
-    UniversalLatentDiscoveryEngine,
+from .reality_contact_score import (
+    RealityContactEvaluator,
+    RealityContactEvidence,
+    RealityContactLevel,
+    RealityContactScoreReport,
 )
-from .latent_factor_discovery import (
-    DiscoveredLatentAxis,
-    UnsupervisedLatentDecompositionResult,
-    LatentFactorDiscoveryEngine,
+from .reality_distance import (
+    RealityDistanceEvaluator,
+    RealityDistanceReport,
+    SubstrateTier,
+    SubstrateValidationRecord,
 )
-from .bayesian_surprise_engine import (
-    BayesianSurpriseEvaluation,
-    BayesianSurpriseEngine,
-)
+from .reliability_auditor import ExpertReviewReport, ReliabilityAuditor
 from .research_budget_engine import (
-    ResourceAllocationCost,
     ResearchBudgetLedger,
+    ResourceAllocationCost,
 )
-from .long_horizon_campaign_engine import (
-    CampaignCycleRecord,
-    LongHorizonCampaignState,
-    LongHorizonCampaignEngine,
-)
-from .traces_epistemic_adapter import (
-    TracesDimensionAudit,
-    TracesEpistemicEvaluationReport,
-    TracesEpistemicAdapter,
-)
-from .adversarial_destruction_test import (
-    AdversarialTrapArchetype,
-    AdversarialCaseResult,
-    AdversarialDestructionReport,
-    AdversarialDestructionEngine,
-)
-from .unknown_mechanism_benchmark import (
-    HiddenLawArchetype,
-    BlindWorldDataset,
-    AbducedMechanismReport,
-    UnknownMechanismBenchmarkSummary,
-    BlindWorldGenerator,
-    AutonomousAbductionEngine,
-    UnknownMechanismBenchmark,
+from .result_family_orchestrator import (
+    FamilyManuscriptNode,
+    FormalizationTier,
+    ResultFamilyAuditVerdict,
+    ResultFamilyOrchestrator,
+    ResultRole,
 )
 from .retrospective_time_split_benchmark import (
     HistoricalFrontierCase,
     RetrospectiveFrontierResult,
-    RetrospectiveTimeSplitBenchmarkReport,
     RetrospectiveTimeSplitBenchmark,
+    RetrospectiveTimeSplitBenchmarkReport,
 )
-from .discovery_forecast_registry import (
-    QuantitativePredictionWindow,
-    ProspectiveForecastEntry,
-    DiscoveryForecastRegistry,
+from .rule30_reasoning_bridge import (
+    BitmaskStripCertificateExplorer,
+    CandidateWord,
+    Rule30ReasoningBridge,
+    StripCertificateVerdict,
 )
-from .physical_theorem_court import (
-    DeductionRule,
-    PhysicalConservationType,
-    CourtVerdict,
-    ProofLemmaNode,
-    ProofDependencyDAG,
-    PhysicalConservationConstraint,
-    PhysicalClaimSpec,
-    AdversarialSingularitySearchResult,
-    AdversarialSingularitySearchEngine,
-    PhysicalProofAuditReport,
-    PhysicalCoherenceCourt,
+from .rule30_word_exclusion import (
+    RelaxationAnalysisReport,
+    Rule30PeriodicWordExclusionEngine,
+    WordExclusionTarget,
 )
-from .backward_execution_synthesizer import (
-    AnalyticalToolPrimitive,
-    ToolExecutionStep,
-    ExecutableAnalyticalTrajectory,
-    BackwardContractSynthesizer,
-    ReverseAdversarialFalsifier,
+from .scientific_git_history import (
+    AgoraSharedIndex,
+    BranchStatus,
+    EpistemicDiff,
+    EpistemicGitRepo,
+    OpenBranchEntry,
+    ScientificCommit,
+    VerifiedClaimEntry,
 )
-from .epistemic_pr_auditor import (
-    ScientificViolationCategory,
-    ReviewSeverity,
-    OverallRecommendation,
-    InlineEpistemicFinding,
-    FileDiffChunk,
-    PullRequestDiffSnapshot,
-    EpistemicReviewReport,
-    ScientificEpistemicPRAuditor,
+from .scientific_logic import (
+    AssumptionStatus,
+    AuxiliaryAssumption,
+    CounterExample,
+    DeductionEngine,
+    FormalImplication,
+    ImplicationStrength,
+    ModusTollensResult,
 )
-from .categorical_epistemic_engine import (
-    MorphismType,
-    CategoryObject,
-    CategoryMorphism,
-    EpistemicCategory,
-    EpistemicFunctor,
-    CommutativeDiagramAuditor,
-    CategoricalAdjunction,
+from .semantic_bijectivity_auditor import (
+    BijectivityVerdict,
+    DriftType,
+    MathematicalSpecification,
+    SemanticBijectivityAuditor,
 )
-from .fast_system_one_classifier import (
-    ClassificationDomain,
-    TypedClassificationResult,
-    FastSystemOneClassifier,
+from .socratic_question_auditor import (
+    CounterQuestion,
+    QuestionBiasTier,
+    QuestionEpistemicVerdict,
+    QuestionGranularity,
+    SmuggledPremise,
+    SocraticQuestionAuditor,
 )
+from .sovereign_epistemic_bunker import (
+    AirGapAuditReport,
+    AirGapVerificationGate,
+    EpistemicExpropriationBreach,
+    NotarizedThoughtRecord,
+    SovereignEpistemicBunker,
+)
+from .sovereign_evidence_engine import (
+    AdversarialClaimAuditVerdict,
+    CandidateEvidenceItem,
+    EvidencePolarity,
+    SovereignEvidenceEngine,
+    StudyDesignTier,
+)
+from .state_space import StateSpaceAxis, StateSpaceOmega
+from .structure_property_purpose_engine import (
+    CompetitiveOccupancyReport,
+    IonicSelectivityProfile,
+    MultiscaleSppTriadReport,
+    StructurePropertyPurposeEngine,
+    StructurePropertyPurposeSpec,
+    TeleonomicPurposeClass,
+)
+from .traces_epistemic_adapter import (
+    TracesDimensionAudit,
+    TracesEpistemicAdapter,
+    TracesEpistemicEvaluationReport,
+)
+from .trajectory_evolution import TrajectoryEvolutionEngine, TrajectoryStep
 from .twin_gate_harness import (
-    ExecutionFailureCategory,
-    InvariantCheckStatus,
-    FailureTriageResult,
-    EvidencePathPerturbationResult,
-    PhysicalInvariantCheckResult,
     ContinuousTurnVerificationResult,
-    HakkenEvidenceGate,
     DreamRSIStrategyGate,
-    ScienceIDEInvariantRunner,
+    EvidencePathPerturbationResult,
+    ExecutionFailureCategory,
+    FailureTriageResult,
+    HakkenEvidenceGate,
+    InvariantCheckStatus,
     JevContinuousVerifier,
+    PhysicalInvariantCheckResult,
+    ScienceIDEInvariantRunner,
 )
-from .exact_symbolic_court import (
-    EpistemicLemmaStatus,
-    ExactSymbolicVerdict,
-    ObstacleType,
-    ExactLemmaNode,
-    ExactProofDAG,
-    ObstacleAnalysisReport,
-    ExactVerificationReport,
-    ExactSymbolicCourt,
+from .universal_discovery_engine import (
+    DiscoveredDomainInvariant,
+    UniversalDomainDataset,
+    UniversalLatentDiscoveryEngine,
 )
-from .lagrangian_epistemic_engine import (
-    DynamicalSystemType,
-    LagrangianVerificationVerdict,
-    LagrangianProposal,
-    LagrangianAuditReport,
-    LagrangianEpistemicEngine,
+from .unknown_mechanism_benchmark import (
+    AbducedMechanismReport,
+    AutonomousAbductionEngine,
+    BlindWorldDataset,
+    BlindWorldGenerator,
+    HiddenLawArchetype,
+    UnknownMechanismBenchmark,
+    UnknownMechanismBenchmarkSummary,
 )
-from .ablation_rebuttal_engine import (
-    AblationStatus,
-    RebuttalVerdict,
-    TheoreticalTermAblation,
-    SimulatedObjection,
-    SimulatedRebuttalResponse,
-    FullAblationRebuttalDossier,
-    AblationRebuttalEngine,
+from .vega_decision_engine import (
+    EnergyLandscape,
+    ParticleTrajectoryPoint,
+    PotentialValley,
+    VegaDecisionDomain,
+    VegaDecisionResult,
+    VegaPhysicsDecisionEngine,
 )
 from .world_model_adapter import (
     GuardrailType,
-    LatentSimulationVerdict,
-    SafetyConstraintSpec,
     LatentInterventionSpec,
     LatentSimulationResult,
+    LatentSimulationVerdict,
+    SafetyConstraintSpec,
     WorldModelEpistemicAdapter,
-)
-from .multiscale_abstraction_engine import (
-    AbstractionLevel,
-    MultiscaleStateNode,
-    ActionConditionedPredictionVerdict,
-    RepresentationSuitabilityReport,
-    ActionConditionedPredictor,
-    MultiscaleAbstractionEngine,
-)
-from .energy_predictive_auditor import (
-    LatentPhysicalState,
-    VICRegAuditResult,
-    MPCEpistemicPlan,
-    EnergyAuditVerdict,
-    VICRegRegularizer,
-    ModelPredictiveController,
-    NonGenerativeEpistemicAuditor,
-)
-from .sovereign_epistemic_bunker import (
-    EpistemicExpropriationBreach,
-    NotarizedThoughtRecord,
-    AirGapAuditReport,
-    AirGapVerificationGate,
-    SovereignEpistemicBunker,
-)
-from .limitation_resolution_engine import (
-    LimitationCategory,
-    ScreeningVerdict,
-    BaselineLimitation,
-    TargetedSeedIdea,
-    SubsetScreeningReport,
-    SupplementaryRebuttalExecution,
-    LimitationResolutionEngine,
-)
-from .result_family_orchestrator import (
-    ResultRole,
-    FormalizationTier,
-    FamilyManuscriptNode,
-    ResultFamilyAuditVerdict,
-    ResultFamilyOrchestrator,
-)
-from .sovereign_evidence_engine import (
-    StudyDesignTier,
-    EvidencePolarity,
-    CandidateEvidenceItem,
-    AdversarialClaimAuditVerdict,
-    SovereignEvidenceEngine,
-)
-from .asymptotic_barrier_auditor import (
-    MathematicalMethodFamily,
-    BarrierType,
-    MethodBarrierProfile,
-    BarrierAuditVerdict,
-    AsymptoticBarrierAuditor,
-)
-from .cellular_automata_barrier_auditor import (
-    ElementaryRule,
-    CellularBarrierType,
-    CandidateInvariantAuditResult,
-    CellularAutomataBarrierAuditor,
-    RuleDefinition,
-)
-from .rule30_word_exclusion import (
-    WordExclusionTarget,
-    RelaxationAnalysisReport,
-    Rule30PeriodicWordExclusionEngine,
-)
-from .rule30_reasoning_bridge import (
-    CandidateWord,
-    StripCertificateVerdict,
-    BitmaskStripCertificateExplorer,
-    Rule30ReasoningBridge,
-)
-from .quasi_riemann_synergistic_auditor import (
-    LeanMicrokernelReplayVerdict,
-    QuasiRiemannVerificationReport,
-    QuasiRiemannSynergisticAuditor,
-)
-from .openfoam_continuum_oracle import (
-    OpenFoamSolverType,
-    OpenFoamExecutionMode,
-    OpenFoamCaseConfig,
-    OpenFoamVerificationReport,
-    OpenFoamContinuumOracle,
-)
-from .isaac_sim_grounding_adapter import (
-    JointType,
-    IsaacSimExecutionMode,
-    ContactFrictionModel,
-    RigidBodyDefinition,
-    IsaacSimVerificationReport,
-    IsaacSimGroundingAdapter,
-)
-from .structure_property_purpose_engine import (
-    TeleonomicPurposeClass,
-    IonicSelectivityProfile,
-    StructurePropertyPurposeSpec,
-    CompetitiveOccupancyReport,
-    MultiscaleSppTriadReport,
-    StructurePropertyPurposeEngine,
-)
-from .algebraic_structure_compiler import (
-    AlgebraicStructureClass,
-    CompiledAlgebraicOperator,
-    FlywheelCycleResult,
-    AlgebraicStructureCompiler,
-    MathematicalFlywheelRunner,
-)
-from .lean_formalization_engine import (
-    LeanProofStatus,
-    LeanVerificationReport,
-    LeanFormalizationEngine,
-)
-from .semantic_bijectivity_auditor import (
-    DriftType,
-    MathematicalSpecification,
-    BijectivityVerdict,
-    SemanticBijectivityAuditor,
-)
-from .audited_human_oversight import (
-    OversightVerdictStatus,
-    EpistemicTaskCriticality,
-    HumanInteractionTelemetry,
-    CognitiveInspectionChallenge,
-    OversightAuditRecord,
-    AuditedHumanOversightEngine,
-)
-from .cogentic_proof_orchestrator import (
-    ProverTrajectoryStatus,
-    VerificationGateType,
-    AdversarialVerdictStatus,
-    CandidateLemmaStep,
-    AdversarialVerificationResult,
-    VerifiedLemmaRecord,
-    AdversarialLemmaVerifier,
-    VerifiedLemmaLedger,
-    CogenticCampaignReport,
-    CogenticProofOrchestrator,
-)
-from .biomacromolecular_auditor import (
-    MetalIonType,
-    CoordinationGeometry,
-    ChemicalValidationVerdict,
-    MetalCoordinationCenter,
-    ProtacTernaryComplexSpec,
-    OpenMMSimulationRecipe,
-    BiomacromolecularAuditReport,
-    BiomacromolecularCoordinationAuditor,
-)
-from .autopoietic_closure_auditor import (
-    CausalityType,
-    ClosureVerdictStatus,
-    MetabolicComponent,
-    CatalyticProcess,
-    AutopoieticSystemSpec,
-    AutopoieticClosureAuditReport,
-    RosenAutopoieticClosureAuditor,
-)
-from .vega_decision_engine import (
-    VegaDecisionDomain,
-    PotentialValley,
-    ParticleTrajectoryPoint,
-    VegaDecisionResult,
-    EnergyLandscape,
-    VegaPhysicsDecisionEngine,
-)
-from .hakken_dream_rsi_engine import (
-    ScientificDomainType,
-    TemporalEntityNode,
-    LiteratureHop,
-    PheliNeEvidenceChain,
-    LiteratureLinkCandidate,
-    HakkenLiteratureLinkEngine,
-    BranchOrderingHeuristic,
-    DiscoveryHistoryNode,
-    SearchPolicyConfig,
-    PolicyReplayResult,
-    DreamRSIOfflineReplayEngine,
-)
-from .frontier_math_flywheel import (
-    AdmissibilityStatus,
-    FrontierMathProblemTask,
-    AdmissibilityAuditReport,
-    ProofEquivalenceScore,
-    ExtractedBridgeLemma,
-    ClosedLoopFlywheelResult,
-    ProofEquivalenceAuditor,
-    FrontierMathFlywheelEngine,
-)
-from .socratic_question_auditor import (
-    QuestionGranularity,
-    QuestionBiasTier,
-    SmuggledPremise,
-    CounterQuestion,
-    QuestionEpistemicVerdict,
-    SocraticQuestionAuditor,
-)
-from .era_empirical_engine import (
-    MutationStrategy,
-    CodeVariant,
-    ERASearchCampaignReport,
-    ERAMethodologicalMutationGenerator,
-    ClinicalLeadTimeEvaluator,
-    ERAClosedLoopTreeSearch,
-)
-from .hypothesis_tournament_arena import (
-    DebateAxis,
-    TournamentHypothesis,
-    DebateMatchResult,
-    TournamentReport,
-    PairwiseDebateEngine,
-    HypothesisEloTournamentOrchestrator,
-)
-from .membrane_dynamics_auditor import (
-    MembraneLipidSpecies,
-    ForceFieldArchetype,
-    PressureCouplingScheme,
-    ThermostatScheme,
-    TargetMembraneSystem,
-    BiophysicalBlameTarget,
-    LipidCompositionItem,
-    AuxiliarySimulationParams,
-    ExperimentalReferenceConstraints,
-    MembraneSimulationContract,
-    MembraneSimulationObservables,
-    BiophysicalDuhemQuineDiagnosis,
-    MembraneInvariantVerificationReport,
-    BiophysicalContractBuilder,
-    BiophysicalDuhemQuineAuditor,
-    MembraneInvariantVerifier,
-)
-from .epistemic_stigmergy import (
-    PheromoneType,
-    EpistemicPheromone,
-    PheromoneLandscapeReport,
-    EpistemicPheromoneField,
-    MetaRecursiveInstrument,
-    MetaRecursiveInstrumentCompiler,
-    RealityContactFirewallReport,
-    RealityContactFirewall,
-)
-
-from .provenance_sidecar_engine import (
-    ToolExecutionStatus,
-    ProvenanceSidecar,
-    ProvenanceSidecarEngine,
-)
-from .preclinical_gates_engine import (
-    PreClinicalGateType,
-    PassportVerdict,
-    GateThresholdsConfig,
-    SingleGateEvaluation,
-    PreClinicalPassport,
-    PreClinicalGatesValidator,
-)
-from .cartan_dec_proteomics_auditor import (
-    ResidueFrame,
-    ConnectionOneForm,
-    CurvatureTwoForm,
-    HolonomyDefectReport,
-    CartanDECStructureReport,
-    CartanDECProteomicsAuditor,
-)
-from .coe_integrity_auditor import (
-    IntegrityDimension,
-    EmpiricalRebuttalVerdict,
-    IntegrityAuditResult,
-    EmpiricalRebuttalDossier,
-    FullCoEIntegrityReport,
-    CoEIntegrityAuditor,
-)
-from .phenix_molprobity_oracle import (
-    RamachandranConformation,
-    StructuralQualityTier,
-    AtomCoordinate,
-    ResidueBackboneAngles,
-    StericClashDetail,
-    MolProbityReport,
-    PhenixMolProbityOracle,
-    compute_dihedral_angle,
-    classify_ramachandran_region,
-    classify_rotamer_outlier,
 )
 
 __all__ = [

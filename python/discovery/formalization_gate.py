@@ -27,14 +27,10 @@ from typing import Any, Dict, List, Optional, Sequence
 from python.discovery import formal_provenance, formal_status, formal_thresholds
 from python.discovery.formal_hypothesis import FormalHypothesisError, HypothesisEvaluator, Relation, SolverUndecided
 from python.discovery.formalizer import (
-    PROMPT_VERSION,
     Formalization,
     FormalizationStatus,
-    build_messages,
     draw,
-    parse_formalization,
     prompt_fingerprint,
-    prompt_sha256,
 )
 
 # Versioned defaults; the values in force are the gate_* thresholds (ADR-DISCOVERY-068).

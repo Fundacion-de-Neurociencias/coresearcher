@@ -26,10 +26,9 @@ Output:
   - artifacts/context_pack/current_state.md
   - artifacts/context_pack/current_state.json
 """
-import json
-import os
-import subprocess
 import datetime
+import json
+import subprocess
 from pathlib import Path
 from typing import Any
 
@@ -288,7 +287,7 @@ def render_markdown(ctx: dict) -> str:
     lines.append(f"  - By quality: {kr['findings_by_quality']}")
     lines.append(f"- **Questions**: {kr['total_questions']} total ({kr['active_questions']} active)")
     lines.append(f"- **Combined Models**: {kr['total_models']}")
-    lines.append(f"- **Memory (Neurodegeneration)**:")
+    lines.append("- **Memory (Neurodegeneration)**:")
     lines.append(f"  - Hypotheses: {kr['total_hypotheses']}")
     lines.append(f"  - Experiments: {kr['total_experiments']}")
     lines.append(f"  - Failures: {kr['total_failures']}")

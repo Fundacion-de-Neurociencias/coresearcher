@@ -5,45 +5,18 @@ Implements the single unifying object DiscoveryWorkbench and the WorkbenchRunner
 the complete 11-step epistemic flow from Research Question to Invariant State-Space Reduction.
 """
 
-from dataclasses import dataclass, field
-from typing import List, Dict, Any, Optional
 import uuid
+from dataclasses import dataclass
+from typing import Any, Dict, List
 
+from python.discovery.discovery_teams import DiscoveryCampaign, DiscoveryTeamOrchestrator
 from python.discovery.epistemic_trajectory import (
-    ExplanationLevel,
-    ConstraintType,
-    EpistemicConstraintStatus,
-    AlternativeStatus,
-    Representation,
-    Constraint,
     BiologicalProgram,
+    Constraint,
     RivalHypothesis,
-    ScopeConditions,
-    DecomposedDiscoveryValue,
 )
-from python.discovery.scientific_logic import (
-    AuxiliaryAssumption,
-    FormalImplication,
-    DeductionEngine,
-    ModusTollensResult
-)
-from python.discovery.state_space import StateSpaceOmega
-from python.discovery.biological_programs_catalog import get_canonical_biological_programs
-from python.discovery.discovery_teams import (
-    DiscoveryCampaign,
-    DiscoveryTeamOrchestrator,
-    CampaignLedgerEntry,
-    LedgerEntryType,
-    ConstraintMinerAgent,
-    HypothesisGeneratorAgent,
-    AlternativeGeneratorAgent,
-    PredictionEngineAgent,
-    PopperAuditorAgent,
-    ScopeAuditorAgent,
-    DiscoveryValueAuditorAgent
-)
-from python.discovery.lab_in_the_loop_adapter import LabProtocolRecipe, LabInTheLoopAdapter
-from python.discovery.inference_time_scaling import EpistemicTreeSearch
+from python.discovery.lab_in_the_loop_adapter import LabInTheLoopAdapter, LabProtocolRecipe
+from python.discovery.scientific_logic import FormalImplication, ModusTollensResult
 
 
 @dataclass

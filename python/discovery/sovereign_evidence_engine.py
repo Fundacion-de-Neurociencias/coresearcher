@@ -14,19 +14,14 @@ import json
 import math
 import re
 import time
-from dataclasses import dataclass, field
-from typing import Any, Dict, List, Optional, Tuple
+from dataclasses import dataclass
+from typing import Any, Dict, List, Optional
 
 from python.discovery.reality_contact_score import (
-    RealityContactEvidence,
-    RealityContactLevel,
     RealityContactEvaluator,
-    RealityContactScoreReport,
 )
 from python.discovery.twin_gate_harness import (
-    EvidencePathPerturbationResult,
     HakkenEvidenceGate,
-    JevContinuousVerifier,
 )
 
 

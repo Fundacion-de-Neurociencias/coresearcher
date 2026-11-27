@@ -6,9 +6,9 @@ Formal Rule:
 ((H ∧ A_1 ∧ A_2 ∧ ... ∧ A_n) ⟹ P) ∧ ¬P ⟹ (¬H ∨ ¬A_1 ∨ ... ∨ ¬A_n)
 """
 
-from dataclasses import dataclass, field
-from typing import List, Dict, Any, Optional
+from dataclasses import dataclass
 from enum import Enum
+from typing import Any, Dict, List, Optional
 
 
 class AssumptionStatus(str, Enum):
@@ -135,7 +135,7 @@ class DeductionEngine:
             # Check if an auxiliary assumption failed or if the core hypothesis itself failed
             # If counterexamples indicate an auxiliary failure (e.g. sample heterogeneity), blame auxiliary; otherwise blame core H
             has_aux_flaw = any(a.epistemic_status == AssumptionStatus.QUESTIONED for a in aux_list)
-            
+
             trail = [
                 f"1. Premise: ({h_id} ∧ {aux_ids}) ⟹ {p_id}",
                 f"2. Observation: ¬{p_id} (Empirical prediction failed to hold).",

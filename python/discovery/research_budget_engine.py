@@ -7,10 +7,8 @@ Enforces strict economic scarcity across scientific discovery campaigns:
 4. Execution Time (Wall-clock and timeline constraints)
 """
 
-from dataclasses import dataclass, field
-from typing import List, Dict, Any, Optional, Tuple
-import uuid
-
+from dataclasses import dataclass
+from typing import Any, Dict, Tuple
 
 
 @dataclass

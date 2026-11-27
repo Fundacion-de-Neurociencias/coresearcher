@@ -10,23 +10,24 @@ Mathematically audits the structure of scientific thinking:
 """
 
 import sys
-import numpy as np
 from pathlib import Path
+
+import numpy as np
 from rich.console import Console
-from rich.table import Table
 from rich.panel import Panel
+from rich.table import Table
 
 # Add repository root to path
 ROOT_DIR = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT_DIR))
 
 from python.discovery.categorical_epistemic_engine import (
-    CategoryObject,
+    CategoricalAdjunction,
     CategoryMorphism,
+    CategoryObject,
+    CommutativeDiagramAuditor,
     EpistemicCategory,
     EpistemicFunctor,
-    CommutativeDiagramAuditor,
-    CategoricalAdjunction,
     MorphismType,
 )
 
@@ -38,7 +39,7 @@ def run_e2e_categorical_suite():
     # 1. Build Category of Neurodegenerative Observations (Cat_Obs)
     # -------------------------------------------------------------
     cat_obs = EpistemicCategory("Obs_Neurodegeneration")
-    
+
     obj_csf_tau = cat_obs.add_object(CategoryObject.create("OBJ_TAU", "CSF pTau181/217 Elevation", "BIOMARKER_SPACE"))
     obj_fdg_pet = cat_obs.add_object(CategoryObject.create("OBJ_FDG", "FDG-PET Cortical Hypometabolism", "IMAGING_SPACE"))
     obj_cognition = cat_obs.add_object(CategoryObject.create("OBJ_MOCA", "Cognitive Decline (Delta MoCA)", "CLINICAL_ENDPOINT"))

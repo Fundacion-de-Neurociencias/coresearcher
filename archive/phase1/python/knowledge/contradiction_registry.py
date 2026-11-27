@@ -20,9 +20,9 @@ Example:
 from __future__ import annotations
 
 import json
-from pathlib import Path
-from typing import Optional, List, Dict
 from datetime import datetime
+from pathlib import Path
+from typing import List, Optional
 
 # Security tier: PRIVATE — DO NOT MODIFY
 # See python/_tiers.py for classification
@@ -44,7 +44,7 @@ class ContradictionRegistry:
     Flow:
     Contradiction → Thought Experiment → Hypothesis
     """
-    
+
     CONTRA_TYPE_CHOICES = [
         "trust_gap_contradiction",    # One claim high trust, one low trust
         "direct_contradiction",       # Claims directly oppose each other
@@ -52,22 +52,22 @@ class ContradictionRegistry:
         "population_specific",          # Effect only in certain populations
         "temporal_conflict",          # Effect changes over time
     ]
-    
+
     def __init__(self):
         self._contradictions: dict = self._load()
-    
+
     def _load(self) -> dict:
         """Load contradictions from disk."""
         if CONTRADICTIONS_FILE.exists():
             with open(CONTRADICTIONS_FILE, 'r') as f:
                 return json.load(f)
         return {"contradictions": {}, "next_id": 1}
-    
+
     def _save(self):
         """Save contradictions to disk."""
         with open(CONTRADICTIONS_FILE, 'w') as f:
             json.dump(self._contradictions, f, indent=2)
-    
+
     def register(self,
                  entity: str,
                  claim_a: str = None,
@@ -84,7 +84,7 @@ class ContradictionRegistry:
             Contradiction ID (CONT-XXXXXX)
         """
         cont_id = f"CONT-{self._contradictions['next_id']:06d}"
-        
+
         contradiction = {
             "id": cont_id,
             "entity": entity,
@@ -101,35 +101,35 @@ class ContradictionRegistry:
             "updatedAt": datetime.now().isoformat(),
             "metadata": metadata or {},
         }
-        
+
         self._contradictions["contradictions"][cont_id] = contradiction
         self._contradictions["next_id"] += 1
         self._save()
-        
+
         return cont_id
-    
+
     def get(self, cont_id: str) -> Optional[dict]:
         """Get a contradiction by ID."""
         return self._contradictions["contradictions"].get(cont_id)
-    
+
     def list(self) -> List[dict]:
         """List all contradictions."""
         return list(self._contradictions["contradictions"].values())
-    
+
     def list_by_entity(self, entity: str) -> List[dict]:
         """List contradictions by entity."""
         return [
             c for c in self._contradictions["contradictions"].values()
             if c.get("entity", "").lower() == entity.lower()
         ]
-    
+
     def list_by_domain(self, domain: str) -> List[dict]:
         """List contradictions by domain."""
         return [
             c for c in self._contradictions["contradictions"].values()
             if c.get("domain", "").lower() == domain.lower()
         ]
-    
+
     def link_hypothesis(self, cont_id: str, hypothesis_id: str):
         """Link a hypothesis generated from this contradiction."""
         contradiction = self._contradictions["contradictions"].get(cont_id)
@@ -138,7 +138,7 @@ class ContradictionRegistry:
                 contradiction["generated_hypotheses"].append(hypothesis_id)
                 contradiction["updatedAt"] = datetime.now().isoformat()
                 self._save()
-    
+
     def resolve(self, cont_id: str, resolution: str, hypothesis_id: str = None):
         """Mark a contradiction as resolved with explanation."""
         contradiction = self._contradictions["contradictions"].get(cont_id)
@@ -160,9 +160,9 @@ if __name__ == "__main__":
     print("=" * 70)
     print("Sprint 21: Contradiction Registry - Discovery Signals")
     print("=" * 70)
-    
+
     registry = ContradictionRegistry()
-    
+
     sample_contradictions = [
         {
             "entity": "pTau217",
@@ -181,14 +181,14 @@ if __name__ == "__main__":
             "severity": 0.6,
         },
     ]
-    
+
     for cont in sample_contradictions:
         cid = registry.register(**cont)
         print(f"\nRegistered: {cid}")
         print(f"  Entity: {cont['entity']}")
         print(f"  Type: {cont['contradiction_type']}")
-    
+
     contradictions = registry.list()
-    print(f"\n" + "=" * 70)
+    print("\n" + "=" * 70)
     print(f"Total contradictions: {len(contradictions)}")
     print("=" * 70)

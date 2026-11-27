@@ -5,7 +5,7 @@ Converts a ScientificLedger into Zenodo-compatible metadata.
 
 from __future__ import annotations
 
-from typing import Dict, List, Optional
+from typing import Dict, List
 
 from observer.scientific_ledger import ScientificLedger
 

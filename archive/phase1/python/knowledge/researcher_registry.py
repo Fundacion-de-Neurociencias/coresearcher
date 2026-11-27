@@ -6,9 +6,9 @@ Scientific identity layer for claim validation.
 from __future__ import annotations
 
 import json
-from pathlib import Path
-from typing import Optional, List
 from datetime import datetime
+from pathlib import Path
+from typing import List, Optional
 from uuid import uuid4
 
 # Security tier: COMMUNITY — DO NOT MODIFY
@@ -27,22 +27,22 @@ class ResearcherRegistry:
     
     Similar to ORCID but integrated with CoResearcher validation.
     """
-    
+
     def __init__(self):
         self._researchers: dict = self._load()
-    
+
     def _load(self) -> dict:
         """Load researchers from disk."""
         if RESEARCHERS_FILE.exists():
             with open(RESEARCHERS_FILE, 'r') as f:
                 return json.load(f)
         return {"researchers": {}, "next_id": 1}
-    
+
     def _save(self):
         """Save researchers to disk."""
         with open(RESEARCHERS_FILE, 'w') as f:
             json.dump(self._researchers, f, indent=2)
-    
+
     def register(self, name: str, orcid: str = None,
                  institution: str = None,
                  domain_expertise: List[str] = None,
@@ -56,7 +56,7 @@ class ResearcherRegistry:
             Researcher ID (RES-XXXXXX)
         """
         researcher_id = f"RES-{self._researchers['next_id']:06d}"
-        
+
         researcher = {
             "id": researcher_id,
             "name": name,
@@ -75,27 +75,27 @@ class ResearcherRegistry:
             "createdAt": datetime.now().isoformat(),
             "metadata": metadata or {},
         }
-        
+
         self._researchers["researchers"][researcher_id] = researcher
         self._researchers["next_id"] += 1
         self._save()
-        
+
         return researcher_id
-    
+
     def _calculate_reputation(self, pub_count: int, h_index: int) -> int:
         """Calculate initial reputation score."""
         base = min(100, pub_count * 2)
         h_bonus = min(50, h_index * 5)
         return min(100, base + h_bonus)
-    
+
     def get(self, researcher_id: str) -> Optional[dict]:
         """Get a researcher by ID."""
         return self._researchers["researchers"].get(researcher_id)
-    
+
     def list(self) -> List[dict]:
         """List all researchers."""
         return list(self._researchers["researchers"].values())
-    
+
     def support_claim(self, researcher_id: str, claim_id: str, note: str = None):
         """Record that a researcher supports a claim."""
         researcher = self.get(researcher_id)
@@ -104,7 +104,7 @@ class ResearcherRegistry:
             researcher["contributions"]["supported_claims"].append(contribution)
             researcher["reputation_score"] = min(100, researcher["reputation_score"] + 1)
             self._save()
-    
+
     def challenge_claim(self, researcher_id: str, claim_id: str, note: str = None):
         """Record that a researcher challenges a claim."""
         researcher = self.get(researcher_id)
@@ -113,7 +113,7 @@ class ResearcherRegistry:
             researcher["contributions"]["challenged_claims"].append(contribution)
             researcher["reputation_score"] = min(100, researcher["reputation_score"] + 2)
             self._save()
-    
+
     def replicate_claim(self, researcher_id: str, claim_id: str, evidence: str = None):
         """Record that a researcher has replicated a claim."""
         researcher = self.get(researcher_id)
@@ -128,16 +128,16 @@ class InstitutionRegistry:
     """
     Registry for scientific institutions.
     """
-    
+
     def __init__(self):
         self._institutions: dict = {}
-    
+
     def register(self, name: str, country: str = None,
                  ror: str = None,
                  expertise_areas: List[str] = None) -> str:
         """Register an institution."""
         inst_id = f"INST-{uuid4().hex[:8].upper()}"
-        
+
         self._institutions[inst_id] = {
             "id": inst_id,
             "name": name,
@@ -147,13 +147,13 @@ class InstitutionRegistry:
             "researchers": [],
             "endorsed_claims": [],
         }
-        
+
         return inst_id
-    
+
     def get(self, inst_id: str) -> Optional[dict]:
         """Get an institution by ID."""
         return self._institutions.get(inst_id)
-    
+
     def list(self) -> List[dict]:
         """List all institutions."""
         return list(self._institutions.values())
@@ -167,12 +167,12 @@ class ConsensusEngine:
     """
     Generates scientific consensus from validated claims.
     """
-    
+
     def __init__(self, claim_registry, researcher_registry, trust_framework):
         self.claims = claim_registry
         self.researchers = researcher_registry
         self.trust = trust_framework
-    
+
     def generate_consensus(self, claim_id: str) -> dict:
         """
         Generate consensus level for a claim.
@@ -180,27 +180,27 @@ class ConsensusEngine:
         claim = self.claims.get(claim_id)
         if not claim:
             return {"error": "Claim not found"}
-        
+
         trust_report = self.trust.get_trust_report(claim_id)
-        
+
         # Count supporting researchers
         supporting_res = 0
         supporting_insts = set()
-        
+
         for researcher in self.researchers.list():
             for contrib in researcher.get("contributions", {}).get("supported_claims", []):
                 if contrib.get("claim_id") == claim_id:
                     supporting_res += 1
                     if researcher.get("institution"):
                         supporting_insts.add(researcher["institution"])
-        
+
         # Determine consensus level
         consensus_level = self._determine_level(
             trust_report["trust_index"],
             supporting_res,
             len(supporting_insts)
         )
-        
+
         return {
             "claim_id": claim_id,
             "consensus_level": consensus_level,
@@ -211,7 +211,7 @@ class ConsensusEngine:
             "evidence_count": len(claim.get("supportingPapers", [])),
             "contradiction_count": len(claim.get("contradictingPapers", [])),
         }
-    
+
     def _determine_level(self, trust_index: int, researchers: int, institutions: int) -> str:
         """Determine consensus level."""
         if trust_index >= 90 and researchers >= 50 and institutions >= 20:
@@ -234,10 +234,10 @@ if __name__ == "__main__":
     print("=" * 70)
     print("Sprint 11A - Scientific Identity & Consensus Layer")
     print("=" * 70)
-    
+
     # Register researchers
     reg = ResearcherRegistry()
-    
+
     res1 = reg.register(
         name="Dr. Elena Rodriguez",
         orcid="0000-0002-1234-5678",
@@ -246,7 +246,7 @@ if __name__ == "__main__":
         publication_count=87,
         h_index=23
     )
-    
+
     res2 = reg.register(
         name="Prof. James Chen",
         orcid="0000-0002-8765-4321",
@@ -255,20 +255,20 @@ if __name__ == "__main__":
         publication_count=156,
         h_index=34
     )
-    
-    print(f"\nRegistered researchers:")
+
+    print("\nRegistered researchers:")
     for r in reg.list():
         print(f"  {r['id']}: {r['name']} (rep: {r['reputation_score']})")
-    
+
     # Record support
     reg.support_claim(res1, "CLAIM-000001", "Excellent evidence base")
     reg.replicate_claim(res2, "CLAIM-000001", "Confirmed in our cohort")
-    
-    print(f"\nAfter validations:")
+
+    print("\nAfter validations:")
     for r in reg.list():
         if r["id"] == res1:
             print(f"  {r['name']} now has reputation {r['reputation_score']}")
-    
+
     # Consensus example (would need claim data)
     print("\n" + "=" * 70)
     print("Consensus Engine")

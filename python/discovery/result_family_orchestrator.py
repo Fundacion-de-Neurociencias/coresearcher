@@ -28,16 +28,12 @@ from python.discovery.exact_symbolic_court import (
     ExactLemmaNode,
     ExactProofDAG,
     ExactSymbolicCourt,
-    ExactSymbolicVerdict,
 )
 from python.discovery.lean_formalization_engine import (
     LeanFormalizationEngine,
-    LeanProofStatus,
 )
 from python.discovery.semantic_bijectivity_auditor import (
     SemanticBijectivityAuditor,
-    BijectivityVerdict,
-    DriftType,
 )
 from python.observer.scientific_ledger import ScientificLedger
 

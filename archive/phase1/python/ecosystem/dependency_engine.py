@@ -6,10 +6,9 @@ Resolves dependencies between domain packs in the ecosystem.
 from __future__ import annotations
 
 import json
-from pathlib import Path
-from typing import Optional, List
 from datetime import datetime
-from collections import defaultdict
+from pathlib import Path
+from typing import Optional
 
 # Security tier: PUBLIC — DO NOT MODIFY
 # See python/_tiers.py for classification
@@ -31,25 +30,25 @@ class DependencyEngine:
     - All transitive dependencies are resolved
     - Packs can be loaded in correct order
     """
-    
+
     def __init__(self, pack_registry: 'DomainPackRegistry' = None):
         self._dependencies: dict = self._load()
         self._pack_registry = pack_registry
         self._graph_cache: Optional[dict] = None
-    
+
     def _load(self) -> dict:
         """Load dependencies from disk."""
         if DEPENDENCIES_FILE.exists():
             with open(DEPENDENCIES_FILE, 'r') as f:
                 return json.load(f)
         return {"edges": {}, "next_id": 1}
-    
+
     def _save(self):
         """Save dependencies to disk."""
         with open(DEPENDENCIES_FILE, 'w') as f:
             json.dump(self._dependencies, f, indent=2)
-    
-    def add_dependency(self, pack_id: str, depends_on: list[str], 
+
+    def add_dependency(self, pack_id: str, depends_on: list[str],
                        dependency_type: str = "requires"):
         """
         Add a dependency for a pack.
@@ -61,7 +60,7 @@ class DependencyEngine:
         """
         if pack_id not in self._dependencies["edges"]:
             self._dependencies["edges"][pack_id] = []
-        
+
         for dep_id in depends_on:
             edge = {
                 "dep_id": dep_id,
@@ -69,11 +68,11 @@ class DependencyEngine:
                 "added_at": datetime.now().isoformat(),
             }
             self._dependencies["edges"][pack_id].append(edge)
-        
+
         self._dependencies["next_id"] += 1
         self._save()
         self._graph_cache = None  # Invalidate cache
-    
+
     def resolve(self) -> dict:
         """
         Build and return the dependency graph.
@@ -83,11 +82,11 @@ class DependencyEngine:
         """
         if self._graph_cache:
             return self._graph_cache
-        
+
         # Build graph from dependencies
         nodes = set()
         edges = []
-        
+
         for pack_id, deps in self._dependencies["edges"].items():
             nodes.add(pack_id)
             for dep in deps:
@@ -97,15 +96,15 @@ class DependencyEngine:
                     "to": dep["dep_id"],
                     "type": dep["type"],
                 })
-        
+
         self._graph_cache = {
             "nodes": list(nodes),
             "edges": edges,
             "resolved": True,
         }
-        
+
         return self._graph_cache
-    
+
     def get_transitive_dependencies(self, pack_id: str) -> list[str]:
         """
         Get all transitive dependencies for a pack.
@@ -115,27 +114,27 @@ class DependencyEngine:
         # Get direct dependencies
         direct_deps = self._dependencies["edges"].get(pack_id, [])
         direct_dep_ids = [d["dep_id"] for d in direct_deps]
-        
+
         # BFS to find all transitive dependencies
         all_deps = []
         visited = set()
         to_visit = list(direct_dep_ids)
-        
+
         while to_visit:
             dep_id = to_visit.pop(0)
             if dep_id in visited:
                 continue
             visited.add(dep_id)
             all_deps.append(dep_id)
-            
+
             # Add nested dependencies
             nested = self._dependencies["edges"].get(dep_id, [])
             for n in nested:
                 if n["dep_id"] not in visited:
                     to_visit.append(n["dep_id"])
-        
+
         return all_deps
-    
+
     def validate(self) -> bool:
         """
         Validate the dependency graph for issues.
@@ -153,34 +152,34 @@ class DependencyEngine:
                 if not self._pack_registry.get(pack_id):
                     print(f"Warning: Pack {pack_id} not found in registry")
                     return False
-                
+
                 for dep in self._dependencies["edges"][pack_id]:
                     if not self._pack_registry.get(dep["dep_id"]):
                         print(f"Warning: Dependency {dep['dep_id']} for {pack_id} not found")
                         return False
-        
+
         # Check for circular dependencies
         for pack_id in self._dependencies["edges"].keys():
             if self._has_circular_dependency(pack_id, set()):
                 print(f"Error: Circular dependency detected involving {pack_id}")
                 return False
-        
+
         return True
-    
+
     def _has_circular_dependency(self, pack_id: str, visiting: set) -> bool:
         """Check if pack_id has a circular dependency."""
         if pack_id in visiting:
             return True
-        
+
         visiting.add(pack_id)
-        
+
         deps = self._dependencies["edges"].get(pack_id, [])
         for dep in deps:
             if self._has_circular_dependency(dep["dep_id"], visiting.copy()):
                 return True
-        
+
         return False
-    
+
     def get_load_order(self, pack_ids: list[str]) -> list[str]:
         """
         Get packs in correct load order (topological sort).
@@ -191,23 +190,23 @@ class DependencyEngine:
         # Build adjacency list
         order = []
         visited = set()
-        
+
         def visit(pack_id: str):
             if pack_id in visited:
                 return
             visited.add(pack_id)
-            
+
             # Visit dependencies first
             for dep in self._dependencies["edges"].get(pack_id, []):
                 visit(dep["dep_id"])
-            
+
             order.append(pack_id)
-        
+
         for pack_id in pack_ids:
             visit(pack_id)
-        
+
         return order
-    
+
     def get_dependents(self, pack_id: str) -> list[str]:
         """Get packs that depend on the given pack."""
         dependents = []
@@ -259,41 +258,41 @@ if __name__ == "__main__":
     print("=" * 70)
     print("Cross-Pack Dependency Engine - Sprint 6")
     print("=" * 70)
-    
+
     engine = DependencyEngine()
-    
+
     # Register dependencies from configuration
     print("\nRegistering dependencies...")
     for pack_id, config in PACK_DEPENDENCIES.items():
         engine.add_dependency(pack_id, config["depends_on"])
         print(f"  {pack_id} -> {config['depends_on']}")
-    
+
     # Validate
     print("\n" + "=" * 70)
     print("Validation:")
     print("=" * 70)
     valid = engine.validate()
     print(f"Graph valid: {valid}")
-    
+
     # Get load order
     print("\n" + "=" * 70)
     print("Load Order:")
     print("=" * 70)
-    
+
     packs_to_load = ["neurodiagnoses", "geneforge", "medicalia"]
     order = engine.get_load_order(packs_to_load)
     print(f"\nLoading {packs_to_load}:")
     for i, p in enumerate(order):
         deps = engine.get_transitive_dependencies(p)
         print(f"  {i+1}. {p} (deps: {deps})")
-    
+
     # Get dependents
     print("\n" + "=" * 70)
     print("Dependents:")
     print("=" * 70)
     print(f"\nPacks that depend on 'genomics': {engine.get_dependents('genomics')}")
     print(f"Packs that depend on 'clinical_evidence': {engine.get_dependents('clinical_evidence')}")
-    
+
     print("\n" + "=" * 70)
     print("Dependency Engine complete!")
     print("=" * 70)

@@ -9,22 +9,19 @@ Tests:
 5. Integration with MarrClassifierAgent and FastAPI endpoints.
 """
 
-import sys
 import os
-import time
+import sys
 
 root_dir = os.path.abspath(os.path.join(os.path.dirname(__file__), ".."))
 if root_dir not in sys.path:
     sys.path.insert(0, root_dir)
 
-from python.discovery.fast_system_one_classifier import (
-    FastSystemOneClassifier,
-    ClassificationDomain,
-)
-from python.discovery.discovery_teams import MarrClassifierAgent
-from fastapi.testclient import TestClient
 from api.server import app
 from api.testing import authenticated_client
+from python.discovery.discovery_teams import MarrClassifierAgent
+from python.discovery.fast_system_one_classifier import (
+    FastSystemOneClassifier,
+)
 
 
 def test_fast_marr_classification():

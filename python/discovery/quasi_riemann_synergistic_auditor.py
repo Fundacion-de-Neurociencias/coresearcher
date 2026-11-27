@@ -17,35 +17,26 @@ Layer 4: Functorial Operator Compilation (ADR-055 & ADR-046):
 from __future__ import annotations
 
 import hashlib
-import json
-import re
-import subprocess
-from dataclasses import dataclass, field
+from dataclasses import dataclass
 from typing import Any, Dict, List, Optional, Tuple
 
 from python.discovery.algebraic_structure_compiler import (
-    AlgebraicStructureClass,
     AlgebraicStructureCompiler,
     CompiledAlgebraicOperator,
 )
 from python.discovery.asymptotic_barrier_auditor import (
     AsymptoticBarrierAuditor,
     BarrierAuditVerdict,
-    BarrierType,
     MathematicalMethodFamily,
 )
 from python.discovery.frontier_math_flywheel import (
-    AdmissibilityAuditReport,
     ExtractedBridgeLemma,
     FrontierMathFlywheelEngine,
     FrontierMathProblemTask,
-    ProofEquivalenceAuditor,
-    ProofEquivalenceScore,
 )
 from python.discovery.semantic_bijectivity_auditor import (
     BijectivityVerdict,
     DriftType,
-    MathematicalSpecification,
     SemanticBijectivityAuditor,
 )
 

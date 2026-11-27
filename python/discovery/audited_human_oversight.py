@@ -10,12 +10,11 @@ Solves the empirical failure modes identified in scholarly communication with ge
 
 from __future__ import annotations
 
-import re
-import json
 import hashlib
-from enum import Enum
-from typing import Dict, List, Optional, Any, Tuple
+import json
 from dataclasses import dataclass, field
+from enum import Enum
+from typing import Any, Dict, List, Optional, Tuple
 
 
 class OversightVerdictStatus(str, Enum):

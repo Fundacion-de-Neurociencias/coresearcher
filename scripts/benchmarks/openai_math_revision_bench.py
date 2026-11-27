@@ -40,7 +40,12 @@ from python.discovery import cited_import_ledger, lean_junk_lint, manuscript_che
 from python.discovery import openai_math_chain as omc  # noqa: E402
 from python.discovery import openai_math_time_travel as tt  # noqa: E402
 from python.discovery.openai_math_time_travel import (  # noqa: E402
-    CHECKS, LEAN_SCOPE, LOCATION_TOLERANCE, in_location, score, summarize)
+    LEAN_SCOPE,
+    LOCATION_TOLERANCE,
+    in_location,
+    score,
+    summarize,
+)
 
 REPO = "https://github.com/openai/math.git"
 PRE = "adc7f1241b42e322a6451854ab7e4b4c146bf78a"  # Initial commit: state before the October 7 fixes.

@@ -1,5 +1,5 @@
-import shutil
 import os
+import shutil
 
 files_to_archive = [
     'python/observer/program.py',

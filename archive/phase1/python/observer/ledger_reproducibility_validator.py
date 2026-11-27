@@ -5,17 +5,18 @@ Two independent reviewers should reach same conclusions.
 
 import json
 
+
 def validate_ledger_reproducibility():
     # Load the ledger components
     with open('data/observatory/adni_structured_observations.json') as f:
         observations = json.load(f)
-    
+
     with open('data/observatory/adni_structural_learnings.json') as f:
         learnings = json.load(f)
-    
+
     with open('data/observatory/adni_evidence_catalog.json') as f:
         evidence = json.load(f)
-    
+
     # Check traceability: each learning must derive from observations
     traceability_check = {}
     for learning in learnings:
@@ -29,13 +30,13 @@ def validate_ledger_reproducibility():
             'all_sources_exist': all_valid,
             'reproducible': all_valid  # True if sources exist
         }
-    
+
     # Check evidence strength diversity
     evidence_strengths = [e['evidence_strength'] for e in evidence]
     strength_distribution = {}
     for s in evidence_strengths:
         strength_distribution[s] = strength_distribution.get(s, 0) + 1
-    
+
     return {
         'total_observations': len(observations),
         'total_learnings': len(learnings),

@@ -4,15 +4,10 @@ Simulates the authentic multi-step scientific evolution of theories:
 H0 (Naive linear) -> Fails -> H1 (Vascular) -> Fails -> Representation Shift (Graph Diffusion) -> H2 -> Survives -> Emergent Constraint on Ω.
 """
 
-from dataclasses import dataclass, field
-from typing import List, Dict, Any, Optional
-from python.discovery.scientific_logic import (
-    AuxiliaryAssumption,
-    FormalImplication,
-    DeductionEngine,
-    AssumptionStatus,
-    ModusTollensResult
-)
+from dataclasses import dataclass
+from typing import Any, Dict, List, Optional
+
+from python.discovery.scientific_logic import AuxiliaryAssumption, DeductionEngine, FormalImplication
 from python.discovery.state_space import StateSpaceOmega
 
 
@@ -62,7 +57,7 @@ class TrajectoryEvolutionEngine:
             AuxiliaryAssumption("A-HOMOG-02", "Cortical vulnerability is spatially and topologically uniform", "BIOLOGICAL_BACKGROUND")
         ]
         imp0 = FormalImplication("IMP-0", "H0-NAIVE-LINEAR", aux0, "PRED-0-LINEAR-DECLINE")
-        
+
         # Test 0: Fails on high-connectivity subjects
         audit0 = DeductionEngine.evaluate_implication(imp0, prediction_passed=False)
         steps.append(TrajectoryStep(
@@ -86,7 +81,7 @@ class TrajectoryEvolutionEngine:
             AuxiliaryAssumption("A-TAU-BYPRODUCT", "pTau217 is merely a passive leak artifact of vascular ischemia", "BIOLOGICAL_BACKGROUND")
         ]
         imp1 = FormalImplication("IMP-1", "H1-VASCULAR-ISCHEMIA", aux1, "PRED-1-WMH-DOMINANCE")
-        
+
         # Test 1: Fails (pure amnestic AD patients with 0 WMH still decline rapidly)
         audit1 = DeductionEngine.evaluate_implication(imp1, prediction_passed=False)
         steps.append(TrajectoryStep(
@@ -126,7 +121,7 @@ class TrajectoryEvolutionEngine:
             AuxiliaryAssumption("A-LONGITUDINAL-MIXED", "Longitudinal Mixed Effects with random slopes accurately models trajectory", "STATISTICAL_MODEL")
         ]
         imp2 = FormalImplication("IMP-2", "H2-CONNECTOME-FLUX", aux2, "PRED-2-HUB-ATROPHY-COUPLING")
-        
+
         # Test 2: Survives empirical longitudinal test on ADNI/NACC cohort
         audit2 = DeductionEngine.evaluate_implication(imp2, prediction_passed=True)
         steps.append(TrajectoryStep(

@@ -3,7 +3,8 @@ python/discovery/biological_programs_catalog.py - Operational Biological Program
 Implements the primary mechanistic causal units connecting molecular findings to phenotypic trajectories.
 """
 
-from typing import List, Dict, Any
+from typing import List
+
 from python.discovery.epistemic_trajectory import BiologicalProgram, ExplanationLevel
 
 

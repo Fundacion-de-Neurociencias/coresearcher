@@ -20,8 +20,8 @@ Usage:
   python scripts/audit_paradigm_residues.py
   python scripts/audit_paradigm_residues.py --input data/trajectories/langchain_ai_langgraph/trajectory_graph.json
 """
-import sys
 import json
+import sys
 from pathlib import Path
 
 project_root = Path(__file__).resolve().parent.parent
@@ -81,14 +81,14 @@ def main():
 
     # Diagnóstico 1: Are there edges to compare?
     comparable_edges = superseded_edges + abandoned_edges
-    print(f"Diagnóstico 1: Edges disponibles para residue detection")
+    print("Diagnóstico 1: Edges disponibles para residue detection")
     print(f"  Total comparable edges: {len(comparable_edges)}")
     if len(comparable_edges) == 0:
-        print(f"  → EXPLICACIÓN 1 PROBABLE: No hay edges superseded_by/abandoned_for")
-        print(f"    El linker no detectó sucesiones de decisiones.")
-        print(f"    Sin sucesiones, no hay residuos que detectar.")
+        print("  → EXPLICACIÓN 1 PROBABLE: No hay edges superseded_by/abandoned_for")
+        print("    El linker no detectó sucesiones de decisiones.")
+        print("    Sin sucesiones, no hay residuos que detectar.")
     else:
-        print(f"  → Hay edges suficientes para intentar detección")
+        print("  → Hay edges suficientes para intentar detección")
     print()
 
     # Diagnóstico 2: Do edges connect real nodes?
@@ -102,11 +102,11 @@ def main():
         else:
             invalid_pairs += 1
 
-    print(f"Diagnóstico 2: Pares válidos (ambos nodos existen)")
+    print("Diagnóstico 2: Pares válidos (ambos nodos existen)")
     print(f"  Valid pairs: {valid_pairs}")
     print(f"  Invalid pairs: {invalid_pairs}")
     if valid_pairs == 0 and len(comparable_edges) > 0:
-        print(f"  → EXPLICACIÓN 2 PROBABLE: Los edges referencian nodos inexistentes")
+        print("  → EXPLICACIÓN 2 PROBABLE: Los edges referencian nodos inexistentes")
     print()
 
     # Diagnóstico 3: Los títulos tienen conceptos comparables?
@@ -144,14 +144,14 @@ def main():
                 "has_overlap": len(overlap) > 0,
             })
 
-    print(f"Diagnóstico 3: Concept overlap en pares comparables (muestra 20)")
+    print("Diagnóstico 3: Concept overlap en pares comparables (muestra 20)")
     print(f"  Pairs with overlap: {concept_overlap_count}")
     print(f"  Pairs without overlap: {no_overlap_count}")
     if no_overlap_count > concept_overlap_count:
-        print(f"  → EXPLICACIÓN 3 PROBABLE: Los títulos no comparten conceptos")
-        print(f"    El algoritmo de residuos usa token overlap del título.")
-        print(f"    Si los títulos son muy distintos, no detecta residuos.")
-        print(f"    Los residuos reales están en supuestos, no en títulos.")
+        print("  → EXPLICACIÓN 3 PROBABLE: Los títulos no comparten conceptos")
+        print("    El algoritmo de residuos usa token overlap del título.")
+        print("    Si los títulos son muy distintos, no detecta residuos.")
+        print("    Los residuos reales están en supuestos, no en títulos.")
     print()
 
     # Mostrar muestras

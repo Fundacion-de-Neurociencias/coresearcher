@@ -2,7 +2,6 @@
 Fetch real ADNI observations from OpenAlex.
 No placeholders - real data only.
 """
-import json
 from observer.openalex_connector import search_and_map
 
 artifacts = search_and_map("ADNI Alzheimer", per_page=20)

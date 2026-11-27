@@ -10,7 +10,7 @@ from __future__ import annotations
 import hashlib
 import time
 from dataclasses import dataclass, field
-from typing import Any, Dict, List, Optional, Tuple
+from typing import Any, Dict, List, Optional
 
 
 class EpistemicExpropriationBreach(Exception):
@@ -143,7 +143,7 @@ class SovereignEpistemicBunker:
                 if not self.gate.verify_target_endpoint(ep):
                     is_safe = False
                     blocked.append(ep)
-            except EpistemicExpropriationBreach as e:
+            except EpistemicExpropriationBreach:
                 is_safe = False
                 blocked.append(ep)
 

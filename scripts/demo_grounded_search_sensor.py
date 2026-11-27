@@ -7,9 +7,8 @@ Demonstrates:
 3. Direct bridging into Constraint Miner & Constraint Discovery Engine.
 """
 
-import sys
 import os
-import json
+import sys
 
 if sys.stdout.encoding != 'utf-8':
     try:
@@ -21,7 +20,6 @@ root_dir = os.path.abspath(os.path.join(os.path.dirname(__file__), ".."))
 if root_dir not in sys.path:
     sys.path.insert(0, root_dir)
 
-from fastapi.testclient import TestClient
 from api.server import app
 from api.testing import authenticated_client
 
@@ -62,7 +60,7 @@ def run_grounded_search_demo():
     print(f"    • Total Ingested Sources:      {bridge['ingested_sources_count']} peer-reviewed articles / cohorts")
     print(f"    • Cumulative Empirical Sample: n = {bridge['total_empirical_sample_size']} subjects")
     print(f"    • Cryptographic Source Hashes: {len(bridge['cryptographic_source_hashes'])} SHA-256 hashes registered")
-    
+
     cand = bridge["discovered_invariant_candidate"]
     print(f"\n    🏆 EXTRACTED INVARIANT CONSTRAINT: [{cand['promoted_constraint_id']}]")
     print(f"       Statement:  \"{cand['proposed_statement']}\"")

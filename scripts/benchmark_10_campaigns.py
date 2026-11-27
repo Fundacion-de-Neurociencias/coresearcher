@@ -5,9 +5,8 @@ Executes 10 diverse real-world neurodegeneration discovery campaigns through the
 DiscoveryWorkbench, proving state-space Ω pruning and rival alternative elimination across every campaign.
 """
 
-import sys
 import os
-import json
+import sys
 
 if sys.stdout.encoding != "utf-8":
     try:
@@ -19,7 +18,6 @@ root_dir = os.path.abspath(os.path.join(os.path.dirname(__file__), ".."))
 if root_dir not in sys.path:
     sys.path.insert(0, root_dir)
 
-from fastapi.testclient import TestClient
 from api.server import app
 from api.testing import authenticated_client
 
@@ -166,7 +164,7 @@ def run_10_campaigns_benchmark():
     print("=" * 105)
     avg_cdv = sum(r["cdv"] for r in results) / len(results)
     avg_dv = sum(r["dv"] for r in results) / len(results)
-    print(f"🏆 BENCHMARK VERDICT: 10/10 CAMPAIGNS COMPLETED SUCCESSFULLY")
+    print("🏆 BENCHMARK VERDICT: 10/10 CAMPAIGNS COMPLETED SUCCESSFULLY")
     print(f"   • Average State-Space Exclusion (CDV): {avg_cdv:.4f} ({avg_cdv*100:.1f}% of state space pruned)")
     print(f"   • Average Mathematical Discovery Value: DV = {avg_dv:.4f}")
     print(f"   • Total Rival Hypotheses Refuted:       {sum(r['rivals_eliminated'] for r in results)}")

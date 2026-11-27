@@ -3,9 +3,9 @@ GitHub Connector for Observer
 Reconstructs scientific activity from public repositories.
 """
 
-import subprocess
 import json
-from typing import List, Dict, Optional
+import subprocess
+from typing import Dict, List
 
 
 def gh_json(cmd: List[str]) -> Dict:
@@ -25,7 +25,7 @@ def gh_json(cmd: List[str]) -> Dict:
 
 def get_repo(repo: str) -> Dict:
     """Get repository metadata."""
-    return gh_json(["repo", "view", repo, "--json", 
+    return gh_json(["repo", "view", repo, "--json",
         "name,description,defaultBranchRef,stargazerCount,forkCount,"
         "primaryLanguage,pushedAt,createdAt,releases,issues,"
         "pullRequests,topContributors,readme,licenseInfo"])

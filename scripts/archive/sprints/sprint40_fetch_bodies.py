@@ -1,4 +1,6 @@
-import subprocess, json
+import json
+import subprocess
+
 
 def get_issue_body(repo, num):
     r = subprocess.run(['gh', 'api', f'repos/{repo}/issues/{num}'], capture_output=True, text=True)

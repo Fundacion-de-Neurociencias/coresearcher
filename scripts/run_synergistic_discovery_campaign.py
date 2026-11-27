@@ -8,19 +8,18 @@ Executes a complete 4-cycle Test-Time Science campaign combining:
 5. State Space Omega Pruning & Constraint Ledger Promotion
 """
 
-import sys
 import logging
-from rich.console import Console
-from rich.table import Table
-from rich.panel import Panel
+import sys
+
 from rich import box
+from rich.console import Console
+from rich.panel import Panel
+from rich.table import Table
 
 if sys.platform == "win32":
     sys.stdout.reconfigure(encoding='utf-8')
 
 from python.discovery.long_horizon_campaign_engine import LongHorizonCampaignEngine
-from python.discovery.latent_factor_discovery import LatentFactorDiscoveryEngine
-from python.discovery.bayesian_surprise_engine import BayesianSurpriseEngine
 
 logging.basicConfig(level=logging.INFO, format="%(asctime)s [%(levelname)s] %(message)s")
 console = Console(force_terminal=True, legacy_windows=False)

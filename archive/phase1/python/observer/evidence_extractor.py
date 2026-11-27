@@ -4,7 +4,7 @@ Classifies activity as ENGINEERING vs SCIENTIFIC
 """
 
 import re
-from typing import List, Dict, Tuple
+from typing import Dict, List, Tuple
 
 
 def classify_activity(text: str) -> Tuple[str, str]:
@@ -12,7 +12,7 @@ def classify_activity(text: str) -> Tuple[str, str]:
     Classify text into category and confidence.
     Returns: (category, confidence)
     """
-    
+
     engineering_patterns = [
         (r"\brefactor\b", "engineering"),
         (r"\btest\b", "engineering"),
@@ -22,7 +22,7 @@ def classify_activity(text: str) -> Tuple[str, str]:
         (r"\bdocker\b", "engineering"),
         (r"\blog\b", "engineering"),
     ]
-    
+
     scientific_patterns = [
         (r"\bhipótesis\b", "scientific"),
         (r"\bhypothesis\b", "scientific"),
@@ -40,51 +40,51 @@ def classify_activity(text: str) -> Tuple[str, str]:
         (r"\botology\b", "scientific"),
         (r"\bdataset\b", "scientific"),
     ]
-    
+
     text_lower = text.lower()
-    
+
     # Check scientific first (higher priority)
     for pattern, category in scientific_patterns:
         if re.search(pattern, text_lower):
             return ("scientific", "high")
-    
+
     for pattern, category in engineering_patterns:
         if re.search(pattern, text_lower):
             return ("engineering", "high")
-    
+
     return ("unknown", "low")
 
 
 def extract_evidence(commits: List[Dict]) -> Dict[str, List[Dict]]:
     """Extract and classify evidence from commits."""
-    
+
     evidence = {
         "scientific": [],
         "engineering": [],
         "unknown": []
     }
-    
+
     for commit in commits:
         msg = commit.get("message", "")
         cat, conf = classify_activity(msg)
-        
+
         evidence[cat].append({
             "commit": commit.get("hash", "")[:7],
             "date": commit.get("date", ""),
             "text": msg[:100],
             "confidence": conf
         })
-    
+
     return evidence
 
 
 def group_scientific_evidence(evidence_list: List[Dict]) -> List[Dict]:
     """Group scientific evidence into potential objectives."""
-    
+
     # Simple temporal clustering
     clusters = []
     current_cluster = []
-    
+
     for ev in evidence_list:
         if not current_cluster:
             current_cluster.append(ev)
@@ -100,14 +100,14 @@ def group_scientific_evidence(evidence_list: List[Dict]) -> List[Dict]:
                         "hypothesis": "Related scientific effort"
                     })
                 current_cluster = [ev]
-    
+
     if len(current_cluster) > 2:
         clusters.append({
             "evidence": [e["commit"] for e in current_cluster],
             "period": f"{current_cluster[0]['date']} → {current_cluster[-1]['date']}",
             "hypothesis": "Related scientific effort"
         })
-    
+
     return clusters
 
 
@@ -128,10 +128,10 @@ if __name__ == "__main__":
         {"hash": "jkl012", "date": "2024-01-18", "message": "test: add unit tests"},
         {"hash": "mno345", "date": "2024-01-20", "message": "docs: write results section"},
     ]
-    
+
     evidence = extract_evidence(test_commits)
     clusters = group_scientific_evidence(evidence["scientific"])
-    
+
     print(f"Scientific evidence: {len(evidence['scientific'])}")
     print(f"Engineering evidence: {len(evidence['engineering'])}")
     print(f"Scientific clusters: {len(clusters)}")

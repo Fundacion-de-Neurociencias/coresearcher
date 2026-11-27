@@ -9,21 +9,21 @@ Tests:
 5. FastAPI REST API endpoints (/api/discovery/git/*) respond with valid schemas.
 """
 
-import sys
 import os
+import sys
 
 root_dir = os.path.abspath(os.path.join(os.path.dirname(__file__), ".."))
 if root_dir not in sys.path:
     sys.path.insert(0, root_dir)
 
-from python.discovery.scientific_git_history import (
-    EpistemicGitRepo,
-    EpistemicDiff,
-    BranchStatus,
-)
-from fastapi.testclient import TestClient
+
 from api.server import app
 from api.testing import authenticated_client
+from python.discovery.scientific_git_history import (
+    BranchStatus,
+    EpistemicDiff,
+    EpistemicGitRepo,
+)
 
 
 def test_agora_branch_and_claim_coordination():

@@ -8,12 +8,12 @@ Verifies answers against ground truth — no simulated times.
 
 Observation hierarchy: Source → Observation → Learning → Impact
 """
-import json
-import time
+import base64
 import csv
+import json
 import subprocess
 import sys
-import base64
+import time
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
@@ -278,11 +278,11 @@ conclusion_lines = [
     "In this experimental execution with MNE-Python:",
     "",
     f"Time Criterion: {'PASSED' if time_passed else 'FAILED'}",
-    f"- Target: >= 2.0x",
+    "- Target: >= 2.0x",
     f"- Observed: {time_ratio:.2f}x",
     "",
     f"Accuracy Criterion: {'PASSED' if accuracy_passed else 'FAILED'}",
-    f"- Target: ledger >= raw",
+    "- Target: ledger >= raw",
     f"- Observed: {ledger_accuracy:.1f}% vs {raw_accuracy:.1f}%",
     "",
     "## Evidence",

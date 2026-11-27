@@ -5,11 +5,11 @@ Generates randomized synthetic biological worlds with hidden invariant rules (C*
 whether CoResearcher can infer the exact constraint set without pre-trained biological knowledge.
 """
 
-from enum import Enum
-from dataclasses import dataclass, field
-from typing import List, Dict, Any, Optional, Set
 import random
 import uuid
+from dataclasses import dataclass
+from enum import Enum
+from typing import Any, Dict, List, Optional
 
 
 class ConstraintTypeRule(str, Enum):

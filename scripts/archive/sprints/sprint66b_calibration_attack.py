@@ -20,10 +20,10 @@ Si la métrica colapsa sistemáticamente al mismo valor:
 Si la métrica no distingue entidades realmente distintas:
   Instrumentability Index = FALSIFIED
 """
-import sys
 import json
-from pathlib import Path
+import sys
 from datetime import datetime, timezone
+from pathlib import Path
 
 project_root = Path(__file__).resolve().parent.parent
 

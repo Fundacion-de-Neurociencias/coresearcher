@@ -32,7 +32,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 from concordance_llm_arm import SYSTEM_PROMPT, parse_answers, prompt_sha256, questions_for, user_prompt  # noqa: E402
 from concordance_score import coresearcher_answers, load_tasks, validate_task  # noqa: E402
 
-from python.discovery.formal_hypothesis import HypothesisEvaluator, hypothesis_from_dict  # noqa: E402
+from python.discovery.formal_hypothesis import hypothesis_from_dict  # noqa: E402
 
 ROUND = ROOT / "docs" / "reference" / "benchmarks" / "concordance_ai_round1"
 TASKS = ROUND / "tasks"

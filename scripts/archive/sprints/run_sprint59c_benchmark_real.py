@@ -1,5 +1,10 @@
 #!/usr/bin/env python3
-import csv, json, re, statistics, time, urllib.request
+import csv
+import json
+import re
+import statistics
+import time
+import urllib.request
 from datetime import datetime, timezone
 
 REPOS_BY_CATEGORY = {
@@ -216,7 +221,7 @@ def main():
         print(f"  {k}: mean={v['mean']}, median={v['median']}, std={v['std']}, min={v['min']}, max={v['max']}")
     failed = [r for r in all_results if r["auditability_score"]<0.90 or r["claims"]==0 or r["evidence_coverage"]<0.50]
     write_failure_taxonomy(failed, "artifacts/failure_taxonomy_real.md")
-    print(f"\nTaxonomía generada: artifacts/failure_taxonomy_real.md")
+    print("\nTaxonomía generada: artifacts/failure_taxonomy_real.md")
     print(f"Repos en fallo: {len(failed)} / {len(all_results)}")
     print("\n=== Resumen ===")
     print(f"Repositorios procesados: {len(all_results)}")

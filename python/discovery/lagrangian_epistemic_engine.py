@@ -9,11 +9,12 @@ Enforces:
 """
 
 from __future__ import annotations
+
+import hashlib
 from dataclasses import dataclass, field
 from enum import Enum
-from typing import Dict, Any, List, Optional, Tuple, Set
-import hashlib
-import json
+from typing import Any, Dict, List, Optional, Tuple
+
 import sympy as sp
 
 

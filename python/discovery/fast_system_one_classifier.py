@@ -9,12 +9,13 @@ Dual-mode architecture:
 """
 
 from __future__ import annotations
-from dataclasses import dataclass, field
-from enum import Enum
-from typing import Dict, Any, List, Optional
-import time
+
 import os
 import re
+import time
+from dataclasses import dataclass, field
+from enum import Enum
+from typing import Any, Dict, List, Optional
 
 from python.discovery.epistemic_trajectory import ExplanationLevel
 
@@ -70,7 +71,7 @@ class FastSystemOneClassifier:
         3. IMPLEMENTATIONAL: What is the physical substrate / biochemical biomarker?
         """
         t0 = time.perf_counter()
-        
+
         # Check for Vega physics-based decision engine if configured or requested
         if os.getenv("USE_VEGA_PHYSICS", "1") == "1":
             vega_res = cls.classify_marr_with_vega(statement)
@@ -100,7 +101,7 @@ class FastSystemOneClassifier:
 
         # Local deterministic calibrated classifier (zero-cost default)
         stmt = statement.lower()
-        
+
         # Keyword & pattern scoring
         computational_cues = ["goal", "loss function", "optimize", "maintain", "preserve", "stability", "objective", "survival", "homeostasis"]
         algorithmic_cues = ["diffusion", "graph", "network", "connectome", "propagation", "flux", "rate", "dynamics", "trajectory", "transition", "flow", "cascade"]
@@ -239,7 +240,7 @@ class FastSystemOneClassifier:
         from python.discovery.twin_gate_harness import DreamRSIStrategyGate, ExecutionFailureCategory
         triage = DreamRSIStrategyGate.classify_failure_nature(error_traceback)
         t1 = time.perf_counter()
-        
+
         cat = triage.category.value
         dist = {
             ExecutionFailureCategory.REPAIRABLE_CODE_ERROR.value: 0.1,
@@ -318,7 +319,7 @@ class FastSystemOneClassifier:
         """
         try:
             from python.discovery.vega_decision_engine import PotentialValley, VegaPhysicsDecisionEngine
-            
+
             stmt = statement.lower()
             computational_cues = ["goal", "loss function", "optimize", "maintain", "preserve", "stability", "objective", "survival", "homeostasis"]
             algorithmic_cues = ["diffusion", "graph", "network", "connectome", "propagation", "flux", "rate", "dynamics", "trajectory", "transition", "flow", "cascade"]
@@ -405,8 +406,8 @@ class FastSystemOneClassifier:
 
         t0 = time.perf_counter()
         try:
-            import urllib.request
             import json
+            import urllib.request
 
             payload = {
                 "model": "kev-qwen2.5-0.5b",

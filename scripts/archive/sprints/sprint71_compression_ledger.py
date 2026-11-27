@@ -10,7 +10,6 @@ No new entities. No new schemas. No new graphs.
 Read-only analysis over existing data artifacts.
 """
 import json
-import os
 from collections import Counter
 from pathlib import Path
 

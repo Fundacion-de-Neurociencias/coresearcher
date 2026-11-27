@@ -4,17 +4,12 @@ Mines brand-new invariant constraints from empirical multi-cohort datasets (ADNI
 via adversarial cross-cohort stress testing, scope estimation, and mathematical state-space (Ω) exclusion.
 """
 
-from dataclasses import dataclass, field
-from typing import List, Dict, Any, Optional
 import uuid
-import hashlib
-import json
+from dataclasses import dataclass
+from typing import Any, Dict, List, Optional
 
 from python.discovery.epistemic_trajectory import (
     ExplanationLevel,
-    ConstraintType,
-    EpistemicConstraintStatus,
-    Constraint,
 )
 from python.discovery.state_space import StateSpaceOmega
 
@@ -151,7 +146,7 @@ class ConstraintDiscoveryEngine:
 
         # Derivation of exact state space exclusion
         omega = state_space or StateSpaceOmega.create_canonical_neurodegen_space()
-        
+
         def rule(state: Dict[str, str]) -> bool:
             hub = state.get("Connectome_Hub_Strength", "")
             outcome = state.get("Clinical_36m_Outcome", "")

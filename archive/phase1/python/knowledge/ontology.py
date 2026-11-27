@@ -6,7 +6,7 @@ Versioned, open, citable scientific ontology.
 from __future__ import annotations
 
 from enum import Enum
-from typing import List, Dict
+from typing import Dict, List
 
 # Security tier: PUBLIC — DO NOT MODIFY
 # See python/_tiers.py for classification
@@ -20,7 +20,7 @@ SECURITY_TIER = "PUBLIC"
 
 class CSOConcept(Enum):
     """Core scientific concepts in the CSO ontology."""
-    
+
     # Knowledge primitives
     CLAIM = "cso:Claim"
     EVIDENCE = "cso:Evidence"
@@ -29,14 +29,14 @@ class CSOConcept(Enum):
     FINDING = "cso:Finding"
     CONTRADICTION = "cso:Contradiction"
     CONSNET = "cso:Consensus"
-    
+
     # Relationships
     SUPPORTED_BY = "cso:supportedBy"
     CONTRADICTS = "cso:contradicts"
     DERIVES_FROM = "cso:derivesFrom"
     TESTS = "cso:tests"
     VALIDATES = "cso:validates"
-    
+
     # Qualifiers
     QUALITY_SCORE = "cso:qualityScore"
     EVIDENCE_SCORE = "cso:evidenceScore"
@@ -157,7 +157,7 @@ class OntologyManager:
     Manage CSO concepts and entity alignment.
     Used by Atlas Extractor to align extracted entities with known concepts.
     """
-    
+
     # Known entities in neurodegeneration domain
     KNOWN_ENTITIES = {
         "ptau217": {"canonical": "Plasma pTau217", "type": "biomarker", "aliases": ["pTau217", "phosphorylated tau 217"]},
@@ -171,31 +171,31 @@ class OntologyManager:
         "mmse": {"canonical": "MMSE", "type": "assessment", "aliases": ["Mini-Mental State Examination"]},
         "cdr": {"canonical": "CDR", "type": "assessment", "aliases": ["Clinical Dementia Rating"]},
     }
-    
+
     def __init__(self):
         self.version = CSO_VERSION
-    
+
     def normalize_entity(self, entity: str) -> dict:
         """Normalize an entity to canonical form."""
         entity_lower = entity.lower().strip()
-        
+
         for key, info in self.KNOWN_ENTITIES.items():
             if entity_lower in [a.lower() for a in info.get("aliases", [])] or entity_lower == key:
                 return {"canonical": info["canonical"], "type": info["type"]}
-        
+
         return {"canonical": entity, "type": "unknown", "aliases": [entity]}
-    
+
     def get_concept_for_claim(self, claim_text: str) -> str:
         """Get the best matching CSO concept for a claim."""
         claim_lower = claim_text.lower()
-        
+
         if "biomarker" in claim_lower or "predict" in claim_lower:
             return CSOConcept.CLAIM.value
         if "mechanism" in claim_lower or "pathway" in claim_lower:
             return CSOConcept.HYPOTHESIS.value
         if "trial" in claim_lower or "therapy" in claim_lower:
             return CSOConcept.EXPERIMENT.value
-        
+
         return CSOConcept.CLAIM.value
 
 
@@ -207,17 +207,17 @@ if __name__ == "__main__":
     print("=" * 70)
     print(f"CoResearcher Scientific Ontology (CSO) v{CSO_VERSION}")
     print("=" * 70)
-    
+
     print("\nCore Concepts:")
     for concept in list_concepts():
         definition = get_concept_definition(concept)
         print(f"\n  {concept.split(':')[-1]}:")
         print(f"    {definition['description']}")
         print(f"    URI: {definition['uri_template']}")
-    
+
     print("\n" + "=" * 70)
     print("Example Citations:")
     print("=" * 70)
-    
+
     print(f"\n  Claim: {format_citation('CLAIM-000001')}")
     print(f"  Hypothesis: {format_hypothesis_citation('HYP-000001')}")

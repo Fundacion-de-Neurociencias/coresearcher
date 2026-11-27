@@ -18,11 +18,10 @@ Entregables:
 
 Ver: docs/SPRINT_61_CONSTRAINT_VALIDATION.md
 """
-import sys
 import json
-import math
-from pathlib import Path
+import sys
 from datetime import datetime, timezone
+from pathlib import Path
 
 # Add python/ to path
 project_root = Path(__file__).resolve().parent.parent
@@ -311,7 +310,7 @@ def run_phase3_4_cross_repo_constraints() -> dict:
                 rt = h.get("restriction_type", "desconocida")
                 principal_types[rt] = principal_types.get(rt, 0) + 1
 
-    print(f"\nPrincipal hypothesis types:")
+    print("\nPrincipal hypothesis types:")
     for rt, freq in sorted(principal_types.items(), key=lambda x: -x[1]):
         print(f"  {rt}: {freq}")
 

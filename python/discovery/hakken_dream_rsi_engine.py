@@ -17,14 +17,11 @@ from __future__ import annotations
 
 import enum
 import hashlib
-import json
 import math
-import time
 from dataclasses import dataclass, field
-from typing import Any, Dict, List, Optional, Set, Tuple
+from typing import Any, Dict, List, Optional, Tuple
 
 from python.observer.scientific_ledger import ScientificLedger
-
 
 # ---------------------------------------------------------------------------
 # Hakken Literature Link Abduction Types

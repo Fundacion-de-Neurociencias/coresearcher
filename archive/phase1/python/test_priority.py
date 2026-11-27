@@ -1,4 +1,5 @@
 import sys
+
 sys.path.insert(0, '.')
 from observer.priority_discovery import query_openalex_works
 

@@ -7,14 +7,15 @@ from __future__ import annotations
 
 import sys
 from pathlib import Path
+
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 
-from observer.github_connector_extended import map_repo_to_artifacts
-from observer.zenodo_connector_extended import search_by_query, map_record_to_artifact
-from observer.openalex_connector import search_and_map as openalex_search
-from observer.crossref_connector import search_and_map as crossref_search
 from observer.cross_repo_program_resolver import resolve_cross_repo_programs
+from observer.crossref_connector import search_and_map as crossref_search
+from observer.github_connector_extended import map_repo_to_artifacts
+from observer.openalex_connector import search_and_map as openalex_search
 from observer.scientific_artifact import ScientificArtifact
+from observer.zenodo_connector_extended import map_record_to_artifact, search_by_query
 
 TARGETS = [
     "bids-standard/bids-specification",

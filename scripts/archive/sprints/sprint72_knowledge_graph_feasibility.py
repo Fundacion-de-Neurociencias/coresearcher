@@ -15,11 +15,8 @@ feasibility against the constitution:
   3. All findings classified OBSERVED / INFERRED / UNKNOWN
 """
 import json
-import sqlite3
-import shutil
-import tempfile
 from pathlib import Path
-from typing import Any, Dict, List
+from typing import Any, Dict
 
 PROJECT_ROOT = Path(__file__).resolve().parent.parent
 
@@ -285,7 +282,7 @@ def main():
     with open(output_path, "w", encoding="utf-8") as f:
         json.dump(result, f, indent=2, ensure_ascii=False)
 
-    print(f"Entity coverage:")
+    print("Entity coverage:")
     for e in result["entity_feasibility"]:
         print(f"  - {e['entity']}: {e['sources_available']} sources, classification={e['classification']}")
     print(f"All representable: {result['all_representable']}")

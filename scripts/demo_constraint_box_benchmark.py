@@ -10,9 +10,8 @@ Demonstrates:
 3. Reality Distance Engine: Tracking invariant survival across Dry -> Damp -> Wet substrates.
 """
 
-import sys
 import os
-import json
+import sys
 
 if sys.stdout.encoding != 'utf-8':
     try:
@@ -24,7 +23,6 @@ root_dir = os.path.abspath(os.path.join(os.path.dirname(__file__), ".."))
 if root_dir not in sys.path:
     sys.path.insert(0, root_dir)
 
-from fastapi.testclient import TestClient
 from api.server import app
 from api.testing import authenticated_client
 
@@ -51,8 +49,8 @@ def run_benchmark_demo():
     print(f"    • Hidden Ground Truth:    {box_res['hidden_ground_truth_rules_count']} invariant rules (C*)")
     print(f"    • Inferred Constraints:   {box_res['inferred_rules_count']} rules reconstructed")
     print(f"    • True Positive Matches:  {box_res['true_positive_rules_count']}/{box_res['hidden_ground_truth_rules_count']}")
-    
-    print(f"\n    🏆 BENCHMARK DISCOVERY SCORES:")
+
+    print("\n    🏆 BENCHMARK DISCOVERY SCORES:")
     print(f"       • Constraint Precision:    {box_res['constraint_precision']*100:.1f}%")
     print(f"       • Constraint Recall:       {box_res['constraint_recall']*100:.1f}%")
     print(f"       • Causal Discovery F1:     {box_res['discovery_f1_score']:.4f} (100% Causal Exactness)")

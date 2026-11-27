@@ -11,10 +11,9 @@ This is domain-agnostic infrastructure. No medical/neurodiagnoses logic.
 from __future__ import annotations
 
 from abc import ABC, abstractmethod
-from typing import Any, Optional
-from dataclasses import dataclass, field, asdict
+from dataclasses import asdict, dataclass, field
 from datetime import datetime
-
+from typing import Any, Optional
 
 # ===================================================
 # Security tier: PUBLIC — DO NOT MODIFY

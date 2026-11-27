@@ -5,9 +5,8 @@ Uses only public GitHub API - no instrumentation required.
 """
 
 import json
-import urllib.request
 import urllib.parse
-from datetime import datetime
+import urllib.request
 
 REPO = "langchain-ai/langgraph"
 BASE_URL = f"https://api.github.com/repos/{REPO}"
@@ -305,7 +304,7 @@ def main():
     print("\nTrajectory Report saved to artifacts/langgraph_trajectory_report_v0.md")
 
     # Print summary
-    print(f"\n=== Summary ===")
+    print("\n=== Summary ===")
     print(f"Timeline events: {len(timeline[:30])}")
     print(f"Decisions: {len(decisions[:15])}")
     print(f"Alternatives: {len(alternatives[:10])}")

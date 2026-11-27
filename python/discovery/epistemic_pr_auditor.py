@@ -8,12 +8,12 @@ Audits:
 4. Determinism & SOM Lineage (unseeded stochasticity, broken cryptographic provenance).
 """
 
-from dataclasses import dataclass, field
-from typing import List, Dict, Any, Optional
-from enum import Enum
 import hashlib
 import json
 import re
+from dataclasses import dataclass, field
+from enum import Enum
+from typing import Any, Dict, List
 
 
 class ScientificViolationCategory(str, Enum):
@@ -150,7 +150,7 @@ class ScientificEpistemicPRAuditor:
             rec = OverallRecommendation.APPROVED_FOR_PUBLICATION
 
         summary_md = self._generate_markdown_summary(pr, rec, critical_c, major_c, warning_c, findings)
-        
+
         # SOM audit hash
         serialized = json.dumps({
             "repo": pr.repo_name,

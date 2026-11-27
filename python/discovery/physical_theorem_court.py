@@ -8,12 +8,13 @@ Combines:
 3. Adversarial Singularity Search (numerical parameter sweep seeking blow-up counterexamples and bound breaches).
 """
 
-from dataclasses import dataclass, field
-from typing import List, Dict, Any, Optional, Callable, Set
-from enum import Enum
-import math
 import hashlib
 import json
+import math
+from dataclasses import dataclass, field
+from enum import Enum
+from typing import Any, Callable, Dict, List, Optional
+
 import numpy as np
 
 
@@ -285,7 +286,7 @@ class AdversarialSingularitySearchEngine:
         for Re in re_vals:
             for t in t_vals:
                 claimed_bound = claimed_bound_func(Re, t)
-                
+
                 # Physical ground truth simulation profile:
                 # In standard 2D or smooth subcritical 3D, enstrophy remains bounded: Omega(t) <= C * exp(Re * t)
                 # In singular adversarial candidate (e.g. Hou-Luo type collapse without viscosity regularization):

@@ -8,27 +8,16 @@ Executes test-time science across multiple iterative research cycles (hours to d
 5. Invariant Synthesis & Constraint Ledger Promotion.
 """
 
-from dataclasses import dataclass, field
-from typing import List, Dict, Any, Optional
-import numpy as np
-import uuid
 import datetime
+import uuid
+from dataclasses import dataclass
+from typing import Any, Dict, List, Optional
 
-from python.discovery.epistemic_trajectory import (
-    ExplanationLevel,
-    Constraint,
-    BiologicalProgram,
-    RivalHypothesis,
-    DecomposedDiscoveryValue
-)
-from python.discovery.state_space import StateSpaceOmega
-from python.discovery.scientific_logic import AuxiliaryAssumption, FormalImplication
-from python.discovery.failure_engine import ScientificFailureEngine, DuhemQuineBlameType
-from python.discovery.anomaly_discovery_engine import AnomalyDiscoveryEngine
-from python.discovery.bayesian_surprise_engine import BayesianSurpriseEngine, BayesianSurpriseEvaluation
-from python.discovery.research_budget_engine import ResearchBudgetLedger, ResourceAllocationCost
+import numpy as np
+
+from python.discovery.bayesian_surprise_engine import BayesianSurpriseEngine
 from python.discovery.latent_factor_discovery import LatentFactorDiscoveryEngine
-from python.discovery.reality_distance import SubstrateTier
+from python.discovery.research_budget_engine import ResearchBudgetLedger, ResourceAllocationCost
 
 
 @dataclass
@@ -143,7 +132,7 @@ class LongHorizonCampaignEngine:
         # Cycle 2: Unsupervised Latent Factor Extraction & Hidden Rule Discovery
         cost_2 = ResourceAllocationCost(compute_tokens_cost=45_000, cohort_samples_requested=50, wet_lab_assay_euro_cost=0.0, time_units_required=24)
         budget.charge(cost_2)
-        
+
         # Synthetic high-dimensional patient omics matrix to extract latent dimension
         np.random.seed(42)
         n_patients = 50

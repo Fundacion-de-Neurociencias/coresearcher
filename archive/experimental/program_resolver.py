@@ -5,11 +5,11 @@ Groups ScientificArtifacts into coherent scientific programs.
 
 from __future__ import annotations
 
-from typing import List, Dict, Optional
 from collections import defaultdict
+from typing import Dict, List
 
+from observer.program import Program, Workstream
 from observer.scientific_artifact import ScientificArtifact
-from observer.program import Program, Workstream, Contributor
 
 
 def _extract_signals(text: str) -> List[str]:

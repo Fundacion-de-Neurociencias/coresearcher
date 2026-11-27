@@ -1,10 +1,12 @@
 """GeneForge Observer Validation - Sprint 27"""
 import sys
+
 sys.path.insert(0, '.')
-from observer.git_scanner import extract_commit_messages
-from observer.evidence_extractor import extract_evidence, group_scientific_evidence
-from observer.ledger_generator import generate_ledger
 import subprocess
+
+from observer.evidence_extractor import extract_evidence, group_scientific_evidence
+from observer.git_scanner import extract_commit_messages
+from observer.ledger_generator import generate_ledger
 
 REPO_PATH = 'agents/gene-forge-tmp'
 

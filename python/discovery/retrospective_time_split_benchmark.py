@@ -6,18 +6,11 @@ Executes the Failure -> Anomaly -> Abduction -> Adversarial Destruction pipeline
 post-2018 published real-world ground truth discoveries (2019-2025 Nature, Science, Lancet).
 """
 
-from dataclasses import dataclass, field
-from typing import List, Dict, Any, Optional, Tuple
-from enum import Enum
-import numpy as np
-import scipy.stats as stats
 import uuid
-import datetime
+from dataclasses import dataclass
+from typing import Any, Dict, List
 
-from python.discovery.epistemic_trajectory import ExplanationLevel, DecomposedDiscoveryValue
-from python.discovery.failure_engine import ScientificFailureEngine, DuhemQuineBlameType
-from python.discovery.defeated_hypotheses_graveyard import DefeatedHypothesisRecord, HypothesisGraveyard
-from python.discovery.bayesian_surprise_engine import BayesianSurpriseEngine
+import numpy as np
 
 
 @dataclass

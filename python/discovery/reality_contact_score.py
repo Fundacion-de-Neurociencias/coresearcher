@@ -4,9 +4,9 @@ python/discovery/reality_contact_score.py - Reality Contact Score (RCS) Engine
 Evaluates how much structured reality a scientific hypothesis or constraint has touched (Levels 0 to 4).
 """
 
-from enum import IntEnum
 from dataclasses import dataclass, field
-from typing import List, Dict, Any, Optional
+from enum import IntEnum
+from typing import Any, Dict, List, Optional
 
 
 class RealityContactLevel(IntEnum):

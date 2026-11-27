@@ -3,8 +3,9 @@ Generate REAL ADNI observations from OpenAlex data.
 No placeholders - actual evidence from ADNI publications.
 """
 import json
-import requests
 from datetime import datetime
+
+import requests
 
 # Fetch real ADNI data from OpenAlex
 r = requests.get(
@@ -25,7 +26,7 @@ for work in results[:20]:
     year = work.get("publication_year", "")
     citations = work.get("cited_by_count", 0)
     concepts = [c.get("display_name", "") for c in work.get("concepts", [])[:5]]
-    
+
     # REAL observations extracted from actual paper metadata
     obs = {
         "observation_id": f"obs_{observation_id:03d}",

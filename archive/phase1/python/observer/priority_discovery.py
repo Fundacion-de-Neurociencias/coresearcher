@@ -6,18 +6,18 @@ Strategy: Observe the most influential science first.
 Scarcity is computational attention, not storage.
 """
 
-import requests
-from typing import List, Dict, Optional
 import re
 import sys
 from pathlib import Path
+from typing import Dict, List, Optional
+
+import requests
 
 # Add parent to path for imports
 sys.path.append(str(Path(__file__).parent))
 
 # Import connectors
 from zenodo_connector import search_zenodo_by_concept, zenodo_score
-
 
 # OpenAlex API base
 OPENALEX_API = "https://api.openalex.org"
@@ -421,7 +421,7 @@ if __name__ == "__main__":
     top_list = generate_top_100_priority_list()
 
     print(f"\nTotal objects queued: {top_list['total_queued']}")
-    print(f"\nBy source:")
+    print("\nBy source:")
     for source, objs in top_list["by_source"].items():
         print(f"  - {source}: {len(objs)}")
 

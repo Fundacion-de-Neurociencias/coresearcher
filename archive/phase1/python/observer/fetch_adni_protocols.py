@@ -2,8 +2,9 @@
 Fetch ADNI protocol documentation - REAL structural observations.
 No citations, no popularity metrics - only protocol facts.
 """
-import requests
 import json
+
+import requests
 
 # Search for ADNI protocol papers specifically
 r = requests.get(
@@ -21,10 +22,10 @@ for work in data.get("results", []):
     doi = work.get("doi", "")
     title = work.get("title", "")
     concepts = [c.get("display_name", "") for c in work.get("concepts", [])]
-    
+
     # Get abstract if available
     abstract = work.get("abstract", "")
-    
+
     obs = {
         "observation_id": f"obs_{obs_id:03d}",
         "category": "protocol",

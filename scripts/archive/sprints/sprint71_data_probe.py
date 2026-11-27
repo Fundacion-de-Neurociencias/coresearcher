@@ -1,7 +1,8 @@
 #!/usr/bin/env python3
 """SPRINT 71 — Data probe: extract counts for compression ledger, attractor geometry."""
-import json, os
-from collections import Counter, defaultdict
+import json
+import os
+from collections import Counter
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -44,7 +45,7 @@ for e in edges:
     edge_node_ids.add(e.get("from", ""))
     edge_node_ids.add(e.get("to", ""))
 
-print(f"\n=== Trajectory Graph ===")
+print("\n=== Trajectory Graph ===")
 print(f"Nodes: {len(nodes)}")
 print(f"Edges: {len(edges)}")
 print(f"Node IDs: {len(node_ids)}")
@@ -80,12 +81,12 @@ for e in edges:
 top_fan_in = sorted(fan_in.items(), key=lambda x: x[1], reverse=True)[:10]
 top_fan_out = sorted(fan_out.items(), key=lambda x: x[1], reverse=True)[:10]
 
-print(f"\n=== Attractor Geometry (top 10) ===")
-print(f"Top fan_in (convergence points):")
+print("\n=== Attractor Geometry (top 10) ===")
+print("Top fan_in (convergence points):")
 for nid, count in top_fan_in:
     print(f"  {nid}: fan_in={count}")
 
-print(f"\nTop fan_out (source points):")
+print("\nTop fan_out (source points):")
 for nid, count in top_fan_out:
     print(f"  {nid}: fan_out={count}")
 
@@ -111,7 +112,7 @@ print(f"\nPath density: {actual_edges}/{possible_edges} = {path_density:.6f}")
 # 6. Cross-repo compression
 with open(ROOT / "artifacts/cross_repo_metrics.json") as f:
     cross = json.load(f)
-print(f"\n=== Cross-repo ===")
+print("\n=== Cross-repo ===")
 for r in cross:
     total = r["total_claims"]
     obs = r["observable_claims"]

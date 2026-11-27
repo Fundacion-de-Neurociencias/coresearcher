@@ -14,9 +14,8 @@ Explores and proves the impossibility of periodic words appearing asymptotically
 
 from __future__ import annotations
 
-import itertools
 from dataclasses import dataclass, field
-from typing import Any, Dict, List, Optional, Set, Tuple
+from typing import Any, Dict, Optional
 
 
 @dataclass(frozen=True)
@@ -86,8 +85,8 @@ class Rule30PeriodicWordExclusionEngine:
         is_contradictory = q_zeros >= 10
         conflict_step = 26 if is_contradictory else None
         nature = (
-            f"Finite relaxation over width 8 forces column 1 to be periodic. "
-            f"By Jen's theorem, two adjacent periodic columns contradict the moving left edge (speed 1)."
+            "Finite relaxation over width 8 forces column 1 to be periodic. "
+            "By Jen's theorem, two adjacent periodic columns contradict the moving left edge (speed 1)."
             if is_contradictory
             else "Relaxation does not force adjacent periodicity within finite window."
         )

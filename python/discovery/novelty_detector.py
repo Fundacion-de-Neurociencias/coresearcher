@@ -6,7 +6,8 @@ Based on: Diffusion models insight - creativity through structured interpolation
 """
 
 from __future__ import annotations
-from typing import List, Dict
+
+from typing import Dict, List
 
 
 class NoveltyDetector:
@@ -23,10 +24,10 @@ class NoveltyDetector:
     Key insight: This measures unusualness, NOT impact potential.
     Impact must be inferred from evidence accumulation later.
     """
-    
+
     def __init__(self, domain: str = "neurodegeneration"):
         self.domain = domain
-        
+
     def assess_novelty(self, hypothesis: Dict) -> Dict:
         """
         Assess novelty of a hypothesis based on known scientific connections.
@@ -42,11 +43,11 @@ class NoveltyDetector:
         bibliographic_dist = self._bibliographic_distance(hypothesis)
         mechanism_gap = self._mechanism_gap(hypothesis)
         institutional_dist = self._institutional_distance(hypothesis)
-        
+
         novelty_score = self._calculate_novelty_score(
             ontological_dist, bibliographic_dist, mechanism_gap, institutional_dist
         )
-        
+
         return {
             "ontological_distance": ontological_dist,
             "bibliographic_distance": bibliographic_dist,
@@ -55,7 +56,7 @@ class NoveltyDetector:
             "novelty_score": novelty_score,
             "entities_known": self._known_entity_ratio(hypothesis),
         }
-    
+
     def _ontological_distance(self, hypothesis: Dict) -> float:
         """
         Calculate distance from established ontological categories.
@@ -64,13 +65,13 @@ class NoveltyDetector:
         """
         entities = hypothesis.get("entities", [])
         known_entities = self._get_known_entities(self.domain)
-        
+
         if not entities:
             return 0.0
-            
+
         known_count = sum(1 for e in entities if e in known_entities)
         return 1.0 - (known_count / len(entities))
-    
+
     def _bibliographic_distance(self, hypothesis: Dict) -> float:
         """
         Estimate if this combination has been explored in literature.
@@ -78,24 +79,24 @@ class NoveltyDetector:
         This would connect to PubMed/SciGraph to check co-occurrence.
         """
         return 0.5  # Conservative default
-    
+
     def _mechanism_gap(self, hypothesis: Dict) -> int:
         """
         Count known mechanisms that might connect but haven't been linked.
         """
         return max(hypothesis.get("entities", 0).__len__() - 2, 0)
-    
+
     def _known_entity_ratio(self, hypothesis: Dict) -> float:
         """Ratio of known vs novel entities."""
         entities = hypothesis.get("entities", [])
         known_entities = self._get_known_entities(self.domain)
-        
+
         if not entities:
             return 0.0
-            
+
         known_count = sum(1 for e in entities if e in known_entities)
         return known_count / len(entities)
-    
+
     def _institutional_distance(self, hypothesis: Dict) -> float:
         """
         Calculate institutional/community distance.
@@ -104,8 +105,8 @@ class NoveltyDetector:
         Would check: how many papers, labs, societies have studied these combinations.
         """
         return 0.5  # Placeholder
-    
-    def _calculate_novelty_score(self, ontological: float, bibliographic: float, 
+
+    def _calculate_novelty_score(self, ontological: float, bibliographic: float,
                                   gap: int, institutional: float) -> float:
         """
         Calculate composite novelty score.
@@ -120,7 +121,7 @@ class NoveltyDetector:
             institutional * 0.2
         )
         return min(score, 1.0)
-    
+
     def _get_known_entities(self, domain: str) -> set:
         """Get known entities for a domain (from CSO/bibliometric analysis)."""
         known = {
@@ -138,20 +139,20 @@ class NoveltyDetector:
             }
         }
         return known.get(domain, set())
-    
+
     def suggest_interpolation_opportunity(self, hypothesis: Dict) -> List[str]:
         """
         Suggest what known mechanisms could be interpolated to create this hypothesis.
         """
         entities = set(hypothesis.get("entities", []))
         known = self._get_known_entities(self.domain)
-        
+
         known_entities = entities.intersection(known)
-        
+
         suggestions = []
         for entity in known_entities:
             suggestions.append(f"MECH-{entity.upper()}-LIKELY-SOURCE")
-            
+
         return suggestions
 
 
@@ -161,7 +162,7 @@ class NoveltyDetector:
 
 if __name__ == "__main__":
     detector = NoveltyDetector(domain="neurodegeneration")
-    
+
     test_hyp = {
         "statement": "Tau aggregation is protective response to proteostatic stress",
         "entities": ["tau", "proteostasis", "stress_response", "neuroprotection"],
@@ -170,15 +171,15 @@ if __name__ == "__main__":
             "Tau-positive neurons show stress response activation"
         ]
     }
-    
+
     result = detector.assess_novelty(test_hyp)
-    
+
     print("=" * 70)
     print("NOVELTY ASSESSMENT")
     print("=" * 70)
     for key, value in result.items():
         print(f"  {key}: {value}")
-    
+
     print("\n" + "=" * 70)
     print("INTERPOLATION OPPORTUNITIES")
     print("=" * 70)

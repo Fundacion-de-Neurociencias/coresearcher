@@ -1,0 +1,3 @@
+C:\Users\User\.autodev-agy\workspaces\coresearcher\python\discovery\latent_factor_discovery.py:82: SyntaxWarning: invalid escape sequence '\h'
+  1. Regress Y on X to compute empirical residuals e = Y - \hat{Y}.
+OpenAPI contract is up to date.

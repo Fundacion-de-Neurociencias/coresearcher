@@ -1,0 +1,205 @@
+============================= test session starts =============================
+platform win32 -- Python 3.13.14, pytest-9.1.1, pluggy-1.6.0
+rootdir: C:\Users\User\.autodev-agy\workspaces\coresearcher
+configfile: pyproject.toml
+plugins: anyio-4.14.2, hypothesis-6.170.17, asyncio-1.4.0
+asyncio: mode=Mode.STRICT, debug=False, asyncio_default_fixture_loop_scope=None, asyncio_default_test_loop_scope=function
+collected 942 items
+
+tests\test_ablation_rebuttal_engine.py ...                               [  0%]
+tests\test_algebraic_structure_compiler.py ....                          [  0%]
+tests\test_api_endpoints.py .                                            [  0%]
+tests\test_api_obligations.py .                                          [  0%]
+tests\test_api_security.py ...........                                   [  2%]
+tests\test_asymptotic_barrier_auditor.py ...                             [  2%]
+tests\test_audited_human_oversight.py ....                               [  2%]
+tests\test_autopoietic_closure_auditor.py .....                          [  3%]
+tests\test_biomacromolecular_auditor.py .....                            [  3%]
+tests\test_block_d_freeze_ledger_chain.py ..................             [  5%]
+tests\test_block_e_biomedical.py ....................................    [  9%]
+tests\test_capability_map.py ...                                         [  9%]
+tests\test_capability_regression.py ........................             [ 12%]
+tests\test_cartan_dec_proteomics.py ......                               [ 13%]
+tests\test_cellular_automata_barrier_auditor.py .........                [ 14%]
+tests\test_check_references.py .........                                 [ 15%]
+tests\test_cited_import_ledger.py ........                               [ 15%]
+tests\test_cited_registry.py .....................                       [ 18%]
+tests\test_cli.py ...                                                    [ 18%]
+tests\test_cogentic_proof_orchestrator.py .....                          [ 19%]
+tests\test_collatz_case.py ........                                      [ 19%]
+tests\test_concordance_ai_round.py ....                                  [ 20%]
+tests\test_concordance_score.py .............                            [ 21%]
+tests\test_continuum_and_multibody_physics_adapters.py .......           [ 22%]
+tests\test_counterexample_search.py ................                     [ 24%]
+tests\test_decoupled_reasoning.py ..                                     [ 24%]
+tests\test_ed_polarity_case.py .........                                 [ 25%]
+tests\test_energy_predictive_auditor.py ...                              [ 25%]
+tests\test_english_policy.py .                                           [ 25%]
+tests\test_epistemic_stigmergy.py ..                                     [ 25%]
+tests\test_era_empirical_engine.py ....                                  [ 26%]
+tests\test_evidence_service.py ............................              [ 29%]
+tests\test_exact_symbolic_court.py ....                                  [ 29%]
+tests\test_formal_audit.py ............................................. [ 34%]
+..                                                                       [ 34%]
+tests\test_formal_capabilities.py ...................................... [ 38%]
+.....                                                                    [ 39%]
+tests\test_formal_hypothesis.py .......................                  [ 41%]
+tests\test_formal_smt.py ......................                          [ 44%]
+tests\test_formal_workbench.py .......                                   [ 44%]
+tests\test_formalization_gate.py .....................                   [ 47%]
+tests\test_formalizer.py .......                                         [ 47%]
+tests\test_formalizer_v2.py ........                                     [ 48%]
+tests\test_frontier_math_flywheel.py ......                              [ 49%]
+tests\test_hakken_dream_rsi_engine.py ......                             [ 49%]
+tests\test_heuristic_physical_and_formal_invariants.py .....             [ 50%]
+tests\test_hypothesis_tournament_arena.py .....                          [ 50%]
+tests\test_integer_variables.py ....                                     [ 51%]
+tests\test_kernel_records.py ..............................              [ 54%]
+tests\test_lagrangian_epistemic_engine.py ...                            [ 54%]
+tests\test_lean_formalization_engine.py ....                             [ 55%]
+tests\test_limitation_resolution_engine.py ....                          [ 55%]
+tests\test_local_smoothing_anatomy.py .........                          [ 56%]
+tests\test_local_smoothing_case.py .......                               [ 57%]
+tests\test_mahler_interval.py ........                                   [ 58%]
+tests\test_mahler_ranges.py ....                                         [ 58%]
+tests\test_mahler_segment.py ....                                        [ 59%]
+tests\test_mahler_segment_box.py ....                                    [ 59%]
+tests\test_mahler_segment_tails.py .......                               [ 60%]
+tests\test_mahler_tail.py ......                                         [ 60%]
+tests\test_mahler_twovar.py .....                                        [ 61%]
+tests\test_manuscript_audit.py ..........                                [ 62%]
+tests\test_manuscript_checks.py .......................                  [ 64%]
+tests\test_multiscale_abstraction_engine.py ....                         [ 65%]
+tests\test_no_false_verification.py .......                              [ 66%]
+tests\test_oase_adapter.py ...........................                   [ 69%]
+tests\test_obligation_ledger.py .......                                  [ 69%]
+tests\test_ontology_plan_engine.py ...                                   [ 70%]
+tests\test_openai_math_chain.py ......                                   [ 70%]
+tests\test_openai_math_coverage.py ........................              [ 73%]
+tests\test_openai_math_lean_fidelity.py ................................ [ 76%]
+                                                                         [ 76%]
+tests\test_openai_math_pilot_mutate.py .........                         [ 77%]
+tests\test_phenix_molprobity_oracle.py ........                          [ 78%]
+tests\test_post_pdf_computable_science.py ...                            [ 78%]
+tests\test_preregistration.py ..............                             [ 80%]
+tests\test_proof_pipeline.py ...                                         [ 80%]
+tests\test_provenance_and_preclinical_gates.py .......                   [ 81%]
+tests\test_ptau217_cutoff_case.py ....                                   [ 81%]
+tests\test_quasi_riemann_synergistic_auditor.py .....                    [ 82%]
+tests\test_research_lifecycle.py ..................                      [ 84%]
+tests\test_research_package.py ................                          [ 85%]
+tests\test_result_family_orchestrator.py ..                              [ 86%]
+tests\test_rule30_reasoning_bridge.py ....                               [ 86%]
+tests\test_semantic_bijectivity_auditor.py ....                          [ 86%]
+tests\test_socratic_question_auditor.py .....                            [ 87%]
+tests\test_sovereign_epistemic_bunker.py ...                             [ 87%]
+tests\test_sovereign_evidence_engine.py ...                              [ 88%]
+tests\test_statement_fidelity.py ........................                [ 90%]
+tests\test_structure_property_purpose_engine.py .....                    [ 91%]
+tests\test_tao_invariant.py ....                                         [ 91%]
+tests\test_trivial_witness.py ..............                             [ 93%]
+tests\test_trivial_witness_probe.py .............                        [ 94%]
+tests\test_typed_conventions.py .................                        [ 96%]
+tests\test_unknown_mechanism_v3.py .........                             [ 97%]
+tests\test_unknown_mechanism_v4.py .................                     [ 99%]
+tests\test_vega_decision_engine.py ......                                [ 99%]
+tests\test_world_model_adapter.py ...                                    [100%]
+
+============================== warnings summary ===============================
+python\discovery\latent_factor_discovery.py:82
+  C:\Users\User\.autodev-agy\workspaces\coresearcher\python\discovery\latent_factor_discovery.py:82: SyntaxWarning: invalid escape sequence '\h'
+    1. Regress Y on X to compute empirical residuals e = Y - \hat{Y}.
+
+tests/test_capability_map.py::test_map_and_registry_are_current
+  <unknown>:82: SyntaxWarning: invalid escape sequence '\h'
+
+tests/test_frontier_math_flywheel.py::test_proof_equivalence_and_dense_rewards
+  C:\Users\User\AppData\Local\Programs\Python\Python313\Lib\site-packages\_pytest\threadexception.py:58: PytestUnhandledThreadExceptionWarning: Exception in thread Thread-190 (_readerthread)
+  
+  Traceback (most recent call last):
+    File "C:\Users\User\AppData\Local\Programs\Python\Python313\Lib\threading.py", line 1044, in _bootstrap_inner
+      self.run()
+      ~~~~~~~~^^
+    File "C:\Users\User\AppData\Local\Programs\Python\Python313\Lib\threading.py", line 995, in run
+      self._target(*self._args, **self._kwargs)
+      ~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    File "C:\Users\User\AppData\Local\Programs\Python\Python313\Lib\subprocess.py", line 1615, in _readerthread
+      buffer.append(fh.read())
+                    ~~~~~~~^^
+    File "C:\Users\User\AppData\Local\Programs\Python\Python313\Lib\encodings\cp1252.py", line 23, in decode
+      return codecs.charmap_decode(input,self.errors,decoding_table)[0]
+             ~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  UnicodeDecodeError: 'charmap' codec can't decode byte 0x9d in position 1022: character maps to <undefined>
+  
+  Enable tracemalloc to get traceback where the object was allocated.
+  See https://docs.pytest.org/en/stable/how-to/capture-warnings.html#resource-warnings for more info.
+    warnings.warn(pytest.PytestUnhandledThreadExceptionWarning(msg))
+
+tests/test_heuristic_physical_and_formal_invariants.py::test_partial_progress_and_axiom_hygiene_heuristics
+  C:\Users\User\AppData\Local\Programs\Python\Python313\Lib\site-packages\_pytest\threadexception.py:58: PytestUnhandledThreadExceptionWarning: Exception in thread Thread-206 (_readerthread)
+  
+  Traceback (most recent call last):
+    File "C:\Users\User\AppData\Local\Programs\Python\Python313\Lib\threading.py", line 1044, in _bootstrap_inner
+      self.run()
+      ~~~~~~~~^^
+    File "C:\Users\User\AppData\Local\Programs\Python\Python313\Lib\threading.py", line 995, in run
+      self._target(*self._args, **self._kwargs)
+      ~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    File "C:\Users\User\AppData\Local\Programs\Python\Python313\Lib\subprocess.py", line 1615, in _readerthread
+      buffer.append(fh.read())
+                    ~~~~~~~^^
+    File "C:\Users\User\AppData\Local\Programs\Python\Python313\Lib\encodings\cp1252.py", line 23, in decode
+      return codecs.charmap_decode(input,self.errors,decoding_table)[0]
+             ~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  UnicodeDecodeError: 'charmap' codec can't decode byte 0x9d in position 1042: character maps to <undefined>
+  
+  Enable tracemalloc to get traceback where the object was allocated.
+  See https://docs.pytest.org/en/stable/how-to/capture-warnings.html#resource-warnings for more info.
+    warnings.warn(pytest.PytestUnhandledThreadExceptionWarning(msg))
+
+tests/test_lean_formalization_engine.py::test_lean4_audit_clean_proof
+  C:\Users\User\AppData\Local\Programs\Python\Python313\Lib\site-packages\_pytest\threadexception.py:58: PytestUnhandledThreadExceptionWarning: Exception in thread Thread-219 (_readerthread)
+  
+  Traceback (most recent call last):
+    File "C:\Users\User\AppData\Local\Programs\Python\Python313\Lib\threading.py", line 1044, in _bootstrap_inner
+      self.run()
+      ~~~~~~~~^^
+    File "C:\Users\User\AppData\Local\Programs\Python\Python313\Lib\threading.py", line 995, in run
+      self._target(*self._args, **self._kwargs)
+      ~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    File "C:\Users\User\AppData\Local\Programs\Python\Python313\Lib\subprocess.py", line 1615, in _readerthread
+      buffer.append(fh.read())
+                    ~~~~~~~^^
+    File "C:\Users\User\AppData\Local\Programs\Python\Python313\Lib\encodings\cp1252.py", line 23, in decode
+      return codecs.charmap_decode(input,self.errors,decoding_table)[0]
+             ~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  UnicodeDecodeError: 'charmap' codec can't decode byte 0x9d in position 285: character maps to <undefined>
+  
+  Enable tracemalloc to get traceback where the object was allocated.
+  See https://docs.pytest.org/en/stable/how-to/capture-warnings.html#resource-warnings for more info.
+    warnings.warn(pytest.PytestUnhandledThreadExceptionWarning(msg))
+
+tests/test_semantic_bijectivity_auditor.py::test_result_family_blocks_drifted_promotion
+  C:\Users\User\AppData\Local\Programs\Python\Python313\Lib\site-packages\_pytest\threadexception.py:58: PytestUnhandledThreadExceptionWarning: Exception in thread Thread-262 (_readerthread)
+  
+  Traceback (most recent call last):
+    File "C:\Users\User\AppData\Local\Programs\Python\Python313\Lib\threading.py", line 1044, in _bootstrap_inner
+      self.run()
+      ~~~~~~~~^^
+    File "C:\Users\User\AppData\Local\Programs\Python\Python313\Lib\threading.py", line 995, in run
+      self._target(*self._args, **self._kwargs)
+      ~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    File "C:\Users\User\AppData\Local\Programs\Python\Python313\Lib\subprocess.py", line 1615, in _readerthread
+      buffer.append(fh.read())
+                    ~~~~~~~^^
+    File "C:\Users\User\AppData\Local\Programs\Python\Python313\Lib\encodings\cp1252.py", line 23, in decode
+      return codecs.charmap_decode(input,self.errors,decoding_table)[0]
+             ~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  UnicodeDecodeError: 'charmap' codec can't decode byte 0x9d in position 1379: character maps to <undefined>
+  
+  Enable tracemalloc to get traceback where the object was allocated.
+  See https://docs.pytest.org/en/stable/how-to/capture-warnings.html#resource-warnings for more info.
+    warnings.warn(pytest.PytestUnhandledThreadExceptionWarning(msg))
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+================= 942 passed, 6 warnings in 135.33s (0:02:15) =================

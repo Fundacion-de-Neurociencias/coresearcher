@@ -1,0 +1,24 @@
+WARNING: Ignoring invalid distribution ~andas (C:\Users\User\AppData\Local\Programs\Python\Python313\Lib\site-packages)
+WARNING: Ignoring invalid distribution ~andas (C:\Users\User\AppData\Local\Programs\Python\Python313\Lib\site-packages)
+Collecting black==25.1.0
+  Downloading black-25.1.0-cp313-cp313-win_amd64.whl.metadata (81 kB)
+Requirement already satisfied: click>=8.0.0 in C:\Users\User\AppData\Local\Programs\Python\Python313\Lib\site-packages (from black==25.1.0) (8.4.2)
+Collecting mypy-extensions>=0.4.3 (from black==25.1.0)
+  Downloading mypy_extensions-1.2.0-py3-none-any.whl.metadata (1.1 kB)
+Requirement already satisfied: packaging>=22.0 in C:\Users\User\AppData\Local\Programs\Python\Python313\Lib\site-packages (from black==25.1.0) (26.3)
+Collecting pathspec>=0.9.0 (from black==25.1.0)
+  Using cached pathspec-1.1.1-py3-none-any.whl.metadata (14 kB)
+Requirement already satisfied: platformdirs>=2 in C:\Users\User\AppData\Local\Programs\Python\Python313\Lib\site-packages (from black==25.1.0) (4.11.0)
+Requirement already satisfied: colorama in C:\Users\User\AppData\Local\Programs\Python\Python313\Lib\site-packages (from click>=8.0.0->black==25.1.0) (0.4.6)
+Downloading black-25.1.0-cp313-cp313-win_amd64.whl (1.4 MB)
+   ---------------------------------------- 1.4/1.4 MB 2.8 MB/s  0:00:00
+Downloading mypy_extensions-1.2.0-py3-none-any.whl (5.1 kB)
+Using cached pathspec-1.1.1-py3-none-any.whl (57 kB)
+WARNING: Ignoring invalid distribution ~andas (C:\Users\User\AppData\Local\Programs\Python\Python313\Lib\site-packages)
+Installing collected packages: pathspec, mypy-extensions, black
+
+WARNING: Ignoring invalid distribution ~andas (C:\Users\User\AppData\Local\Programs\Python\Python313\Lib\site-packages)
+Successfully installed black-25.1.0 mypy-extensions-1.2.0 pathspec-1.1.1
+
+[notice] A new release of pip is available: 26.1.2 -> 26.3
+[notice] To update, run: python.exe -m pip install --upgrade pip

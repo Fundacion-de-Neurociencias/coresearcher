@@ -45,7 +45,7 @@ Claims are listed with their supporting script, data origin and last result in t
 
 ## Public Demonstration
 
-Although CoResearcher is designed as a domain-agnostic verification engine spanning biomedical, physical, and formal-mathematical workflows, its first public end-to-end audit demonstration applies the framework to formal mathematics: an independent dual-kernel cryptographic verification and comparative epistemic audit of recent Riemann Hypothesis and Generalized Riemann Hypothesis proof claims, archived on Zenodo ([v1.3.1, DOI: `10.5281/zenodo.24582466`](https://doi.org/10.5281/zenodo.24582466); concept DOI: [`10.5281/zenodo.24492309`](https://doi.org/10.5281/zenodo.24492309)) alongside its reproducible verification dossier ([`riemann-hypothesis-audit-dossier`](https://github.com/Fundacion-de-Neurociencias/riemann-hypothesis-audit-dossier)).
+Although CoResearcher is designed as a domain-agnostic verification engine spanning biomedical, physical, and formal-mathematical workflows, its first public end-to-end audit demonstration applies the framework to formal mathematics: an independent dual-kernel cryptographic verification and comparative epistemic audit of recent Riemann Hypothesis and Generalized Riemann Hypothesis proof claims, archived on Zenodo ([DOI: `10.5281/zenodo.24492309`](https://doi.org/10.5281/zenodo.24492309), always resolving to the latest archived version) alongside its reproducible verification dossier ([`riemann-hypothesis-audit-dossier`](https://github.com/Fundacion-de-Neurociencias/riemann-hypothesis-audit-dossier)).
 
 ## Architecture
 

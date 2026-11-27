@@ -1,0 +1,32 @@
+[project]
+name = "coresearcher"
+mission = "Autonomous maintenance and verification of coresearcher."
+stage = "existing"
+owner = "manuelmenendezgonzalez"
+
+[stack]
+languages = ["python"]
+frameworks = []
+
+[commands]
+setup = ""
+build = ""
+test = "pytest -q"
+lint = "ruff check ."
+
+[git]
+integration_branch = "autodev-agy/integration"
+protected_branches = ["main", "master", "production"]
+publish_autodev_state = false
+
+[collaboration]
+mode = "owner"
+merge_authority = "owner"
+
+[language]
+required = "en"
+exceptions = []
+
+[loop]
+max_attempts_per_feature = 3
+max_features_per_run = 5

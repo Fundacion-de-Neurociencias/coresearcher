@@ -1,0 +1,18 @@
+{
+  "version": 1,
+  "features": [
+    {
+      "id": "F001",
+      "priority": 1,
+      "category": "docs",
+      "task": "docs_refresh",
+      "description": "Audit README.md and repository setup instructions for coresearcher so they match the files and commands present on the default branch.",
+      "acceptance": [
+        "README.md describes only real files, entry points, and commands present in the repository.",
+        "Any configured test or lint command in .autodev/project.toml exits 0."
+      ],
+      "passes": false,
+      "notes": "Seeded by autonomous onboarding fallback."
+    }
+  ]
+}

@@ -59,4 +59,5 @@ Architecture decision records live in [decisions/](decisions/). Each one states 
 
 ## Public material
 
-[Public overview](public/README.md): a non-technical description of the project.
+- [Public overview](public/README.md): a non-technical description of the project.
+- [Machine Cognitive Capability Ontology (MCCO v1)](public/MACHINE_COGNITIVE_CAPABILITY_ONTOLOGY.md): domain-agnostic taxonomy of machine-executable cognitive functions, truth tiers (`T1`–`T5`), agency modes, and open platform coverage.

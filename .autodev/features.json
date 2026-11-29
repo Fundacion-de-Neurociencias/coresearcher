@@ -3,7 +3,7 @@
   "features": [
     {
       "id": "F001",
-      "priority": 1,
+      "priority": 2,
       "category": "docs",
       "task": "docs_refresh",
       "description": "Audit README.md and repository setup instructions for coresearcher so they match the files and commands present on the default branch.",
@@ -13,6 +13,19 @@
       ],
       "passes": false,
       "notes": "Seeded by autonomous onboarding fallback."
+    },
+    {
+      "id": "F002",
+      "priority": 1,
+      "category": "baseline",
+      "description": "Restore a truthful green test suite on the integration branch: fix the root cause of every failure that exists before any feature work, so the Stop gate measures features, not inherited breakage.",
+      "acceptance": [
+        "`commands.test` exits 0 on the integration branch (evidence: full output saved).",
+        "Every previously failing test is fixed at its root cause in product or test code; none is skipped, deleted, marked xfail or weakened (evidence: per-test root cause in the contract).",
+        "Failing at start: collecting, tests/test_formal_audit.py, tests/test_local_smoothing_anatomy.py, tests/test_local_smoothing_case.py, tests/test_statement_fidelity.py, tests/test_trivial_witness_probe.py."
+      ],
+      "passes": false,
+      "notes": "Inserted by the runner on 2026-11-29: the baseline suite was red before building."
     }
   ]
 }

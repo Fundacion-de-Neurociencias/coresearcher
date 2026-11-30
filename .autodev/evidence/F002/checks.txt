@@ -1,0 +1,99 @@
+=== F002 DETERMINISTIC CHECKS ===
+HEAD: 582c52a689b3f3b27fddfbbebb8ae6a372f9905d
+
+--- theater_scan.py ---
+0 finding(s)
+theater_scan exit: 0
+
+--- language_check.py ---
+0 segment(s) not in 'en'
+language_check exit: 0
+
+--- ruff check . ---
+help: Remove extraneous `f` prefix
+    |
+139 |         
+    -     print(f"Auditoría Finalizada. Resultado guardado en artifacts/claim_reconstruction_audit.json")
+140 +     print("Auditoría Finalizada. Resultado guardado en artifacts/claim_reconstruction_audit.json")
+141 |     if output["audit_pass"]:
+    |
+
+Found 3133 errors.
+[*] 2485 fixable with `--fix` (187 unsafe fixes available with `--fix --unsafe-fixes`).
+ruff exit: 1
+
+--- pytest --collect-only -q ---
+      <Function test_infinite_energy_guardrail_breach_interception>
+      <Function test_hierarchical_subgoal_achievement>
+
+============================== warnings summary ===============================
+python\discovery\latent_factor_discovery.py:82
+  C:\Users\User\.autodev-agy\workspaces\coresearcher\python\discovery\latent_factor_discovery.py:82: SyntaxWarning: invalid escape sequence '\h'
+    1. Regress Y on X to compute empirical residuals e = Y - \hat{Y}.
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+======================== 942 tests collected in 1.24s =========================
+collect exit: 0
+
+--- pytest -v tests/test_formal_audit.py ---
+  C:\Users\User\.autodev-agy\workspaces\coresearcher\python\discovery\latent_factor_discovery.py:82: SyntaxWarning: invalid escape sequence '\h'
+    1. Regress Y on X to compute empirical residuals e = Y - \hat{Y}.
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+======================== 47 passed, 1 warning in 1.21s ========================
+tests/test_formal_audit.py exit: 0
+
+--- pytest -v tests/test_local_smoothing_anatomy.py ---
+  C:\Users\User\.autodev-agy\workspaces\coresearcher\python\discovery\latent_factor_discovery.py:82: SyntaxWarning: invalid escape sequence '\h'
+    1. Regress Y on X to compute empirical residuals e = Y - \hat{Y}.
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+======================== 9 passed, 1 warning in 15.21s ========================
+tests/test_local_smoothing_anatomy.py exit: 0
+
+--- pytest -v tests/test_local_smoothing_case.py ---
+  C:\Users\User\.autodev-agy\workspaces\coresearcher\python\discovery\latent_factor_discovery.py:82: SyntaxWarning: invalid escape sequence '\h'
+    1. Regress Y on X to compute empirical residuals e = Y - \hat{Y}.
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+======================== 7 passed, 1 warning in 1.40s =========================
+tests/test_local_smoothing_case.py exit: 0
+
+--- pytest -v tests/test_statement_fidelity.py ---
+  C:\Users\User\.autodev-agy\workspaces\coresearcher\python\discovery\latent_factor_discovery.py:82: SyntaxWarning: invalid escape sequence '\h'
+    1. Regress Y on X to compute empirical residuals e = Y - \hat{Y}.
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+======================== 24 passed, 1 warning in 0.89s ========================
+tests/test_statement_fidelity.py exit: 0
+
+--- pytest -v tests/test_trivial_witness_probe.py ---
+  C:\Users\User\.autodev-agy\workspaces\coresearcher\python\discovery\latent_factor_discovery.py:82: SyntaxWarning: invalid escape sequence '\h'
+    1. Regress Y on X to compute empirical residuals e = Y - \hat{Y}.
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+======================== 13 passed, 1 warning in 0.16s ========================
+tests/test_trivial_witness_probe.py exit: 0
+
+--- pytest -q ---
+tests\test_structure_property_purpose_engine.py .....                    [ 91%]
+tests\test_tao_invariant.py ....                                         [ 91%]
+tests\test_trivial_witness.py ..............                             [ 93%]
+tests\test_trivial_witness_probe.py .............                        [ 94%]
+tests\test_typed_conventions.py .................                        [ 96%]
+tests\test_unknown_mechanism_v3.py .........                             [ 97%]
+tests\test_unknown_mechanism_v4.py .................                     [ 99%]
+tests\test_vega_decision_engine.py ......                                [ 99%]
+tests\test_world_model_adapter.py ...                                    [100%]
+
+============================== warnings summary ===============================
+python\discovery\latent_factor_discovery.py:82
+  C:\Users\User\.autodev-agy\workspaces\coresearcher\python\discovery\latent_factor_discovery.py:82: SyntaxWarning: invalid escape sequence '\h'
+    1. Regress Y on X to compute empirical residuals e = Y - \hat{Y}.
+
+tests/test_capability_map.py::test_map_and_registry_are_current
+  <unknown>:82: SyntaxWarning: invalid escape sequence '\h'
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+================= 942 passed, 2 warnings in 140.88s (0:02:20) =================
+pytest -q exit: 0

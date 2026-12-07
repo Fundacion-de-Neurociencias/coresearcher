@@ -1,0 +1,33 @@
+{
+  "schema": "coresearcher.kernel-record/v1",
+  "target": "openai-math-local-smoothing",
+  "kind": "comparator",
+  "source": {
+    "repository": "openai/math",
+    "commit": "4eaee87548250b2682affda7d05d947c05554bae",
+    "config": "lean/ComparatorChallenges/LocalSmoothing.json"
+  },
+  "file_sha256": "",
+  "toolchain": "",
+  "lean_version": "",
+  "mathlib_rev": "",
+  "theorems": [],
+  "axioms_by_theorem": {},
+  "axioms": [],
+  "permitted_axioms": [
+    "propext",
+    "Quot.sound",
+    "Classical.choice"
+  ],
+  "wall_time_s": 0.0,
+  "exit_code": null,
+  "result": "BLOCKED",
+  "reasons": [
+    "elan could not be installed"
+  ],
+  "status": "NOT_KERNEL_CHECKED",
+  "kernel_log": "openai-math-local-smoothing.log",
+  "kernel_log_sha256": "7c347fee3b45d126fdfca23874eb5772bc1a6c4124e45916d794f2c00f46d3d5",
+  "checked_by": "https://github.com/Fundacion-de-Neurociencias/coresearcher/actions/runs/47742312350",
+  "date": "2026-12-07T03:27:23Z"
+}

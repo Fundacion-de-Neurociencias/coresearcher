@@ -1,0 +1,26 @@
+# kernel-check comparator openai-math-local-smoothing: BLOCKED
+# reason: elan could not be installed
+::group::kernel and Landlock
++ kernel and Landlock
+Linux runnervm5g69j 7.0.0-1020-azure #21-Ubuntu SMP PREEMPT Tue Oct 27 22:34:38 UTC 2026 x86_64 GNU/Linux
+LSM: lockdown,capability,landlock,yama,apparmor,bpf,ima,evm
+::endgroup::
+::group::landrun at 811cfff51ceaf3d9843708aa6d22e9b84ccac8b4
++ landrun at 811cfff51ceaf3d9843708aa6d22e9b84ccac8b4
+go: downloading github.com/zouuup/landrun v0.1.18-0.20260723122309-811cfff51cea
+go: downloading github.com/urfave/cli/v3 v3.6.2
+go: downloading github.com/landlock-lsm/go-landlock v0.9.0
+go: downloading golang.org/x/sys v0.40.0
+go: downloading kernel.org/pub/linux/libs/security/libcap/psx v1.2.77
+::endgroup::
+::group::landrun confines a process (the flags Comparator passes)
++ landrun confines a process (the flags Comparator passes)
+landrun refused a write outside its rules, as it should
+::endgroup::
+::group::elan at 9605b24b08cf68b78dce0014b6fa01be1f8e2cee
++ elan at 9605b24b08cf68b78dce0014b6fa01be1f8e2cee
+info: downloading installer
+curl: (6) Could not resolve host: github.com
+elan: command failed: curl -sSfL https://github.com/leanprover/elan/releases/latest/download/elan-x86_64-unknown-linux-gnu.tar.gz
+::endgroup::
+BLOCKED: elan could not be installed

@@ -1,8 +1,8 @@
 name: CI
 
+# Runs once per change: on the pull request (before merging). A push to master is not a second run,
+# because merging a pull request creates a new commit on master that was already checked on the pull request.
 on:
-  push:
-    branches: [master, main]
   pull_request:
     branches: [master, main]
   workflow_dispatch:

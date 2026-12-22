@@ -9,9 +9,9 @@ supports; see the [claims register](CLAIMS_REGISTER.md) for that.
 | Level | Meaning | Modules |
 | --- | --- | --- |
 | Integrated | Used by the API and covered by tests | 32 |
-| Tested | Covered by tests, not reachable from the API | 70 |
+| Tested | Covered by tests, not reachable from the API | 77 |
 | Exercised | Referenced only by benchmark or demo scripts | 18 |
-| Prototype | No test, route or script references it | 20 |
+| Prototype | No test, route or script references it | 19 |
 
 | Module | Level | API | Tests | Scripts |
 | --- | --- | --- | --- | --- |
@@ -22,6 +22,7 @@ supports; see the [claims register](CLAIMS_REGISTER.md) for that.
 | `anomaly_discovery_engine` | Prototype | - | - | - |
 | `asymptotic_barrier_auditor` | Tested | - | yes | - |
 | `asymptotic_forms` | Tested | - | yes | - |
+| `audit_seal` | Tested | - | yes | - |
 | `audited_human_oversight` | Tested | - | yes | - |
 | `auto_explicability` | Prototype | - | - | - |
 | `autopoietic_closure_auditor` | Tested | - | yes | - |
@@ -40,6 +41,7 @@ supports; see the [claims register](CLAIMS_REGISTER.md) for that.
 | `cited_registry` | Integrated | yes | yes | yes |
 | `coe_integrity_auditor` | Tested | - | yes | - |
 | `cogentic_proof_orchestrator` | Tested | - | yes | - |
+| `cognitive_memory` | Tested | - | yes | - |
 | `collatz_case` | Tested | - | yes | yes |
 | `constraint_box` | Prototype | - | - | - |
 | `constraint_court` | Prototype | - | - | - |
@@ -104,6 +106,7 @@ supports; see the [claims register](CLAIMS_REGISTER.md) for that.
 | `mechanistic_chain` | Integrated | yes | yes | - |
 | `membrane_dynamics_auditor` | Exercised | - | - | yes |
 | `multiscale_abstraction_engine` | Tested | - | yes | - |
+| `neurosymbolic_friction_loop` | Tested | - | yes | - |
 | `novelty_detector` | Prototype | - | - | - |
 | `o3_continuum_case` | Tested | - | yes | yes |
 | `obligation_ledger` | Integrated | yes | yes | - |
@@ -114,6 +117,7 @@ supports; see the [claims register](CLAIMS_REGISTER.md) for that.
 | `phenix_molprobity_oracle` | Tested | - | yes | - |
 | `physical_theorem_court` | Integrated | yes | yes | yes |
 | `preclinical_gates_engine` | Tested | - | yes | - |
+| `preflight_data_gate` | Tested | - | yes | - |
 | `preregistration` | Tested | - | yes | yes |
 | `proof_cases` | Exercised | yes | - | yes |
 | `proof_pipeline` | Tested | - | yes | yes |
@@ -125,7 +129,7 @@ supports; see the [claims register](CLAIMS_REGISTER.md) for that.
 | `reality_contact_score` | Tested | - | yes | yes |
 | `reality_distance` | Prototype | - | - | - |
 | `reliability_auditor` | Prototype | - | - | - |
-| `research_budget_engine` | Prototype | - | - | - |
+| `research_budget_engine` | Tested | - | yes | - |
 | `research_lifecycle` | Integrated | yes | yes | yes |
 | `research_package` | Integrated | yes | yes | yes |
 | `result_family_orchestrator` | Tested | - | yes | - |
@@ -153,5 +157,7 @@ supports; see the [claims register](CLAIMS_REGISTER.md) for that.
 | `unknown_mechanism_benchmark` | Exercised | - | - | yes |
 | `vega_decision_engine` | Tested | - | yes | - |
 | `verification_chain` | Integrated | yes | yes | yes |
+| `verification_cost_ranker` | Tested | - | yes | - |
+| `witness_corollary_audit` | Tested | - | yes | - |
 | `world_model_adapter` | Integrated | yes | yes | - |
 | `yang_mills_case` | Tested | - | yes | yes |

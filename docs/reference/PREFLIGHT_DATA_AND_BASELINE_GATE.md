@@ -1,0 +1,56 @@
+# Pre-Flight Data Hygiene, Cost-of-Verification, & Audit Seal
+
+This reference documents three complementary modules in `python/discovery/` that enforce epistemic and economic rigor before scaling ML or biomedical hypotheses:
+
+1. **`preflight_data_gate.py`** (`coresearcher.preflight_gate/v1`)
+2. **`verification_cost_ranker.py`**
+3. **`audit_seal.py`** (`coresearcher.audit_seal/v1`, integrated with `.crpkg` in `research_package.py`)
+
+---
+
+## 1. Pre-Flight Data Hygiene & Baseline Gate (`preflight_data_gate.py`)
+
+Entrypoint: `run_preflight_gate(...) -> PreflightReport`
+
+| Gate | Function | Failure Status | Rule |
+| :--- | :--- | :--- | :--- |
+| **Split Leakage** | `check_split_leakage` | `FAILED_LEAKAGE` | Refuses any overlap of `record_id`, `entity_id` (e.g. `patient_id`), or `row_hash` between train and eval splits. |
+| **Honest Metric** | `check_metric_honesty` | `FAILED_MISLEADING_METRIC` | When `minority_fraction < imbalance_threshold` (default `0.20`), refuses `accuracy` / `raw_accuracy` / `acc` and recommends `balanced_accuracy`, `auroc`, `auprc`, `f1_macro`, `mcc`, `brier_score`. |
+| **Log Grounding** | `verify_score_against_log` | `FAILED_UNGROUNDED_SCORE` | Verifies claimed score against the numeric value parsed from `execution_log_text` (and checks `expected_log_sha256` if given). |
+| **Keep Base Model** | `evaluate_baseline_gain` | `NO_GAIN_OVER_BASELINE` | Compares adapted score vs. `baseline_score` (respecting `higher_is_better` and `min_delta`). Returns `AdaptationDecision.KEEP_BASE_MODEL` if there is no verified gain. |
+
+### AuditSeal Integration
+When `generator_id` and `claimed_score` are provided:
+* `ProvenanceClass.INDEPENDENTLY_AUDITED` is issued **only** when `log_grounding.passed` is `True`, `auditor_id` is distinct from `generator_id`, and `auditor_role != "AGENT"`.
+* Otherwise, the metric is tagged `ProvenanceClass.SELF_REPORTED` and cannot be promoted as verified evidence.
+
+---
+
+## 2. Cost-of-Verification & Marginal Refutation ROI (`verification_cost_ranker.py`)
+
+Ranks `ConjectureCandidate`s by how many false hypotheses a `RefutationTestSpec` is expected to eliminate per unit of effective cost:
+
+$$\text{expected\_refutation\_yield} = (1 - \text{prior\_plausibility}) \times \text{expected\_false\_positive\_elimination\_rate}$$
+
+$$\text{refutation\_roi} = \frac{\text{expected\_refutation\_yield}}{\text{effective\_cost}}$$
+
+* `self_reported_confidence` never inflates `refutation_roi`; gaps $\ge 0.30$ above `prior_plausibility` emit `optimism_gap_warning`.
+* `select_verification_portfolio(...)` greedily selects affordable `(candidate, test)` pairs within `ResearchBudgetLedger` limits (`compute_tokens`, `patient_samples`, `wet_lab_euros`, `time_hours`).
+
+---
+
+## 3. Self-Reported vs. Independently Audited Seal (`audit_seal.py` & `.crpkg`)
+
+* `MetricClaim` and `AuditSeal` enforce strict separation between `SELF_REPORTED` and `INDEPENDENTLY_AUDITED` metrics with canonical SHA-256 sealing (`seal_sha256`).
+* `research_package.py` embeds `audit_provenance` (via `summarize_lifecycle_audit_provenance(events)`) in every exported `.crpkg` `manifest.json` and `README.md`, and `import_package(...)` rejects any package whose `audit_provenance` does not match its replayed `events.jsonl`.
+
+---
+
+## 4. Witness Corollary Audit (`witness_corollary_audit.py`)
+
+Entrypoint: `audit_witness_corollaries(...) -> WitnessAuditReport`
+
+* Prevents formalizations from passing `KERNEL_CHECKED` with a weakened or vacuous statement (e.g., claiming Schanuel's conjecture without being able to derive algebraic independence of $e, \pi$ or transcendence of $e + \pi$).
+* Validates every `WitnessCorollarySpec` against `formal_trust.kernel_check_reasons` (`KERNEL_CHECKED`, permitted axioms only, matching `statement_sha256`) and requires `uses_target_theorem=True` with matching `target_theorem_sha256`.
+* Any failed required corollary sets `verdict = WitnessAuditVerdict.VACUOUS_RELATIVE_TO_INTENT` and `statement_audit_outcome = "VACUOUS_RELATIVE_TO_INTENT"`.
+

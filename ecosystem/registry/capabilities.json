@@ -315,6 +315,26 @@
       ]
     },
     {
+      "id": "neurosymbolic-friction-memory",
+      "title": "Neuro-symbolic friction loop and typed cognitive memory",
+      "group": "verification-chain",
+      "description": "Separates ephemeral working memory, append-only audited episodic witness logs, and AuditSeal-gated semantic memory, and pairs deterministic Z3 formal anchors with air-gap-validated, model-family-decoupled adversarial critique and closed re-audit loops on human revision.",
+      "status": "Implemented and unit-tested; not yet exposed over the REST API or CLI.",
+      "verification_chain": "",
+      "caveats": [
+        "Air-gap checks validate caller-supplied endpoint URL strings via AirGapVerificationGate."
+      ],
+      "maturity": {
+        "python/discovery/cognitive_memory.py": "Tested",
+        "python/discovery/neurosymbolic_friction_loop.py": "Tested"
+      },
+      "endpoints": [],
+      "hidden_endpoints": [],
+      "cli": [],
+      "files": [],
+      "adrs": []
+    },
+    {
       "id": "statement-fidelity",
       "title": "Statement fidelity and Lean junk-value lint",
       "group": "statement-audits",
@@ -421,6 +441,25 @@
       ]
     },
     {
+      "id": "witness-corollary-audit",
+      "title": "Witness corollary audit for formal theorems",
+      "group": "statement-audits",
+      "description": "Audits whether a pinned formal theorem derives its registered concrete witness corollaries under formal_trust kernel checks and explicit target-theorem dependency, flagging weakened or stubbed formalizations as VACUOUS_RELATIVE_TO_INTENT.",
+      "status": "Implemented and unit-tested; not yet exposed over the REST API or CLI.",
+      "verification_chain": "",
+      "caveats": [],
+      "maturity": {
+        "python/discovery/witness_corollary_audit.py": "Tested"
+      },
+      "endpoints": [],
+      "hidden_endpoints": [],
+      "cli": [],
+      "files": [],
+      "adrs": [
+        "ADR-DISCOVERY-081"
+      ]
+    },
+    {
       "id": "cited-registry",
       "title": "Registry of cited results and premises",
       "group": "registry-ledger",
@@ -493,6 +532,25 @@
       "adrs": [
         "ADR-DISCOVERY-076"
       ]
+    },
+    {
+      "id": "preflight-audit-and-roi",
+      "title": "Pre-flight data hygiene, cryptographic audit seal, and refutation ROI",
+      "group": "registry-ledger",
+      "description": "Separates self-reported generator claims from independently audited SHA-256 metric seals (also embedded in .crpkg manifests), enforces split-leakage, imbalance-metric, log-grounding, and keep-base-model pre-flight gates, and ranks candidate conjectures by marginal refutation ROI within ResearchBudgetLedger limits.",
+      "status": "Implemented and unit-tested; not yet exposed over the REST API or CLI.",
+      "verification_chain": "",
+      "caveats": [],
+      "maturity": {
+        "python/discovery/audit_seal.py": "Tested",
+        "python/discovery/preflight_data_gate.py": "Tested",
+        "python/discovery/verification_cost_ranker.py": "Tested"
+      },
+      "endpoints": [],
+      "hidden_endpoints": [],
+      "cli": [],
+      "files": [],
+      "adrs": []
     },
     {
       "id": "biomedical-checks",
@@ -886,7 +944,7 @@
         "python/discovery/lab_in_the_loop_adapter.py": "Prototype",
         "python/discovery/long_horizon_campaign_engine.py": "Exercised",
         "python/discovery/reliability_auditor.py": "Prototype",
-        "python/discovery/research_budget_engine.py": "Prototype"
+        "python/discovery/research_budget_engine.py": "Tested"
       },
       "endpoints": [
         "POST /api/discovery/campaign/run",

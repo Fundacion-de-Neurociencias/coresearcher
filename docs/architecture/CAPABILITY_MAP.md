@@ -27,7 +27,7 @@ supplies. They are listed here with those caveats, so nobody mistakes them for w
 the product today are the formal core, the verification chain, the statement and manuscript audits, the registry
 and ledgers, the biomedical checks, the regression benchmarks and the research lifecycle.
 
-The map covers **61 capabilities** in 11 groups: 141 REST endpoints, 30 CLI commands and 157 Python modules, plus every script, example, benchmark file and integration in the repository (except `archive/`).
+The map covers **64 capabilities** in 11 groups: 141 REST endpoints, 30 CLI commands and 163 Python modules, plus every script, example, benchmark file and integration in the repository (except `archive/`).
 
 ## How to read an entry
 
@@ -61,12 +61,15 @@ Each capability lists:
 | [Freeze service (acceptance criteria fixed in advance)](#freeze-service) | Verification chain | 4 | 4 | 1 integrated, 1 outside register | yes | - |
 | [Obligation ledger for submitted hypotheses](#hypothesis-ledger) | Verification chain | 0 | 0 | 1 integrated | yes | - |
 | [Trust ladder](#trust-ladder) | Verification chain | 1 | 1 | 1 integrated, 1 tested | yes | - |
+| [Neuro-symbolic friction loop and typed cognitive memory](#neurosymbolic-friction-memory) | Verification chain | 0 | 0 | 2 tested | - | 1 |
 | [Statement fidelity and Lean junk-value lint](#statement-fidelity) | Statement and manuscript audits | 2 | 2 | 1 integrated, 3 tested | yes | 2 |
 | [Pre-registered existence audits](#existence-audits) | Statement and manuscript audits | 0 | 0 | 2 tested | - | - |
 | [Manuscript audit (citation gate and import obligations)](#manuscript-audit) | Statement and manuscript audits | 1 | 1 | 1 integrated, 2 tested | - | 2 |
 | [Asymptotic notation as explicit quantified forms](#asymptotic-forms) | Statement and manuscript audits | 0 | 0 | 1 tested | - | - |
+| [Witness corollary audit for formal theorems](#witness-corollary-audit) | Statement and manuscript audits | 0 | 0 | 1 tested | - | - |
 | [Registry of cited results and premises](#cited-registry) | Registry and ledgers | 8 | 7 | 1 integrated, 2 tested, 1 outside register | yes | 1 |
 | [Obligation ledger and machine-checked proof cases](#obligation-ledger) | Registry and ledgers | 2 | 0 | 1 integrated, 2 tested, 1 exercised | - | - |
+| [Pre-flight data hygiene, cryptographic audit seal, and refutation ROI](#preflight-audit-and-roi) | Registry and ledgers | 0 | 0 | 3 tested | - | - |
 | [Biomedical checks: units, conventions and domain probes](#biomedical-checks) | Biomedical domain | 2 | 3 | 2 integrated, 1 tested, 1 outside register | yes | 2 |
 | [Mechanistic chains](#mechanistic-chains) | Biomedical domain | 1 | 1 | 1 integrated | yes | 1 |
 | [Alzheimer formal scenario](#alzheimer-scenario) | Biomedical domain | 1 | 0 | 1 integrated | - | 2 |
@@ -80,7 +83,7 @@ Each capability lists:
 | [Collatz: what is mechanically checkable](#case-collatz) | Case studies | 0 | 0 | 1 tested | - | - |
 | [Demo state model (Alzheimer omega, rivals, programs)](#demo-state) | Discovery engines (earlier phases) | 5 | 0 | 1 integrated, 4 prototype, 1 outside register | - | 3 |
 | [Scientific logic, failure attribution and the graveyard](#failure-logic) | Discovery engines (earlier phases) | 3 | 0 | 1 exercised, 2 prototype | - | 3 |
-| [Discovery campaigns and the workbench](#campaigns-workbench) | Discovery engines (earlier phases) | 7 | 0 | 1 tested, 2 exercised, 4 prototype | - | 3 |
+| [Discovery campaigns and the workbench](#campaigns-workbench) | Discovery engines (earlier phases) | 7 | 0 | 2 tested, 2 exercised, 3 prototype | - | 3 |
 | [Hypothesis tournament (Elo)](#tournament) | Discovery engines (earlier phases) | 2 | 0 | 1 integrated | - | 1 |
 | [Constraint mining, constraint court and grounded search](#constraint-mining) | Discovery engines (earlier phases) | 5 | 0 | 1 exercised, 2 prototype | - | 3 |
 | [Anomaly, surprise and latent-structure engines](#anomaly-latent) | Discovery engines (earlier phases) | 5 | 0 | 2 tested, 3 exercised, 4 prototype | - | 3 |
@@ -354,6 +357,27 @@ Grades each claim on five rungs, by mechanical rules over recorded evidence: fro
 
 **Tests:** `test_block_d_freeze_ledger_chain.py`, `test_formal_capabilities.py`, `test_kernel_records.py`, `test_preregistration.py`
 
+<a id="neurosymbolic-friction-memory"></a>
+
+### Neuro-symbolic friction loop and typed cognitive memory
+
+Separates ephemeral working memory, append-only audited episodic witness logs, and AuditSeal-gated semantic memory, and pairs deterministic Z3 formal anchors with air-gap-validated, model-family-decoupled adversarial critique and closed re-audit loops on human revision.
+
+**Status:** Implemented and unit-tested; not yet exposed over the REST API or CLI.
+
+**Caveats:**
+
+- Air-gap checks validate caller-supplied endpoint URL strings via AirGapVerificationGate.
+
+| Module | Maturity | Endpoints using it |
+| --- | --- | --- |
+| [`python/discovery/cognitive_memory.py`](../../python/discovery/cognitive_memory.py) | Tested | - |
+| [`python/discovery/neurosymbolic_friction_loop.py`](../../python/discovery/neurosymbolic_friction_loop.py) | Tested | - |
+
+**ADRs:** none cited
+
+**Tests:** `test_neurosymbolic_friction_loop.py`
+
 ## Statement and manuscript audits
 
 Checks that a formal statement says what the paper claims (statement fidelity, vacuity, junk values in Lean), and static checks on manuscript sources (unresolved citations, results imported from cited papers).
@@ -455,6 +479,22 @@ Rewrites asymptotic notation (O, o, Omega, Theta) as explicit quantified stateme
 
 **Tests:** `test_capability_regression.py`
 
+<a id="witness-corollary-audit"></a>
+
+### Witness corollary audit for formal theorems
+
+Audits whether a pinned formal theorem derives its registered concrete witness corollaries under formal_trust kernel checks and explicit target-theorem dependency, flagging weakened or stubbed formalizations as VACUOUS_RELATIVE_TO_INTENT.
+
+**Status:** Implemented and unit-tested; not yet exposed over the REST API or CLI.
+
+| Module | Maturity | Endpoints using it |
+| --- | --- | --- |
+| [`python/discovery/witness_corollary_audit.py`](../../python/discovery/witness_corollary_audit.py) | Tested | - |
+
+**ADRs:** [ADR-081](../decisions/ADR-DISCOVERY-081-PREREGISTERED-EXISTENCE-AUDIT.md)
+
+**Tests:** `test_witness_corollary_audit.py`
+
 ## Registry and ledgers
 
 Tamper-evident records: the registry of cited results and premises with dependency propagation (ADR-083), and the obligation ledger of claimed mathematical results with its machine-checked proof cases (ADR-076).
@@ -524,6 +564,24 @@ Records the obligations a claimed mathematical result rests on (identities, ineq
 **ADRs:** [ADR-076](../decisions/ADR-DISCOVERY-076-OBLIGATION-LEDGER.md)
 
 **Tests:** `test_api_obligations.py`, `test_block_d_freeze_ledger_chain.py`, `test_block_e_biomedical.py`, `test_cited_import_ledger.py`, `test_cited_registry.py`, `test_mahler_interval.py`, `test_mahler_segment_tails.py`, `test_obligation_ledger.py`, `test_proof_pipeline.py`
+
+<a id="preflight-audit-and-roi"></a>
+
+### Pre-flight data hygiene, cryptographic audit seal, and refutation ROI
+
+Separates self-reported generator claims from independently audited SHA-256 metric seals (also embedded in .crpkg manifests), enforces split-leakage, imbalance-metric, log-grounding, and keep-base-model pre-flight gates, and ranks candidate conjectures by marginal refutation ROI within ResearchBudgetLedger limits.
+
+**Status:** Implemented and unit-tested; not yet exposed over the REST API or CLI.
+
+| Module | Maturity | Endpoints using it |
+| --- | --- | --- |
+| [`python/discovery/audit_seal.py`](../../python/discovery/audit_seal.py) | Tested | - |
+| [`python/discovery/preflight_data_gate.py`](../../python/discovery/preflight_data_gate.py) | Tested | - |
+| [`python/discovery/verification_cost_ranker.py`](../../python/discovery/verification_cost_ranker.py) | Tested | - |
+
+**ADRs:** none cited
+
+**Tests:** `test_neurosymbolic_friction_loop.py`, `test_preflight_data_gate.py`, `test_verification_cost_and_audit_seal.py`, `test_witness_corollary_audit.py`
 
 ## Biomedical domain
 
@@ -907,7 +965,7 @@ Multi-agent discovery campaigns: nine "agents" around an Alzheimer question, an 
 | [`python/discovery/lab_in_the_loop_adapter.py`](../../python/discovery/lab_in_the_loop_adapter.py) | Prototype | 1 |
 | [`python/discovery/long_horizon_campaign_engine.py`](../../python/discovery/long_horizon_campaign_engine.py) | Exercised | 1 |
 | [`python/discovery/reliability_auditor.py`](../../python/discovery/reliability_auditor.py) | Prototype | 1 |
-| [`python/discovery/research_budget_engine.py`](../../python/discovery/research_budget_engine.py) | Prototype | - |
+| [`python/discovery/research_budget_engine.py`](../../python/discovery/research_budget_engine.py) | Tested | - |
 
 <details><summary>7 endpoint(s)</summary>
 
@@ -927,7 +985,7 @@ Multi-agent discovery campaigns: nine "agents" around an Alzheimer question, an 
 
 **ADRs:** [ADR-007](../decisions/ADR-DISCOVERY-007_CONSTRAINT_LED_DISCOVERY_TEAMS.md), [ADR-008](../decisions/ADR-DISCOVERY-008_CLOSED_LOOP_REAL_WORLD_GROUNDING_AND_TEST_TIME_SCALING.md), [ADR-009](../decisions/ADR-DISCOVERY-009_DISCOVERY_WORKBENCH.md)
 
-**Tests:** `test_decoupled_reasoning.py`, `test_evidence_service.py`, `test_formal_workbench.py`, `test_formalization_gate.py`
+**Tests:** `test_decoupled_reasoning.py`, `test_evidence_service.py`, `test_formal_workbench.py`, `test_formalization_gate.py`, `test_verification_cost_and_audit_seal.py`
 
 <a id="tournament"></a>
 
@@ -1362,7 +1420,7 @@ An audit of human review telemetry against rubber-stamping, a registry of sealed
 
 **ADRs:** [ADR-049](../decisions/ADR-DISCOVERY-049-AUDITED-HUMAN-OVERSIGHT-GATE.md), [ADR-SOVEREIGNTY-041](../decisions/ADR-SOVEREIGNTY-041-ZERO-TRUST-EPISTEMIC-BUNKER.md)
 
-**Tests:** `test_api_security.py`, `test_audited_human_oversight.py`, `test_post_pdf_computable_science.py`, `test_sovereign_epistemic_bunker.py`
+**Tests:** `test_api_security.py`, `test_audited_human_oversight.py`, `test_neurosymbolic_friction_loop.py`, `test_post_pdf_computable_science.py`, `test_sovereign_epistemic_bunker.py`
 
 <a id="agora-history"></a>
 
@@ -1805,7 +1863,7 @@ Moves a research project through fixed stages (question, hypothesis, protocol, e
 
 **ADRs:** [ADR-063](../decisions/ADR-DISCOVERY-063-RESEARCH-LIFECYCLE-STAGE-GATES.md)
 
-**Tests:** `test_block_d_freeze_ledger_chain.py`, `test_evidence_service.py`, `test_research_lifecycle.py`, `test_research_package.py`
+**Tests:** `test_block_d_freeze_ledger_chain.py`, `test_evidence_service.py`, `test_neurosymbolic_friction_loop.py`, `test_research_lifecycle.py`, `test_research_package.py`, `test_verification_cost_and_audit_seal.py`
 
 <a id="research-packages"></a>
 
@@ -1832,7 +1890,7 @@ One file that carries a lifecycle project to another machine: its event log, eve
 
 **ADRs:** [ADR-063](../decisions/ADR-DISCOVERY-063-RESEARCH-LIFECYCLE-STAGE-GATES.md), [ADR-065](../decisions/ADR-DISCOVERY-065-RESEARCH-PACKAGES.md)
 
-**Tests:** `test_evidence_service.py`, `test_research_lifecycle.py`, `test_research_package.py`
+**Tests:** `test_evidence_service.py`, `test_neurosymbolic_friction_loop.py`, `test_research_lifecycle.py`, `test_research_package.py`, `test_verification_cost_and_audit_seal.py`
 
 <a id="capability-catalogue"></a>
 

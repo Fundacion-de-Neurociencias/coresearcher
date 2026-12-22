@@ -334,6 +334,24 @@ files = ["python/discovery/formal_trust.py", "python/discovery/trust_ladder.py"]
 endpoints = ["POST /api/trust/assess"]
 cli = ["formal trust"]
 
+[[capability]]
+id = "neurosymbolic-friction-memory"
+title = "Neuro-symbolic friction loop and typed cognitive memory"
+group = "verification-chain"
+what = """
+Separates ephemeral working memory, append-only audited episodic witness logs, and AuditSeal-gated semantic memory,
+and pairs deterministic Z3 formal anchors with air-gap-validated, model-family-decoupled adversarial critique and
+closed re-audit loops on human revision.
+"""
+status = "Implemented and unit-tested; not yet exposed over the REST API or CLI."
+caveats = [
+  "Air-gap checks validate caller-supplied endpoint URL strings via AirGapVerificationGate.",
+]
+files = [
+  "python/discovery/cognitive_memory.py",
+  "python/discovery/neurosymbolic_friction_loop.py",
+]
+
 # --------------------------------------------------------------------------------------------- statement audits
 
 [[capability]]
@@ -403,6 +421,17 @@ notation hides can be checked before the answer is (method M1, check the questio
 """
 files = ["python/discovery/asymptotic_forms.py"]
 
+[[capability]]
+id = "witness-corollary-audit"
+title = "Witness corollary audit for formal theorems"
+group = "statement-audits"
+what = """
+Audits whether a pinned formal theorem derives its registered concrete witness corollaries under formal_trust kernel
+checks and explicit target-theorem dependency, flagging weakened or stubbed formalizations as VACUOUS_RELATIVE_TO_INTENT.
+"""
+status = "Implemented and unit-tested; not yet exposed over the REST API or CLI."
+files = ["python/discovery/witness_corollary_audit.py"]
+
 # --------------------------------------------------------------------------------------------- registry and ledgers
 
 [[capability]]
@@ -445,6 +474,22 @@ files = [
   "python/discovery/interval_engine.py",
 ]
 endpoints = ["GET /api/obligations/*"]
+
+[[capability]]
+id = "preflight-audit-and-roi"
+title = "Pre-flight data hygiene, cryptographic audit seal, and refutation ROI"
+group = "registry-ledger"
+what = """
+Separates self-reported generator claims from independently audited SHA-256 metric seals (also embedded in .crpkg
+manifests), enforces split-leakage, imbalance-metric, log-grounding, and keep-base-model pre-flight gates, and ranks
+candidate conjectures by marginal refutation ROI within ResearchBudgetLedger limits.
+"""
+status = "Implemented and unit-tested; not yet exposed over the REST API or CLI."
+files = [
+  "python/discovery/audit_seal.py",
+  "python/discovery/preflight_data_gate.py",
+  "python/discovery/verification_cost_ranker.py",
+]
 
 # --------------------------------------------------------------------------------------------- biomedical
 

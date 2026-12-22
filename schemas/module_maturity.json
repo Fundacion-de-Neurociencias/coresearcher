@@ -58,6 +58,13 @@
     {
       "api": false,
       "level": "Tested",
+      "module": "audit_seal",
+      "scripts": false,
+      "tests": true
+    },
+    {
+      "api": false,
+      "level": "Tested",
       "module": "audited_human_oversight",
       "scripts": false,
       "tests": true
@@ -178,6 +185,13 @@
       "api": false,
       "level": "Tested",
       "module": "cogentic_proof_orchestrator",
+      "scripts": false,
+      "tests": true
+    },
+    {
+      "api": false,
+      "level": "Tested",
+      "module": "cognitive_memory",
       "scripts": false,
       "tests": true
     },
@@ -631,6 +645,13 @@
     },
     {
       "api": false,
+      "level": "Tested",
+      "module": "neurosymbolic_friction_loop",
+      "scripts": false,
+      "tests": true
+    },
+    {
+      "api": false,
       "level": "Prototype",
       "module": "novelty_detector",
       "scripts": false,
@@ -696,6 +717,13 @@
       "api": false,
       "level": "Tested",
       "module": "preclinical_gates_engine",
+      "scripts": false,
+      "tests": true
+    },
+    {
+      "api": false,
+      "level": "Tested",
+      "module": "preflight_data_gate",
       "scripts": false,
       "tests": true
     },
@@ -778,10 +806,10 @@
     },
     {
       "api": false,
-      "level": "Prototype",
+      "level": "Tested",
       "module": "research_budget_engine",
       "scripts": false,
-      "tests": false
+      "tests": true
     },
     {
       "api": true,
@@ -970,6 +998,20 @@
       "level": "Integrated",
       "module": "verification_chain",
       "scripts": true,
+      "tests": true
+    },
+    {
+      "api": false,
+      "level": "Tested",
+      "module": "verification_cost_ranker",
+      "scripts": false,
+      "tests": true
+    },
+    {
+      "api": false,
+      "level": "Tested",
+      "module": "witness_corollary_audit",
+      "scripts": false,
       "tests": true
     },
     {

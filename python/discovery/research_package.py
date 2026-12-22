@@ -41,6 +41,7 @@ from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any, Dict, List, Optional, Tuple
 
+from python.discovery.audit_seal import summarize_lifecycle_audit_provenance
 from python.discovery.research_lifecycle import (
     STAGES,
     LifecycleError,
@@ -141,6 +142,17 @@ def _readme(project: Project, service: LifecycleService, manifest: Dict[str, Any
     if gate.decision.value != "PASS" and not project.passed(project.stage):
         waiting = [c.check.check_id for c in gate.checks if c.status.value != "SATISFIED" and c.check.required]
         lines += ["## Open checks", "", f"- {project.stage.value}: {', '.join(waiting)}", ""]
+    prov = manifest.get("audit_provenance")
+    if prov:
+        lines += [
+            "## Audit provenance (Self-Reported vs Independently Audited)",
+            "",
+            f"- Overall status: `{prov['overall_status']}`",
+            f"- Independently audited checks: {len(prov['independently_audited_checks'])}",
+            f"- Self-reported checks (generator): {len(prov['self_reported_checks'])}",
+            f"- Self-audit conflicts: {len(prov['self_audit_conflicts'])}",
+            "",
+        ]
     if project.releases:
         lines += ["## Latest release", "", project.releases[-1].notes]
     else:
@@ -261,6 +273,7 @@ def export_package(
             "releases": [r.release_id for r in project.releases],
         },
         "sensitive_content_accepted": bool(sensitive),
+        "audit_provenance": summarize_lifecycle_audit_provenance(events),
         "inventory": [],
         "omissions": omissions,
     }
@@ -329,6 +342,8 @@ class ImportedPackage:
             "releases": [
                 {"release_id": r.release_id, "kind": r.kind.value, "criteria": r.criteria} for r in project.releases
             ],
+            "audit_provenance": self.manifest.get("audit_provenance")
+            or summarize_lifecycle_audit_provenance(self.service.project_events(self.project_id)),
             "read_only": self.service.read_only,
             "note": NOTE,
         }
@@ -407,6 +422,10 @@ def import_package(data: bytes) -> ImportedPackage:
     declared = (source.get("version"), source.get("digest"), source.get("stage"), source.get("event_count"))
     if declared != (project.version, project.digest, project.stage.value, len(events)):
         raise PackageError("The replayed history does not match the manifest (version, digest, stage or events).")
+    if "audit_provenance" in manifest:
+        expected_prov = summarize_lifecycle_audit_provenance(events)
+        if manifest["audit_provenance"] != expected_prov:
+            raise PackageError("The manifest audit provenance does not match the replayed event log.")
 
     # 3. Completeness: every artifact the log recorded is inside or explained as an omission.
     included = {(e.get("artifact_path"), e["sha256"]) for e in manifest["inventory"] if e.get("kind") == "artifact"}

@@ -1341,3 +1341,23 @@ def search_fork_audit_endpoint(payload: dict) -> dict:
         return SearchForkAuditor.audit(spec).to_dict()
     except Exception as e:
         raise HTTPException(status_code=400, detail=str(e))
+
+
+@router.post(
+    "/api/discovery/formal/exactness-bailout-audit",
+    summary="Exactness Bailout Guard for Fast Numeric/Compiled Paths",
+    tags=["Formal Audits"],
+    dependencies=[Depends(require_api_key)],
+)
+def exactness_bailout_audit_endpoint(payload: dict) -> dict:
+    """
+    Verifies a fast numeric or compiled path (GPU/CUDA, float32, fixed-width int64,
+    or clamped AST) against an exact Python arithmetic oracle (int, Fraction, Decimal),
+    triggering automatic bailout on overflow, clamp saturation, ill-conditioning, or drift.
+    """
+    try:
+        from python.discovery.exactness_bailout_guard import ExactnessBailoutGuard
+
+        return ExactnessBailoutGuard.audit(payload).to_dict()
+    except Exception as e:
+        raise HTTPException(status_code=400, detail=str(e))

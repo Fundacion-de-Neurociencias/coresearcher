@@ -445,6 +445,19 @@ files = ["python/discovery/search_fork_auditor.py"]
 endpoints = ["POST /api/discovery/formal/search-fork-audit"]
 cli = ["formal search-forks"]
 
+[[capability]]
+id = "exactness-bailout-guard"
+title = "Exactness bailout guard for fast numeric and compiled evaluators"
+group = "statement-audits"
+what = """
+Verifies fast numeric or compiled evaluation paths (CUDA/GPU, float32, fixed-width integers, clamped Torch ASTs,
+and floating-point OLS fits) against exact Python int, Fraction, and high-precision Decimal arithmetic, triggering
+automatic exact bailout or rejection when overflow, clamping, ill-conditioning, or numeric drift occurs.
+"""
+files = ["python/discovery/exactness_bailout_guard.py"]
+endpoints = ["POST /api/discovery/formal/exactness-bailout-audit"]
+cli = ["formal exactness-bailout"]
+
 # --------------------------------------------------------------------------------------------- registry and ledgers
 
 [[capability]]

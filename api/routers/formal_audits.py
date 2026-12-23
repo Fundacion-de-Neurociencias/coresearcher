@@ -1320,3 +1320,24 @@ def run_era_search_campaign(req: ERASearchCampaignRequest):
         return report.to_dict()
     except Exception as e:
         raise HTTPException(status_code=400, detail=str(e))
+
+
+@router.post(
+    "/api/discovery/formal/search-fork-audit",
+    summary="Search-Fork Provenance & Unmotivated-Jump ('Rabbit-in-Hat') Auditor",
+    tags=["Formal Audits"],
+    dependencies=[Depends(require_api_key)],
+)
+def search_fork_audit_endpoint(payload: dict) -> dict:
+    """
+    Audits whether every auxiliary pivot or representation shift in a derivation DAG
+    is motivated by a SHA-256-sealed RoadNotTakenRecord obstruction witness, detecting
+    unmotivated 'rabbit-out-of-a-hat' jumps.
+    """
+    try:
+        from python.discovery.search_fork_auditor import SearchForkAuditor, SearchForkAuditSpec
+
+        spec = SearchForkAuditSpec.from_dict(payload)
+        return SearchForkAuditor.audit(spec).to_dict()
+    except Exception as e:
+        raise HTTPException(status_code=400, detail=str(e))

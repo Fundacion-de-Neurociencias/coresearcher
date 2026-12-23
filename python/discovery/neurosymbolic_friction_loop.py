@@ -38,6 +38,7 @@ from python.discovery.cognitive_memory import (
     WorkingMemory,
 )
 from python.discovery.formal_provenance import canonical
+from python.discovery.search_fork_auditor import ForkObstructionKind, PivotStepSpec
 from python.discovery.sovereign_epistemic_bunker import AirGapVerificationGate
 
 LOOP_SCHEMA = "coresearcher.neurosymbolic_friction_loop/v1"
@@ -173,6 +174,7 @@ class LoopResult:
     grounding_status: str = GroundingStatus.THEORETICAL_UNGROUNDED.value
     operational_grounding: Optional[Dict[str, Any]] = None
     expert_jump_priors: Tuple[Dict[str, Any], ...] = field(default_factory=tuple)
+    search_fork_audit: Optional[Dict[str, Any]] = None
 
 
 DecisionInput = Union[
@@ -184,18 +186,24 @@ DecisionInput = Union[
 
 def _parse_decision_item(
     item: DecisionInput,
-) -> Tuple[str, str, Optional[Union[JumpRationaleKind, str]], str]:
+) -> Tuple[str, str, Optional[Union[JumpRationaleKind, str]], str, Dict[str, str]]:
     if isinstance(item, dict):
+        extra = {
+            "naive_approach": str(item.get("naive_approach", "")),
+            "obstruction_kind": str(item.get("obstruction_kind", "")),
+            "obstruction_summary": str(item.get("obstruction_summary", "")),
+        }
         return (
             str(item.get("decision", "")),
             str(item.get("note", "")),
             item.get("jump_rationale"),
             str(item.get("invariant_hint", "")),
+            extra,
         )
     if len(item) == 2:
-        return item[0], item[1], None, ""
+        return item[0], item[1], None, "", {}
     if len(item) == 3:
-        return item[0], item[1], item[2], ""
+        return item[0], item[1], item[2], "", {}
     raise ValueError("Decision entry must be a (decision, note) tuple, 3-tuple, or dict.")
 
 
@@ -285,9 +293,18 @@ class NeuroSymbolicFrictionLoop:
 
         re_audit_count = 0
         final_status = "MAX_REVISIONS_REACHED"
+        pivots: List[PivotStepSpec] = [
+            PivotStepSpec(
+                step_id="init",
+                description=hypothesis,
+                is_auxiliary_jump=False,
+                parent_step_ids=(),
+                verified_deductively=(anchor.z3_status != "UNSAT"),
+            )
+        ]
 
         for idx, decision_item in enumerate(decisions):
-            decision_raw, note, jump_rationale, invariant_hint = _parse_decision_item(decision_item)
+            decision_raw, note, jump_rationale, invariant_hint, fork_meta = _parse_decision_item(decision_item)
             decision = decision_raw.strip().upper()
             if decision == "S":
                 decision = "ACCEPT"
@@ -310,6 +327,9 @@ class NeuroSymbolicFrictionLoop:
                 break
 
             if decision == "REVISE":
+                prev_hypothesis = hypothesis
+                prev_anchor = anchor
+                prev_audit = audit
                 self.episodic.record_round(
                     hypothesis=hypothesis,
                     formal_anchor=anchor.to_dict(),
@@ -331,6 +351,52 @@ class NeuroSymbolicFrictionLoop:
                 hypothesis = self.draft_fn(prompt, anchor, note)
                 audit = self._run_audit(hypothesis, anchor)
                 re_audit_count += 1
+                next_step_id = f"rev-{re_audit_count}"
+                rationale_str = (
+                    jump_rationale.value
+                    if isinstance(jump_rationale, JumpRationaleKind)
+                    else (str(jump_rationale).strip().upper() if jump_rationale is not None else None)
+                )
+                if pivots and not pivots[-1].verified_deductively:
+                    pivots.pop()
+                parent_ids: Tuple[str, ...] = (pivots[-1].step_id,) if pivots else ()
+                pivots.append(
+                    PivotStepSpec(
+                        step_id=next_step_id,
+                        description=hypothesis,
+                        is_auxiliary_jump=True,
+                        parent_step_ids=parent_ids,
+                        verified_deductively=(anchor.z3_status != "UNSAT"),
+                        jump_rationale=rationale_str,
+                    )
+                )
+
+                obs_summary = fork_meta.get("obstruction_summary") or ""
+                obs_kind = fork_meta.get("obstruction_kind") or ""
+                if not obs_summary:
+                    if prev_anchor.z3_status == "UNSAT":
+                        obs_summary = "Prior constraint set was Z3 UNSAT."
+                        obs_kind = obs_kind or ForkObstructionKind.Z3_UNSAT_CORE.value
+                    elif prev_audit.contradictions_with_anchor:
+                        obs_summary = "; ".join(prev_audit.contradictions_with_anchor)
+                        obs_kind = obs_kind or ForkObstructionKind.COUNTEREXAMPLE_WITNESS.value
+                    elif prev_audit.methodological_flaws:
+                        obs_summary = "; ".join(prev_audit.methodological_flaws)
+                        obs_kind = obs_kind or ForkObstructionKind.EMPIRICAL_FAILURE.value
+                    elif note.strip():
+                        obs_summary = note.strip()
+                        obs_kind = obs_kind or ForkObstructionKind.EMPIRICAL_FAILURE.value
+
+                if obs_summary:
+                    self.episodic.record_fork(
+                        road_id=f"fork-{re_audit_count}",
+                        naive_approach=fork_meta.get("naive_approach") or prev_hypothesis,
+                        obstruction_kind=obs_kind or ForkObstructionKind.EMPIRICAL_FAILURE,
+                        obstruction_summary=obs_summary,
+                        obstruction_witness_sha256=prev_anchor.anchor_sha256,
+                        unblocked_pivot_id=next_step_id,
+                    )
+
                 self.working.update(
                     hypothesis,
                     [str(c) for c in constraints],
@@ -341,6 +407,7 @@ class NeuroSymbolicFrictionLoop:
                 raise ValueError(f"Unsupported operator decision: {decision_raw!r}")
 
         rendered = render_with_friction(hypothesis, anchor, audit)
+        fork_report = self.episodic.audit_search_forks(pivots, require_motivated_jumps=False)
         witness_dict = self.episodic.to_witness_dict()
         jump_priors = tuple(witness_dict.get("expert_jump_priors", ()))
 
@@ -383,4 +450,5 @@ class NeuroSymbolicFrictionLoop:
             grounding_status=grounding_status,
             operational_grounding=grounding_dict,
             expert_jump_priors=jump_priors,
+            search_fork_audit=fork_report.to_dict(),
         )

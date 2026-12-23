@@ -868,6 +868,13 @@
       "tests": false
     },
     {
+      "api": true,
+      "level": "Integrated",
+      "module": "search_fork_auditor",
+      "scripts": false,
+      "tests": true
+    },
+    {
       "api": false,
       "level": "Tested",
       "module": "semantic_bijectivity_auditor",

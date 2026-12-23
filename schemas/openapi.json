@@ -7324,6 +7324,57 @@
         "summary": "Register Prospective Forecast"
       }
     },
+    "/api/discovery/formal/search-fork-audit": {
+      "post": {
+        "description": "Audits whether every auxiliary pivot or representation shift in a derivation DAG\nis motivated by a SHA-256-sealed RoadNotTakenRecord obstruction witness, detecting\nunmotivated 'rabbit-out-of-a-hat' jumps.",
+        "operationId": "search_fork_audit_endpoint_api_discovery_formal_search_fork_audit_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "additionalProperties": true,
+                "title": "Payload",
+                "type": "object"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": true,
+                  "title": "Response Search Fork Audit Endpoint Api Discovery Formal Search Fork Audit Post",
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "APIKeyHeader": []
+          }
+        ],
+        "summary": "Search-Fork Provenance & Unmotivated-Jump ('Rabbit-in-Hat') Auditor",
+        "tags": [
+          "Formal Audits"
+        ]
+      }
+    },
     "/api/discovery/git/branch/cherry-pick": {
       "post": {
         "description": "Agora Shared Memory: Adopts a verified claim from another branch as a parent edge in the target branch.",

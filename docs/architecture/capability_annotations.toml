@@ -432,6 +432,19 @@ checks and explicit target-theorem dependency, flagging weakened or stubbed form
 status = "Implemented and unit-tested; not yet exposed over the REST API or CLI."
 files = ["python/discovery/witness_corollary_audit.py"]
 
+[[capability]]
+id = "search-fork-auditor"
+title = "Search-fork provenance and unmotivated-jump ('rabbit-in-hat') auditor"
+group = "statement-audits"
+what = """
+Audits whether every auxiliary lemma, representation switch, or creative pivot in a derivation DAG is
+motivated by at least one SHA-256-sealed RoadNotTakenRecord obstruction witness, separating genetically
+explained derivations from unmotivated 'rabbit-out-of-a-hat' jumps and embedding fork summaries in .crpkg.
+"""
+files = ["python/discovery/search_fork_auditor.py"]
+endpoints = ["POST /api/discovery/formal/search-fork-audit"]
+cli = ["formal search-forks"]
+
 # --------------------------------------------------------------------------------------------- registry and ledgers
 
 [[capability]]

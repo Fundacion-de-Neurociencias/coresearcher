@@ -2,7 +2,7 @@
 
 > Generated from [`schemas/openapi.json`](../../schemas/openapi.json). Do not edit by hand.
 
-Operations: 140. Interactive documentation is served at `/docs` when the API runs.
+Operations: 141. Interactive documentation is served at `/docs` when the API runs.
 
 Authentication: write operations (`POST`, `PUT`, `DELETE`) require the `X-API-Key` header
 matching `CORESEARCHER_API_KEY`. Read operations are public on the bound interface.
@@ -45,6 +45,7 @@ Webhooks are verified with the `X-Hub-Signature-256` header.
 | `GET` | `/api/discovery/forecasts/audit-integrity` | Public | Audit Forecast Integrity |
 | `GET` | `/api/discovery/forecasts/list` | Public | List Prospective Forecasts |
 | `POST` | `/api/discovery/forecasts/register` | API key | Register Prospective Forecast |
+| `POST` | `/api/discovery/formal/search-fork-audit` | API key | Search-Fork Provenance & Unmotivated-Jump ('Rabbit-in-Hat') Auditor |
 | `POST` | `/api/discovery/git/branch/cherry-pick` | API key | Cherry Pick Agora Claim |
 | `POST` | `/api/discovery/git/branch/create` | API key | Create Agora Branch |
 | `GET` | `/api/discovery/git/dead-ends` | Public | Get Agora Dead Ends |

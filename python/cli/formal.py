@@ -248,8 +248,9 @@ def _freeze_from_args(args: argparse.Namespace) -> Optional[Dict[str, Any]]:
     from python.discovery import freeze_service
 
     try:
-        store = freeze_service.FreezeStore(Path(args.freeze_store) if args.freeze_store else
-                                           freeze_service.default_store() or DEFAULT_STORE)
+        store = freeze_service.FreezeStore(
+            Path(args.freeze_store) if args.freeze_store else freeze_service.default_store() or DEFAULT_STORE
+        )
         return store.reference(args.freeze, args.freeze_sha256)
     except freeze_service.FreezeError as exc:
         raise CliError(str(exc), formal_status.EXIT_REFUSAL) from exc
@@ -333,6 +334,30 @@ def trust(args: argparse.Namespace) -> int:
             ensure_ascii=False,
         )
     )
+    return 0
+
+
+def search_forks(args: argparse.Namespace) -> int:
+    """Audits derivation pivots against closed search forks ('roads not taken') to flag unmotivated jumps."""
+    from python.discovery.search_fork_auditor import ForkVerdict, SearchForkAuditor, SearchForkAuditSpec
+
+    raw = _read_json(Path(args.spec), "search-fork spec")
+    if args.require_motivated:
+        raw = {**raw, "require_motivated_jumps": True}
+    try:
+        spec = SearchForkAuditSpec.from_dict(raw)
+        report = SearchForkAuditor.audit(spec)
+    except ValueError as exc:
+        raise CliError(str(exc), formal_status.EXIT_REFUSAL) from exc
+
+    output = report.to_dict()
+    if args.out:
+        _write_json(Path(args.out), output)
+    print(json.dumps(output, indent=2, ensure_ascii=False))
+    if report.verdict == ForkVerdict.BROKEN_FORK_PROVENANCE:
+        return formal_status.EXIT_REFUSAL
+    if not report.passed:
+        return 1
     return 0
 
 
@@ -742,6 +767,14 @@ def add_parser(subparsers) -> None:
     p_trust = sub.add_parser("trust", help="Grade claims on the trust ladder from recorded evidence (ADR-080)")
     p_trust.add_argument("--evidence", required=True, help="JSON evidence object, or a list of them")
 
+    p_sf = sub.add_parser(
+        "search-forks",
+        help="Audit derivation pivots against closed search forks ('roads not taken') for unmotivated jumps",
+    )
+    p_sf.add_argument("--spec", required=True, help="JSON SearchForkAuditSpec file")
+    p_sf.add_argument("--require-motivated", action="store_true", help="Fail if any auxiliary jump lacks a closed fork")
+    p_sf.add_argument("--out", default=None, help="Optional output JSON report path")
+
     p_doc = sub.add_parser("doctor", help="Report z3, Lean and formalizer availability and the thresholds in force")
     p_doc.add_argument("--probe", action="store_true", help="Also contact the formalizer endpoint")
 
@@ -755,9 +788,13 @@ def main(args: argparse.Namespace) -> int:
         "lean-lint": lean_lint,
         "manuscript": manuscript,
         "trust": trust,
+        "search-forks": search_forks,
     }
     if not getattr(args, "formal_command", None):
-        print("usage: coresearcher formal {run,analyze,fidelity,lean-lint,manuscript,trust,doctor} ...", file=sys.stderr)
+        print(
+            "usage: coresearcher formal {run,analyze,fidelity,lean-lint,manuscript,trust,search-forks,doctor} ...",
+            file=sys.stderr,
+        )
         return 2
     try:
         return commands[args.formal_command](args)

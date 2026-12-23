@@ -8,7 +8,7 @@ supports; see the [claims register](CLAIMS_REGISTER.md) for that.
 
 | Level | Meaning | Modules |
 | --- | --- | --- |
-| Integrated | Used by the API and covered by tests | 32 |
+| Integrated | Used by the API and covered by tests | 33 |
 | Tested | Covered by tests, not reachable from the API | 77 |
 | Exercised | Referenced only by benchmark or demo scripts | 18 |
 | Prototype | No test, route or script references it | 19 |
@@ -138,6 +138,7 @@ supports; see the [claims register](CLAIMS_REGISTER.md) for that.
 | `rule30_word_exclusion` | Tested | - | yes | - |
 | `scientific_git_history` | Tested | - | yes | yes |
 | `scientific_logic` | Prototype | - | - | - |
+| `search_fork_auditor` | Integrated | yes | yes | - |
 | `semantic_bijectivity_auditor` | Tested | - | yes | yes |
 | `socratic_question_auditor` | Tested | - | yes | - |
 | `sovereign_epistemic_bunker` | Tested | - | yes | - |

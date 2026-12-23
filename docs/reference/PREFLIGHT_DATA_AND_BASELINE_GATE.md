@@ -69,3 +69,16 @@ Entrypoint: `audit_witness_corollaries(...) -> WitnessAuditReport`
 * `SearchForkAuditor.audit(...)` checks DAG acyclicity, witness integrity, and non-tautological motivation, flagging unmotivated auxiliary pivots as `VERIFIED_UNMOTIVATED_JUMP` and emitting a chronologically ordered `story_outline`.
 * Integrated into `NeuroSymbolicFrictionLoop` (automatic fork recording on `REVISE` obstructions), `research_package.py` (`.crpkg` `search_fork_provenance` manifest verification), REST (`POST /api/discovery/formal/search-fork-audit`), and CLI (`coresearcher formal search-forks`).
 
+---
+
+## 7. Exactness Bailout Guard (`exactness_bailout_guard.py`)
+
+Entrypoints:
+- `ExactnessBailoutGuard.verify_expression_exactness(ExpressionExactnessSpec) -> ExactnessBailoutReport`
+- `ExactnessBailoutGuard.verify_linear_fit_exactness(LinearFitExactnessSpec) -> ExactnessBailoutReport`
+- `ExactnessBailoutGuard.audit(payload) -> ExactnessBailoutReport`
+
+* Enforces the rule that no fast numeric or compiled optimization (`cuda`, `float32`, fixed-width `int32`/`int64`, clamped Torch AST, or floating-point OLS) may emit a final result without a verified range/conditioning/precision proof or automatic bailout to exact Python arithmetic (`int`, `fractions.Fraction`, high-precision `decimal.Decimal`).
+* Detects fixed-width integer wraparound (e.g. `21!` wrapping negative in signed 64-bit), `float32` catastrophic cancellation, silent `clamp_bounds` saturation, ill-conditioned linear design matrices (`cond >= cond_threshold`), and non-finite inputs (`INVALID_OR_NONFINITE_INPUT`).
+* Exposed via REST (`POST /api/discovery/formal/exactness-bailout-audit`) and CLI (`coresearcher formal exactness-bailout`).
+

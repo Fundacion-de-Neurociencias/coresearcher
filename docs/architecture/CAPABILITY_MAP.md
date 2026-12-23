@@ -27,7 +27,7 @@ supplies. They are listed here with those caveats, so nobody mistakes them for w
 the product today are the formal core, the verification chain, the statement and manuscript audits, the registry
 and ledgers, the biomedical checks, the regression benchmarks and the research lifecycle.
 
-The map covers **65 capabilities** in 11 groups: 142 REST endpoints, 31 CLI commands and 164 Python modules, plus every script, example, benchmark file and integration in the repository (except `archive/`).
+The map covers **66 capabilities** in 11 groups: 143 REST endpoints, 32 CLI commands and 165 Python modules, plus every script, example, benchmark file and integration in the repository (except `archive/`).
 
 ## How to read an entry
 
@@ -68,6 +68,7 @@ Each capability lists:
 | [Asymptotic notation as explicit quantified forms](#asymptotic-forms) | Statement and manuscript audits | 0 | 0 | 1 tested | - | - |
 | [Witness corollary audit for formal theorems](#witness-corollary-audit) | Statement and manuscript audits | 0 | 0 | 1 tested | - | - |
 | [Search-fork provenance and unmotivated-jump ('rabbit-in-hat') auditor](#search-fork-auditor) | Statement and manuscript audits | 1 | 1 | 1 integrated | - | - |
+| [Exactness bailout guard for fast numeric and compiled evaluators](#exactness-bailout-guard) | Statement and manuscript audits | 1 | 1 | 1 integrated | - | - |
 | [Registry of cited results and premises](#cited-registry) | Registry and ledgers | 8 | 7 | 1 integrated, 2 tested, 1 outside register | yes | 1 |
 | [Obligation ledger and machine-checked proof cases](#obligation-ledger) | Registry and ledgers | 2 | 0 | 1 integrated, 2 tested, 1 exercised | - | - |
 | [Pre-flight data hygiene, cryptographic audit seal, and refutation ROI](#preflight-audit-and-roi) | Registry and ledgers | 0 | 0 | 3 tested | - | - |
@@ -155,7 +156,7 @@ Represents a hypothesis as variables, constraints and claims over a declared sta
 
 **ADRs:** [ADR-006](../decisions/ADR-DISCOVERY-006_CONSTRAINT_LEDGER_AND_FORMAL_LOGIC.md), [ADR-059](../decisions/ADR-DISCOVERY-059-FORMAL-HYPOTHESIS-OBJECT.md), [ADR-060](../decisions/ADR-DISCOVERY-060-SMT-BACKEND-AND-CONSEQUENCES.md), [ADR-064](../decisions/ADR-DISCOVERY-064-FORMALIZER-SELF-CONSISTENCY-GATE.md), [ADR-067](../decisions/ADR-DISCOVERY-067-EVIDENCE-CONTRACT-FOR-EDITXT.md), [ADR-068](../decisions/ADR-DISCOVERY-068-AUDITABLE-FORMAL-VERDICTS.md)
 
-**Tests:** `test_block_d_freeze_ledger_chain.py`, `test_block_e_biomedical.py`, `test_cited_registry.py`, `test_counterexample_search.py`, `test_ed_polarity_case.py`, `test_evidence_service.py`, `test_formal_audit.py`, `test_formal_capabilities.py`, `test_formal_hypothesis.py`, `test_formal_smt.py`, `test_formal_workbench.py`, `test_formalization_gate.py`, `test_formalizer_v2.py`, `test_integer_variables.py`, `test_kernel_records.py`, `test_manuscript_audit.py`, `test_oase_adapter.py`, `test_openai_math_chain.py`, `test_preregistration.py`, `test_statement_fidelity.py`
+**Tests:** `test_block_d_freeze_ledger_chain.py`, `test_block_e_biomedical.py`, `test_cited_registry.py`, `test_counterexample_search.py`, `test_ed_polarity_case.py`, `test_evidence_service.py`, `test_exactness_bailout_guard.py`, `test_formal_audit.py`, `test_formal_capabilities.py`, `test_formal_hypothesis.py`, `test_formal_smt.py`, `test_formal_workbench.py`, `test_formalization_gate.py`, `test_formalizer_v2.py`, `test_integer_variables.py`, `test_kernel_records.py`, `test_manuscript_audit.py`, `test_oase_adapter.py`, `test_openai_math_chain.py`, `test_preregistration.py`, `test_statement_fidelity.py`
 
 <a id="formalizer-gate"></a>
 
@@ -377,7 +378,7 @@ Separates ephemeral working memory, append-only audited episodic witness logs, a
 
 **ADRs:** none cited
 
-**Tests:** `test_neurosymbolic_friction_loop.py`
+**Tests:** `test_neurosymbolic_friction_loop.py`, `test_search_fork_auditor.py`
 
 ## Statement and manuscript audits
 
@@ -518,7 +519,31 @@ Audits whether every auxiliary lemma, representation switch, or creative pivot i
 
 **ADRs:** none cited
 
-**Tests:** none found
+**Tests:** `test_search_fork_auditor.py`
+
+<a id="exactness-bailout-guard"></a>
+
+### Exactness bailout guard for fast numeric and compiled evaluators
+
+Verifies fast numeric or compiled evaluation paths (CUDA/GPU, float32, fixed-width integers, clamped Torch ASTs, and floating-point OLS fits) against exact Python int, Fraction, and high-precision Decimal arithmetic, triggering automatic exact bailout or rejection when overflow, clamping, ill-conditioning, or numeric drift occurs.
+
+| Module | Maturity | Endpoints using it |
+| --- | --- | --- |
+| [`python/discovery/exactness_bailout_guard.py`](../../python/discovery/exactness_bailout_guard.py) | Integrated | - |
+
+<details><summary>1 endpoint(s)</summary>
+
+| Method | Path | Summary |
+| --- | --- | --- |
+| POST | `/api/discovery/formal/exactness-bailout-audit` | Verifies a fast numeric or compiled path (GPU/CUDA, float32, fixed-width int64, or clamped AST) against an exact Python arithmetic oracle (int, Fraction, Decimal), triggering automatic bailout on overflow, clamp saturation, ill-conditioning, or drift. |
+
+</details>
+
+**CLI:** `coresearcher formal exactness-bailout`
+
+**ADRs:** none cited
+
+**Tests:** `test_exactness_bailout_guard.py`
 
 ## Registry and ledgers
 
@@ -1831,7 +1856,7 @@ Assembles the FastAPI application from the routers: CORS, rate limiting, API-key
 
 **ADRs:** [ADR-009](../decisions/ADR-DISCOVERY-009_DISCOVERY_WORKBENCH.md)
 
-**Tests:** `conftest.py`, `test_api_endpoints.py`, `test_api_security.py`, `test_autopoietic_closure_auditor.py`, `test_biomacromolecular_auditor.py`, `test_capability_map.py`, `test_cogentic_proof_orchestrator.py`, `test_era_empirical_engine.py`, `test_evidence_service.py`, `test_frontier_math_flywheel.py`, `test_hakken_dream_rsi_engine.py`, `test_hypothesis_tournament_arena.py`, `test_research_lifecycle.py`, `test_vega_decision_engine.py`
+**Tests:** `conftest.py`, `test_api_endpoints.py`, `test_api_security.py`, `test_autopoietic_closure_auditor.py`, `test_biomacromolecular_auditor.py`, `test_capability_map.py`, `test_cogentic_proof_orchestrator.py`, `test_era_empirical_engine.py`, `test_evidence_service.py`, `test_exactness_bailout_guard.py`, `test_frontier_math_flywheel.py`, `test_hakken_dream_rsi_engine.py`, `test_hypothesis_tournament_arena.py`, `test_research_lifecycle.py`, `test_search_fork_auditor.py`, `test_vega_decision_engine.py`
 
 <a id="cli-shell"></a>
 
@@ -1851,7 +1876,7 @@ The `coresearcher` command: `serve` starts the API, `test` runs the test suite, 
 
 **ADRs:** [ADR-068](../decisions/ADR-DISCOVERY-068-AUDITABLE-FORMAL-VERDICTS.md), [ADR-085](../decisions/ADR-DISCOVERY-085-FREEZE-LEDGER-CHAIN.md), [ADR-086](../decisions/ADR-DISCOVERY-086-BIOMEDICAL-DOMAIN-TRANSFER.md)
 
-**Tests:** `test_cli.py`, `test_concordance_score.py`, `test_research_package.py`, `test_unknown_mechanism_v4.py`
+**Tests:** `test_cli.py`, `test_concordance_score.py`, `test_exactness_bailout_guard.py`, `test_research_package.py`, `test_search_fork_auditor.py`, `test_unknown_mechanism_v4.py`
 
 <a id="research-lifecycle"></a>
 
@@ -1888,7 +1913,7 @@ Moves a research project through fixed stages (question, hypothesis, protocol, e
 
 **ADRs:** [ADR-063](../decisions/ADR-DISCOVERY-063-RESEARCH-LIFECYCLE-STAGE-GATES.md)
 
-**Tests:** `test_block_d_freeze_ledger_chain.py`, `test_evidence_service.py`, `test_neurosymbolic_friction_loop.py`, `test_research_lifecycle.py`, `test_research_package.py`, `test_verification_cost_and_audit_seal.py`
+**Tests:** `test_block_d_freeze_ledger_chain.py`, `test_evidence_service.py`, `test_neurosymbolic_friction_loop.py`, `test_research_lifecycle.py`, `test_research_package.py`, `test_search_fork_auditor.py`, `test_verification_cost_and_audit_seal.py`
 
 <a id="research-packages"></a>
 
@@ -1915,7 +1940,7 @@ One file that carries a lifecycle project to another machine: its event log, eve
 
 **ADRs:** [ADR-063](../decisions/ADR-DISCOVERY-063-RESEARCH-LIFECYCLE-STAGE-GATES.md), [ADR-065](../decisions/ADR-DISCOVERY-065-RESEARCH-PACKAGES.md)
 
-**Tests:** `test_evidence_service.py`, `test_neurosymbolic_friction_loop.py`, `test_research_lifecycle.py`, `test_research_package.py`, `test_verification_cost_and_audit_seal.py`
+**Tests:** `test_evidence_service.py`, `test_neurosymbolic_friction_loop.py`, `test_research_lifecycle.py`, `test_research_package.py`, `test_search_fork_auditor.py`, `test_verification_cost_and_audit_seal.py`
 
 <a id="capability-catalogue"></a>
 

@@ -7324,6 +7324,57 @@
         "summary": "Register Prospective Forecast"
       }
     },
+    "/api/discovery/formal/exactness-bailout-audit": {
+      "post": {
+        "description": "Verifies a fast numeric or compiled path (GPU/CUDA, float32, fixed-width int64,\nor clamped AST) against an exact Python arithmetic oracle (int, Fraction, Decimal),\ntriggering automatic bailout on overflow, clamp saturation, ill-conditioning, or drift.",
+        "operationId": "exactness_bailout_audit_endpoint_api_discovery_formal_exactness_bailout_audit_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "additionalProperties": true,
+                "title": "Payload",
+                "type": "object"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": true,
+                  "title": "Response Exactness Bailout Audit Endpoint Api Discovery Formal Exactness Bailout Audit Post",
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "APIKeyHeader": []
+          }
+        ],
+        "summary": "Exactness Bailout Guard for Fast Numeric/Compiled Paths",
+        "tags": [
+          "Formal Audits"
+        ]
+      }
+    },
     "/api/discovery/formal/search-fork-audit": {
       "post": {
         "description": "Audits whether every auxiliary pivot or representation shift in a derivation DAG\nis motivated by a SHA-256-sealed RoadNotTakenRecord obstruction witness, detecting\nunmotivated 'rabbit-out-of-a-hat' jumps.",

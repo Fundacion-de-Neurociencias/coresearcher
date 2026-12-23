@@ -308,6 +308,13 @@
       "tests": true
     },
     {
+      "api": true,
+      "level": "Integrated",
+      "module": "exactness_bailout_guard",
+      "scripts": false,
+      "tests": true
+    },
+    {
       "api": false,
       "level": "Exercised",
       "module": "failure_engine",

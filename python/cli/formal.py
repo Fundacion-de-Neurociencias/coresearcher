@@ -361,6 +361,32 @@ def search_forks(args: argparse.Namespace) -> int:
     return 0
 
 
+def exactness_bailout(args: argparse.Namespace) -> int:
+    """Verifies fast numeric/compiled results against exact Python arithmetic with automatic bailout."""
+    from python.discovery.exactness_bailout_guard import ExactnessBailoutGuard, ExactnessVerdict
+
+    raw = _read_json(Path(args.spec), "exactness bailout spec")
+    if not isinstance(raw, dict):
+        raise CliError("exactness bailout spec must be a JSON object", formal_status.EXIT_REFUSAL)
+    if args.reject_on_bailout:
+        raw = {**raw, "reject_on_bailout": True}
+    try:
+        report = ExactnessBailoutGuard.audit(raw)
+    except (TypeError, ValueError) as exc:
+        raise CliError(str(exc), formal_status.EXIT_REFUSAL) from exc
+
+    output = report.to_dict()
+    if args.out:
+        _write_json(Path(args.out), output)
+    print(json.dumps(output, indent=2, ensure_ascii=False))
+    if report.verdict in (
+        ExactnessVerdict.REJECTED_FAST_PATH_UNVERIFIED_MISMATCH,
+        ExactnessVerdict.INVALID_OR_NONFINITE_INPUT,
+    ):
+        return formal_status.EXIT_REFUSAL
+    return 0
+
+
 def _record_run(
     request: Dict[str, Any], args: argparse.Namespace, subcommand: str, clients: Optional[Dict[str, Any]] = None
 ) -> int:
@@ -775,6 +801,18 @@ def add_parser(subparsers) -> None:
     p_sf.add_argument("--require-motivated", action="store_true", help="Fail if any auxiliary jump lacks a closed fork")
     p_sf.add_argument("--out", default=None, help="Optional output JSON report path")
 
+    p_eb = sub.add_parser(
+        "exactness-bailout",
+        help="Verify fast numeric/compiled results against exact Python arithmetic with automatic bailout",
+    )
+    p_eb.add_argument("--spec", required=True, help="JSON exactness spec (expression or linear fit)")
+    p_eb.add_argument(
+        "--reject-on-bailout",
+        action="store_true",
+        help="Reject rather than recover when the fast path requires exact bailout",
+    )
+    p_eb.add_argument("--out", default=None, help="Optional output JSON report path")
+
     p_doc = sub.add_parser("doctor", help="Report z3, Lean and formalizer availability and the thresholds in force")
     p_doc.add_argument("--probe", action="store_true", help="Also contact the formalizer endpoint")
 
@@ -789,10 +827,11 @@ def main(args: argparse.Namespace) -> int:
         "manuscript": manuscript,
         "trust": trust,
         "search-forks": search_forks,
+        "exactness-bailout": exactness_bailout,
     }
     if not getattr(args, "formal_command", None):
         print(
-            "usage: coresearcher formal {run,analyze,fidelity,lean-lint,manuscript,trust,search-forks,doctor} ...",
+            "usage: coresearcher formal {run,analyze,fidelity,lean-lint,manuscript,trust,search-forks,exactness-bailout,doctor} ...",
             file=sys.stderr,
         )
         return 2

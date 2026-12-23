@@ -481,6 +481,27 @@
       "adrs": []
     },
     {
+      "id": "exactness-bailout-guard",
+      "title": "Exactness bailout guard for fast numeric and compiled evaluators",
+      "group": "statement-audits",
+      "description": "Verifies fast numeric or compiled evaluation paths (CUDA/GPU, float32, fixed-width integers, clamped Torch ASTs, and floating-point OLS fits) against exact Python int, Fraction, and high-precision Decimal arithmetic, triggering automatic exact bailout or rejection when overflow, clamping, ill-conditioning, or numeric drift occurs.",
+      "status": "",
+      "verification_chain": "",
+      "caveats": [],
+      "maturity": {
+        "python/discovery/exactness_bailout_guard.py": "Integrated"
+      },
+      "endpoints": [
+        "POST /api/discovery/formal/exactness-bailout-audit"
+      ],
+      "hidden_endpoints": [],
+      "cli": [
+        "coresearcher formal exactness-bailout"
+      ],
+      "files": [],
+      "adrs": []
+    },
+    {
       "id": "cited-registry",
       "title": "Registry of cited results and premises",
       "group": "registry-ledger",

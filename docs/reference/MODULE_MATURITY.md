@@ -8,7 +8,7 @@ supports; see the [claims register](CLAIMS_REGISTER.md) for that.
 
 | Level | Meaning | Modules |
 | --- | --- | --- |
-| Integrated | Used by the API and covered by tests | 33 |
+| Integrated | Used by the API and covered by tests | 34 |
 | Tested | Covered by tests, not reachable from the API | 77 |
 | Exercised | Referenced only by benchmark or demo scripts | 18 |
 | Prototype | No test, route or script references it | 19 |
@@ -58,6 +58,7 @@ supports; see the [claims register](CLAIMS_REGISTER.md) for that.
 | `era_empirical_engine` | Tested | - | yes | - |
 | `evidence_service` | Integrated | yes | yes | - |
 | `exact_symbolic_court` | Tested | - | yes | - |
+| `exactness_bailout_guard` | Integrated | yes | yes | - |
 | `failure_engine` | Exercised | - | - | yes |
 | `fast_system_one_classifier` | Tested | - | yes | yes |
 | `fidelity_service` | Integrated | yes | yes | - |

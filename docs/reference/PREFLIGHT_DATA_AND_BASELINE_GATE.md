@@ -54,3 +54,10 @@ Entrypoint: `audit_witness_corollaries(...) -> WitnessAuditReport`
 * Validates every `WitnessCorollarySpec` against `formal_trust.kernel_check_reasons` (`KERNEL_CHECKED`, permitted axioms only, matching `statement_sha256`) and requires `uses_target_theorem=True` with matching `target_theorem_sha256`.
 * Any failed required corollary sets `verdict = WitnessAuditVerdict.VACUOUS_RELATIVE_TO_INTENT` and `statement_audit_outcome = "VACUOUS_RELATIVE_TO_INTENT"`.
 
+---
+
+## 5. Operational Concept Grounding & Expert Jump Capture (`cognitive_memory.py` & `neurosymbolic_friction_loop.py`)
+
+* `SemanticMemory.promote(...)` separates formally audited but empirically ungrounded claims (`GroundingStatus.THEORETICAL_UNGROUNDED`) from claims linked to an SHA-256-sealed `OperationalConceptGrounding` (`GroundingStatus.OPERATIONAL_GROUNDED` with observable, measurement protocol, discriminating experiment, and falsifying outcome), and supports `require_operational_grounding=True`.
+* `EpisodicMemory` and `NeuroSymbolicFrictionLoop` capture structured `JumpRationaleKind` categories and `invariant_hint` priors during human `REVISE` / `ACCEPT` jumps inside `.crpkg`-ready `epistemic_witness.json` artifacts.
+

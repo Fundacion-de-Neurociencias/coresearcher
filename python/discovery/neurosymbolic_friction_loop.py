@@ -25,12 +25,18 @@ from __future__ import annotations
 
 import hashlib
 from dataclasses import dataclass, field
-from typing import Any, Callable, Dict, List, Optional, Sequence, Tuple
+from typing import Any, Callable, Dict, List, Optional, Sequence, Tuple, Union
 
 import z3
 
-from python.discovery.audit_seal import AuditSeal, MetricClaim, ProvenanceClass
-from python.discovery.cognitive_memory import EpisodicMemory, WorkingMemory
+from python.discovery.audit_seal import AuditSeal, AuditSealError, MetricClaim, ProvenanceClass
+from python.discovery.cognitive_memory import (
+    EpisodicMemory,
+    GroundingStatus,
+    JumpRationaleKind,
+    OperationalConceptGrounding,
+    WorkingMemory,
+)
 from python.discovery.formal_provenance import canonical
 from python.discovery.sovereign_epistemic_bunker import AirGapVerificationGate
 
@@ -164,6 +170,33 @@ class LoopResult:
     re_audit_count: int
     audit_seal: Dict[str, Any]
     witness_dict: Dict[str, Any]
+    grounding_status: str = GroundingStatus.THEORETICAL_UNGROUNDED.value
+    operational_grounding: Optional[Dict[str, Any]] = None
+    expert_jump_priors: Tuple[Dict[str, Any], ...] = field(default_factory=tuple)
+
+
+DecisionInput = Union[
+    Tuple[str, str],
+    Tuple[str, str, Optional[Union[JumpRationaleKind, str]]],
+    Dict[str, Any],
+]
+
+
+def _parse_decision_item(
+    item: DecisionInput,
+) -> Tuple[str, str, Optional[Union[JumpRationaleKind, str]], str]:
+    if isinstance(item, dict):
+        return (
+            str(item.get("decision", "")),
+            str(item.get("note", "")),
+            item.get("jump_rationale"),
+            str(item.get("invariant_hint", "")),
+        )
+    if len(item) == 2:
+        return item[0], item[1], None, ""
+    if len(item) == 3:
+        return item[0], item[1], item[2], ""
+    raise ValueError("Decision entry must be a (decision, note) tuple, 3-tuple, or dict.")
 
 
 class NeuroSymbolicFrictionLoop:
@@ -219,17 +252,31 @@ class NeuroSymbolicFrictionLoop:
         self,
         prompt: str,
         initial_constraints: Sequence[z3.BoolRef],
-        decisions: Sequence[Tuple[str, str]],
+        decisions: Sequence[DecisionInput],
         *,
         operator_id: str = "operator",
         constraint_builder: Optional[ConstraintBuilderFn] = None,
+        operational_grounding: Optional[OperationalConceptGrounding] = None,
+        require_operational_grounding: bool = False,
     ) -> LoopResult:
-        """Execute the loop given a sequence of operator `(decision, input_text)` tuples.
+        """Execute the loop given a sequence of operator decisions.
 
-        Each decision is `"ACCEPT"` ("s"), `"REJECT"` ("n"), or `"REVISE"`.
+        Each decision entry may be `(decision, note)`, `(decision, note, jump_rationale)`,
+        or a dict with keys `decision`, `note`, optional `jump_rationale`, and `invariant_hint`.
         Every `"REVISE"` updates constraints, re-evaluates Z3, re-runs the adversarial
         audit, and records the round in `EpisodicMemory`.
         """
+        if operational_grounding is not None:
+            if not operational_grounding.verify_integrity():
+                raise AuditSealError("OperationalConceptGrounding SHA-256 verification failed.")
+            grounding_status = GroundingStatus.OPERATIONAL_GROUNDED.value
+            grounding_dict: Optional[Dict[str, Any]] = operational_grounding.to_dict()
+        else:
+            if require_operational_grounding:
+                raise AuditSealError("OperationalConceptGrounding is required when require_operational_grounding=True.")
+            grounding_status = GroundingStatus.THEORETICAL_UNGROUNDED.value
+            grounding_dict = None
+
         constraints: List[z3.BoolRef] = list(initial_constraints)
         anchor = FormalAnchor.from_z3(constraints)
         hypothesis = self.draft_fn(prompt, anchor, None)
@@ -239,7 +286,8 @@ class NeuroSymbolicFrictionLoop:
         re_audit_count = 0
         final_status = "MAX_REVISIONS_REACHED"
 
-        for idx, (decision_raw, note) in enumerate(decisions):
+        for idx, decision_item in enumerate(decisions):
+            decision_raw, note, jump_rationale, invariant_hint = _parse_decision_item(decision_item)
             decision = decision_raw.strip().upper()
             if decision == "S":
                 decision = "ACCEPT"
@@ -255,6 +303,8 @@ class NeuroSymbolicFrictionLoop:
                     operator_decision=decision,
                     operator_input=note,
                     re_audited=(re_audit_count > 0),
+                    jump_rationale=jump_rationale,
+                    invariant_hint=invariant_hint,
                 )
                 final_status = "ACCEPTED" if decision == "ACCEPT" else "REJECTED"
                 break
@@ -268,6 +318,8 @@ class NeuroSymbolicFrictionLoop:
                     operator_decision="REVISE",
                     operator_input=note,
                     re_audited=(re_audit_count > 0),
+                    jump_rationale=jump_rationale,
+                    invariant_hint=invariant_hint,
                 )
                 if re_audit_count >= self.max_revisions:
                     final_status = "MAX_REVISIONS_REACHED"
@@ -290,6 +342,7 @@ class NeuroSymbolicFrictionLoop:
 
         rendered = render_with_friction(hypothesis, anchor, audit)
         witness_dict = self.episodic.to_witness_dict()
+        jump_priors = tuple(witness_dict.get("expert_jump_priors", ()))
 
         if audit.family_decoupled and anchor.z3_status != "UNSAT":
             claim = MetricClaim(
@@ -301,7 +354,7 @@ class NeuroSymbolicFrictionLoop:
                 auditor_role="VERIFIER_TOOL",
                 evidence_sha256=witness_dict["witness_sha256"],
                 model_family=self.auditor_model.model_family,
-                notes=f"z3_status={anchor.z3_status}, re_audits={re_audit_count}",
+                notes=f"z3_status={anchor.z3_status}, re_audits={re_audit_count}, grounding={grounding_status}",
             )
         else:
             claim = MetricClaim(
@@ -310,7 +363,10 @@ class NeuroSymbolicFrictionLoop:
                 provenance=ProvenanceClass.SELF_REPORTED,
                 generator_id=self.generator_model.model_id,
                 model_family=self.generator_model.model_family,
-                notes=f"family_decoupled={audit.family_decoupled}, z3_status={anchor.z3_status}",
+                notes=(
+                    f"family_decoupled={audit.family_decoupled}, z3_status={anchor.z3_status}, "
+                    f"grounding={grounding_status}"
+                ),
             )
         seal_dict = AuditSeal.build(self.session_id, [claim]).to_dict()
 
@@ -324,4 +380,7 @@ class NeuroSymbolicFrictionLoop:
             re_audit_count=re_audit_count,
             audit_seal=seal_dict,
             witness_dict=witness_dict,
+            grounding_status=grounding_status,
+            operational_grounding=grounding_dict,
+            expert_jump_priors=jump_priors,
         )

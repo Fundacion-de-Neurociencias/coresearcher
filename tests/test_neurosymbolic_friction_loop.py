@@ -6,7 +6,13 @@ import pytest
 import z3
 
 from python.discovery.audit_seal import AuditSeal, AuditSealError, MetricClaim, ProvenanceClass
-from python.discovery.cognitive_memory import EpisodicMemory, SemanticMemory
+from python.discovery.cognitive_memory import (
+    EpisodicMemory,
+    GroundingStatus,
+    JumpRationaleKind,
+    OperationalConceptGrounding,
+    SemanticMemory,
+)
 from python.discovery.neurosymbolic_friction_loop import (
     ModelSpec,
     NeuroSymbolicFrictionLoop,
@@ -186,3 +192,130 @@ def test_semantic_memory_blocks_self_reported_and_crpkg_embeds_witness(tmp_path)
     assert witness_rel in pkg.summary()["artifacts"]
     assert witness_sha in pkg.objects
     assert manifest["audit_provenance"]["overall_status"] == ProvenanceClass.MIXED_UNAUDITED_CLAIMS.value
+
+
+def test_operational_grounding_gate_and_tamper_rejection():
+    sem = SemanticMemory()
+    audited_seal = AuditSeal.build(
+        "c-rel",
+        [
+            MetricClaim(
+                "residual_norm",
+                0.01,
+                ProvenanceClass.INDEPENDENTLY_AUDITED,
+                "agent-1",
+                auditor_id="oracle-1",
+                auditor_role="VERIFIER_TOOL",
+                evidence_sha256=_sha("z3-log"),
+                model_family="llama",
+            )
+        ],
+    )
+
+    # Without grounding and without strict flag -> explicitly marked THEORETICAL_UNGROUNDED
+    ungrounded = sem.promote("c-theory", "Formal invariance holds", audited_seal)
+    assert ungrounded.grounding_status == GroundingStatus.THEORETICAL_UNGROUNDED.value
+    assert ungrounded.operational_grounding is None
+
+    # With strict operational grounding required -> refuses ungrounded formal claims
+    with pytest.raises(AuditSealError, match="OperationalConceptGrounding is required"):
+        sem.promote("c-strict-fail", "Formal invariance holds", audited_seal, require_operational_grounding=True)
+
+    # Blank operational fields must fail loudly
+    with pytest.raises(ValueError, match="must be non-empty"):
+        OperationalConceptGrounding(
+            concept_name="lorentz_clock_drift",
+            observable_name=" ",
+            measurement_protocol="atomic clock delta",
+            discriminating_experiment="GPS satellite offset",
+            falsifying_outcome="zero drift at orbital velocity",
+        )
+
+    # Tampered grounding SHA-256 must fail loudly
+    grounding = OperationalConceptGrounding(
+        concept_name="lorentz_clock_drift",
+        observable_name="satellite_clock_offset_ns_per_day",
+        measurement_protocol="Dual-frequency atomic clock residual against ground reference",
+        discriminating_experiment="Compare GPS satellite clock rate with vs without relativistic correction",
+        falsifying_outcome="Zero systematic drift (|offset| < 1 ns/day) across orbital altitudes",
+        predicted_effect_direction="positive ~38,600 ns/day",
+        verification_tier="RETROSPECTIVE_COHORT",
+        estimated_cost_eur=250.0,
+    )
+    tampered = OperationalConceptGrounding(
+        concept_name=grounding.concept_name,
+        observable_name=grounding.observable_name,
+        measurement_protocol=grounding.measurement_protocol,
+        discriminating_experiment=grounding.discriminating_experiment,
+        falsifying_outcome=grounding.falsifying_outcome,
+        grounding_sha256="0" * 64,
+    )
+    with pytest.raises(AuditSealError, match="SHA-256 verification failed"):
+        sem.promote("c-tampered", "Clock drift law", audited_seal, operational_grounding=tampered)
+
+    grounded = sem.promote(
+        "c-gps",
+        "Clock drift law",
+        audited_seal,
+        operational_grounding=grounding,
+        require_operational_grounding=True,
+    )
+    assert grounded.grounding_status == GroundingStatus.OPERATIONAL_GROUNDED.value
+    assert grounded.operational_grounding is not None
+    assert grounded.operational_grounding["grounding_sha256"] == grounding.grounding_sha256
+    assert [e.claim_id for e in sem.list_grounded()] == ["c-gps"]
+    assert [e.claim_id for e in sem.list_ungrounded()] == ["c-theory"]
+
+
+def test_loop_captures_structured_expert_jump_priors_and_enforces_grounding():
+    x = z3.Real("x")
+    grounding = OperationalConceptGrounding(
+        concept_name="scale_invariant_tau_ratio",
+        observable_name="plasma_ptau217_to_abeta42_ratio",
+        measurement_protocol="Mass-spec normalized assay across independent cohorts",
+        discriminating_experiment="Cross-site holdout cohort ROC-AUC evaluation",
+        falsifying_outcome="AUROC < 0.65 on external site cohort",
+    )
+    loop = NeuroSymbolicFrictionLoop(
+        "sess-jump-priors",
+        ModelSpec("qwen2.5-coder:7b", "qwen"),
+        ModelSpec("llama3.2:3b", "llama"),
+        draft_fn=lambda p, a, rev: f"H({rev or 'init'})",
+        critic_fn=lambda h, a: {"unverified_assumptions": ["site batch invariance"]},
+    )
+
+    with pytest.raises(AuditSealError, match="OperationalConceptGrounding is required"):
+        loop.run("Test law", [x > 0], [("ACCEPT", "ok")], require_operational_grounding=True)
+
+    with pytest.raises(ValueError):
+        loop.run(
+            "Test law",
+            [x > 0],
+            [{"decision": "REVISE", "note": "bad kind", "jump_rationale": "NOT_A_REAL_KIND"}],
+        )
+
+    res = loop.run(
+        "Test scale invariance",
+        [x > 0],
+        [
+            {
+                "decision": "REVISE",
+                "note": "Enforce upper bound for assay saturation",
+                "jump_rationale": JumpRationaleKind.SCALE_OR_REGIME_SHIFT,
+                "invariant_hint": "ratio remains monotonic below saturation threshold x <= 10",
+            },
+            ("ACCEPT", "grounded and verified", JumpRationaleKind.OPERATIONAL_DEFINITION),
+        ],
+        operator_id="dr-menendez",
+        constraint_builder=lambda note, existing: [*existing, x <= 10],
+        operational_grounding=grounding,
+        require_operational_grounding=True,
+    )
+    assert res.final_status == "ACCEPTED"
+    assert res.grounding_status == GroundingStatus.OPERATIONAL_GROUNDED.value
+    assert res.operational_grounding is not None
+    assert len(res.expert_jump_priors) == 2
+    assert res.expert_jump_priors[0]["jump_rationale"] == JumpRationaleKind.SCALE_OR_REGIME_SHIFT.value
+    assert "saturation" in res.expert_jump_priors[0]["invariant_hint"]
+    assert res.witness_dict["expert_jump_priors"] == list(res.expert_jump_priors)
+    assert "OPERATIONAL_GROUNDED" in res.audit_seal["independently_audited_metrics"][0]["notes"]

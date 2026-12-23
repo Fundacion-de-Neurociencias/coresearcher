@@ -20,17 +20,91 @@ from __future__ import annotations
 import hashlib
 from dataclasses import asdict, dataclass, field
 from datetime import datetime, timezone
+from enum import Enum
 from pathlib import Path
-from typing import Any, Dict, List, Optional, Tuple
+from typing import Any, Dict, List, Optional, Tuple, Union
 
 from python.discovery.audit_seal import AuditSeal, AuditSealError
 from python.discovery.formal_provenance import canonical
 
 WITNESS_SCHEMA = "coresearcher.epistemic_witness/v1"
+GROUNDING_SCHEMA = "coresearcher.operational_grounding/v1"
+
+
+class GroundingStatus(str, Enum):
+    THEORETICAL_UNGROUNDED = "THEORETICAL_UNGROUNDED"
+    OPERATIONAL_GROUNDED = "OPERATIONAL_GROUNDED"
+
+
+class JumpRationaleKind(str, Enum):
+    """Structured expert intuition category behind an abductive or revision jump."""
+
+    SYMMETRY_OR_INVARIANCE = "SYMMETRY_OR_INVARIANCE"
+    SCALE_OR_REGIME_SHIFT = "SCALE_OR_REGIME_SHIFT"
+    CAUSAL_MECHANISM = "CAUSAL_MECHANISM"
+    MEASUREMENT_ARTIFACT = "MEASUREMENT_ARTIFACT"
+    BOUNDARY_CONSTRAINT = "BOUNDARY_CONSTRAINT"
+    OPERATIONAL_DEFINITION = "OPERATIONAL_DEFINITION"
 
 
 def _sha256_canonical(data: Any) -> str:
     return hashlib.sha256(canonical(data)).hexdigest()
+
+
+@dataclass(frozen=True)
+class OperationalConceptGrounding:
+    """Binds a formal concept or invariant to a discriminating observable and falsifier."""
+
+    concept_name: str
+    observable_name: str
+    measurement_protocol: str
+    discriminating_experiment: str
+    falsifying_outcome: str
+    predicted_effect_direction: str = "non_zero"
+    verification_tier: str = "RETROSPECTIVE_COHORT"
+    estimated_cost_eur: Optional[float] = None
+    grounding_sha256: str = ""
+
+    def __post_init__(self) -> None:
+        required = {
+            "concept_name": self.concept_name,
+            "observable_name": self.observable_name,
+            "measurement_protocol": self.measurement_protocol,
+            "discriminating_experiment": self.discriminating_experiment,
+            "falsifying_outcome": self.falsifying_outcome,
+        }
+        for field_name, val in required.items():
+            if not str(val).strip():
+                raise ValueError(f"{field_name} must be non-empty for OperationalConceptGrounding.")
+        if self.estimated_cost_eur is not None and self.estimated_cost_eur < 0:
+            raise ValueError("estimated_cost_eur cannot be negative.")
+        expected = self.compute_sha256()
+        if not self.grounding_sha256:
+            object.__setattr__(self, "grounding_sha256", expected)
+
+    def _payload(self) -> Dict[str, Any]:
+        return {
+            "schema": GROUNDING_SCHEMA,
+            "concept_name": self.concept_name,
+            "observable_name": self.observable_name,
+            "measurement_protocol": self.measurement_protocol,
+            "discriminating_experiment": self.discriminating_experiment,
+            "falsifying_outcome": self.falsifying_outcome,
+            "predicted_effect_direction": self.predicted_effect_direction,
+            "verification_tier": self.verification_tier,
+            "estimated_cost_eur": self.estimated_cost_eur,
+        }
+
+    def compute_sha256(self) -> str:
+        return _sha256_canonical(self._payload())
+
+    def verify_integrity(self) -> bool:
+        return self.grounding_sha256 == self.compute_sha256()
+
+    def to_dict(self) -> Dict[str, Any]:
+        data = self._payload()
+        data["grounding_sha256"] = self.grounding_sha256
+        return data
 
 
 @dataclass
@@ -73,6 +147,8 @@ class EpisodicEvent:
     operator_input: str
     human_decision_sha256: str
     re_audited: bool = False
+    jump_rationale: Optional[str] = None
+    invariant_hint: str = ""
 
     def to_dict(self) -> Dict[str, Any]:
         return asdict(self)
@@ -102,11 +178,22 @@ class EpisodicMemory:
         operator_input: str = "",
         re_audited: bool = False,
         timestamp: Optional[str] = None,
+        jump_rationale: Optional[Union[JumpRationaleKind, str]] = None,
+        invariant_hint: str = "",
     ) -> EpisodicEvent:
         if operator_decision not in ("ACCEPT", "REJECT", "REVISE"):
             raise ValueError("operator_decision must be 'ACCEPT', 'REJECT', or 'REVISE'.")
+        rationale_val: Optional[str] = None
+        if jump_rationale is not None:
+            rationale_val = (
+                jump_rationale.value
+                if isinstance(jump_rationale, JumpRationaleKind)
+                else JumpRationaleKind(str(jump_rationale).strip().upper()).value
+            )
+        hint_val = str(invariant_hint).strip()
+
         ts = timestamp or datetime.now(timezone.utc).isoformat(timespec="seconds")
-        decision_payload = {
+        decision_payload: Dict[str, Any] = {
             "session_id": self.session_id,
             "round_index": len(self._events),
             "timestamp": ts,
@@ -115,6 +202,10 @@ class EpisodicMemory:
             "operator_input": operator_input,
             "formal_anchor_sha256": formal_anchor.get("anchor_sha256", ""),
         }
+        if rationale_val is not None:
+            decision_payload["jump_rationale"] = rationale_val
+        if hint_val:
+            decision_payload["invariant_hint"] = hint_val
         decision_sha = _sha256_canonical(decision_payload)
         event = EpisodicEvent(
             round_index=len(self._events),
@@ -127,9 +218,29 @@ class EpisodicMemory:
             operator_input=operator_input,
             human_decision_sha256=decision_sha,
             re_audited=re_audited,
+            jump_rationale=rationale_val,
+            invariant_hint=hint_val,
         )
         self._events.append(event)
         return event
+
+    def extract_expert_jump_priors(self) -> List[Dict[str, Any]]:
+        """Return structured human jump rationales and invariant hints recorded across rounds."""
+        priors: List[Dict[str, Any]] = []
+        for ev in self._events:
+            if ev.jump_rationale is not None or ev.invariant_hint:
+                priors.append(
+                    {
+                        "round_index": ev.round_index,
+                        "operator_id": ev.operator_id,
+                        "operator_decision": ev.operator_decision,
+                        "jump_rationale": ev.jump_rationale,
+                        "invariant_hint": ev.invariant_hint,
+                        "operator_input": ev.operator_input,
+                        "human_decision_sha256": ev.human_decision_sha256,
+                    }
+                )
+        return priors
 
     def to_witness_dict(self) -> Dict[str, Any]:
         body = {
@@ -137,6 +248,7 @@ class EpisodicMemory:
             "session_id": self.session_id,
             "round_count": len(self._events),
             "rounds": [e.to_dict() for e in self._events],
+            "expert_jump_priors": self.extract_expert_jump_priors(),
         }
         body["witness_sha256"] = _sha256_canonical(body)
         return body
@@ -158,6 +270,8 @@ class SemanticEntry:
     statement: str
     audit_seal_sha256: str
     promoted_at: str
+    grounding_status: str = GroundingStatus.THEORETICAL_UNGROUNDED.value
+    operational_grounding: Optional[Dict[str, Any]] = None
 
 
 class SemanticMemory:
@@ -176,6 +290,8 @@ class SemanticMemory:
         statement: str,
         seal: AuditSeal,
         promoted_at: Optional[str] = None,
+        operational_grounding: Optional[OperationalConceptGrounding] = None,
+        require_operational_grounding: bool = False,
     ) -> SemanticEntry:
         if not seal.verify_integrity():
             raise AuditSealError("Cannot promote claim: AuditSeal integrity verification failed.")
@@ -184,12 +300,35 @@ class SemanticMemory:
             raise AuditSealError(
                 "Cannot promote unverified or self-reported claim to SemanticMemory: " + "; ".join(blockers)
             )
+        if operational_grounding is not None:
+            if not operational_grounding.verify_integrity():
+                raise AuditSealError("Cannot promote claim: OperationalConceptGrounding SHA-256 verification failed.")
+            grounding_status = GroundingStatus.OPERATIONAL_GROUNDED.value
+            grounding_dict: Optional[Dict[str, Any]] = operational_grounding.to_dict()
+        else:
+            if require_operational_grounding:
+                raise AuditSealError(
+                    "Cannot promote claim: OperationalConceptGrounding is required when require_operational_grounding=True."
+                )
+            grounding_status = GroundingStatus.THEORETICAL_UNGROUNDED.value
+            grounding_dict = None
+
         ts = promoted_at or datetime.now(timezone.utc).isoformat(timespec="seconds")
         entry = SemanticEntry(
             claim_id=claim_id,
             statement=statement,
             audit_seal_sha256=seal.seal_sha256,
             promoted_at=ts,
+            grounding_status=grounding_status,
+            operational_grounding=grounding_dict,
         )
         self._entries[claim_id] = entry
         return entry
+
+    def list_grounded(self) -> List[SemanticEntry]:
+        """Return entries bound to an operational observable and falsifying experiment."""
+        return [e for e in self._entries.values() if e.grounding_status == GroundingStatus.OPERATIONAL_GROUNDED.value]
+
+    def list_ungrounded(self) -> List[SemanticEntry]:
+        """Return formally audited entries that lack operational experimental grounding."""
+        return [e for e in self._entries.values() if e.grounding_status == GroundingStatus.THEORETICAL_UNGROUNDED.value]

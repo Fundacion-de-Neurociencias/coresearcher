@@ -27,7 +27,7 @@ supplies. They are listed here with those caveats, so nobody mistakes them for w
 the product today are the formal core, the verification chain, the statement and manuscript audits, the registry
 and ledgers, the biomedical checks, the regression benchmarks and the research lifecycle.
 
-The map covers **64 capabilities** in 11 groups: 141 REST endpoints, 30 CLI commands and 163 Python modules, plus every script, example, benchmark file and integration in the repository (except `archive/`).
+The map covers **65 capabilities** in 11 groups: 142 REST endpoints, 31 CLI commands and 164 Python modules, plus every script, example, benchmark file and integration in the repository (except `archive/`).
 
 ## How to read an entry
 
@@ -67,6 +67,7 @@ Each capability lists:
 | [Manuscript audit (citation gate and import obligations)](#manuscript-audit) | Statement and manuscript audits | 1 | 1 | 1 integrated, 2 tested | - | 2 |
 | [Asymptotic notation as explicit quantified forms](#asymptotic-forms) | Statement and manuscript audits | 0 | 0 | 1 tested | - | - |
 | [Witness corollary audit for formal theorems](#witness-corollary-audit) | Statement and manuscript audits | 0 | 0 | 1 tested | - | - |
+| [Search-fork provenance and unmotivated-jump ('rabbit-in-hat') auditor](#search-fork-auditor) | Statement and manuscript audits | 1 | 1 | 1 integrated | - | - |
 | [Registry of cited results and premises](#cited-registry) | Registry and ledgers | 8 | 7 | 1 integrated, 2 tested, 1 outside register | yes | 1 |
 | [Obligation ledger and machine-checked proof cases](#obligation-ledger) | Registry and ledgers | 2 | 0 | 1 integrated, 2 tested, 1 exercised | - | - |
 | [Pre-flight data hygiene, cryptographic audit seal, and refutation ROI](#preflight-audit-and-roi) | Registry and ledgers | 0 | 0 | 3 tested | - | - |
@@ -494,6 +495,30 @@ Audits whether a pinned formal theorem derives its registered concrete witness c
 **ADRs:** [ADR-081](../decisions/ADR-DISCOVERY-081-PREREGISTERED-EXISTENCE-AUDIT.md)
 
 **Tests:** `test_witness_corollary_audit.py`
+
+<a id="search-fork-auditor"></a>
+
+### Search-fork provenance and unmotivated-jump ('rabbit-in-hat') auditor
+
+Audits whether every auxiliary lemma, representation switch, or creative pivot in a derivation DAG is motivated by at least one SHA-256-sealed RoadNotTakenRecord obstruction witness, separating genetically explained derivations from unmotivated 'rabbit-out-of-a-hat' jumps and embedding fork summaries in .crpkg.
+
+| Module | Maturity | Endpoints using it |
+| --- | --- | --- |
+| [`python/discovery/search_fork_auditor.py`](../../python/discovery/search_fork_auditor.py) | Integrated | - |
+
+<details><summary>1 endpoint(s)</summary>
+
+| Method | Path | Summary |
+| --- | --- | --- |
+| POST | `/api/discovery/formal/search-fork-audit` | Audits whether every auxiliary pivot or representation shift in a derivation DAG is motivated by a SHA-256-sealed RoadNotTakenRecord obstruction witness, detecting unmotivated 'rabbit-out-of-a-hat' jumps. |
+
+</details>
+
+**CLI:** `coresearcher formal search-forks`
+
+**ADRs:** none cited
+
+**Tests:** none found
 
 ## Registry and ledgers
 

@@ -48,6 +48,7 @@ from python.discovery.research_lifecycle import (
     LifecycleService,
     Project,
 )
+from python.discovery.search_fork_auditor import summarize_search_forks_from_objects
 
 FORMAT = "coresearcher-research-package"
 SCHEMA_VERSION = 1
@@ -153,6 +154,17 @@ def _readme(project: Project, service: LifecycleService, manifest: Dict[str, Any
             f"- Self-audit conflicts: {len(prov['self_audit_conflicts'])}",
             "",
         ]
+    fork_prov = manifest.get("search_fork_provenance")
+    if fork_prov:
+        lines += [
+            "## Search Forks (Roads Not Taken)",
+            "",
+            f"- Overall status: `{fork_prov['overall_status']}`",
+            f"- Roads not taken recorded: {fork_prov['total_roads_not_taken']}",
+            f"- Motivated jumps: {fork_prov['motivated_jumps']}",
+            f"- Unmotivated jumps: {fork_prov['unmotivated_jumps']}",
+            "",
+        ]
     if project.releases:
         lines += ["## Latest release", "", project.releases[-1].notes]
     else:
@@ -256,6 +268,7 @@ def export_package(
     if sensitive and not allow_sensitive:
         raise SensitiveContentError(sensitive)
 
+    fork_prov = summarize_search_forks_from_objects(objects)
     manifest: Dict[str, Any] = {
         "format": FORMAT,
         "schema_version": SCHEMA_VERSION,
@@ -277,6 +290,8 @@ def export_package(
         "inventory": [],
         "omissions": omissions,
     }
+    if fork_prov is not None:
+        manifest["search_fork_provenance"] = fork_prov
     manifest["inventory"] = [
         {"path": "events.jsonl", "size": len(events_bytes), "sha256": _sha256(events_bytes), "kind": "events"},
         *inventory,
@@ -327,7 +342,7 @@ class ImportedPackage:
 
     def summary(self) -> Dict[str, Any]:
         project = self.service.get(self.project_id)
-        return {
+        summary_dict: Dict[str, Any] = {
             "valid": True,
             "manifest_sha256": self.manifest_sha256,
             "project_id": self.project_id,
@@ -347,6 +362,9 @@ class ImportedPackage:
             "read_only": self.service.read_only,
             "note": NOTE,
         }
+        if "search_fork_provenance" in self.manifest:
+            summary_dict["search_fork_provenance"] = self.manifest["search_fork_provenance"]
+        return summary_dict
 
 
 def _read_members(data: bytes) -> Dict[str, bytes]:
@@ -435,6 +453,10 @@ def import_package(data: bytes) -> ImportedPackage:
         raise PackageError(f"Artifacts recorded in the log are neither included nor explained: {silent}.")
 
     objects = {path[len("objects/") :]: content for path, content in members.items() if path.startswith("objects/")}
+    if "search_fork_provenance" in manifest:
+        expected_forks = summarize_search_forks_from_objects(objects)
+        if manifest["search_fork_provenance"] != expected_forks:
+            raise PackageError("The manifest search fork provenance does not match the packaged artifacts.")
     return ImportedPackage(
         manifest=manifest,
         manifest_sha256=_sha256(members["manifest.json"]),

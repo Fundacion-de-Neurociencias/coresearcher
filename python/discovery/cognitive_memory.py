@@ -26,6 +26,14 @@ from typing import Any, Dict, List, Optional, Tuple, Union
 
 from python.discovery.audit_seal import AuditSeal, AuditSealError
 from python.discovery.formal_provenance import canonical
+from python.discovery.search_fork_auditor import (
+    ForkObstructionKind,
+    PivotStepSpec,
+    RoadNotTakenRecord,
+    SearchForkAuditor,
+    SearchForkAuditReport,
+    SearchForkAuditSpec,
+)
 
 WITNESS_SCHEMA = "coresearcher.epistemic_witness/v1"
 GROUNDING_SCHEMA = "coresearcher.operational_grounding/v1"
@@ -162,10 +170,61 @@ class EpisodicMemory:
             raise ValueError("session_id must be non-empty.")
         self.session_id = session_id
         self._events: List[EpisodicEvent] = []
+        self._forks: List[RoadNotTakenRecord] = []
+        self._latest_fork_audit: Optional[Dict[str, Any]] = None
 
     @property
     def events(self) -> Tuple[EpisodicEvent, ...]:
         return tuple(self._events)
+
+    @property
+    def roads_not_taken(self) -> Tuple[RoadNotTakenRecord, ...]:
+        return tuple(self._forks)
+
+    def record_fork(
+        self,
+        *,
+        road_id: str,
+        naive_approach: str,
+        obstruction_kind: Union[ForkObstructionKind, str],
+        obstruction_summary: str,
+        obstruction_witness_sha256: str,
+        unblocked_pivot_id: str,
+    ) -> RoadNotTakenRecord:
+        """Record a closed search branch ('road not taken') that forced a pivot."""
+        kind = (
+            obstruction_kind
+            if isinstance(obstruction_kind, ForkObstructionKind)
+            else ForkObstructionKind(str(obstruction_kind).strip().upper())
+        )
+        record = RoadNotTakenRecord(
+            road_id=road_id,
+            naive_approach=naive_approach,
+            obstruction_kind=kind,
+            obstruction_summary=obstruction_summary,
+            obstruction_witness_sha256=obstruction_witness_sha256,
+            unblocked_pivot_id=unblocked_pivot_id,
+        )
+        self._forks.append(record)
+        return record
+
+    def audit_search_forks(
+        self,
+        pivots: List[PivotStepSpec],
+        *,
+        require_motivated_jumps: bool = True,
+    ) -> SearchForkAuditReport:
+        """Audit the session's derivation pivots against its recorded roads not taken."""
+        report = SearchForkAuditor.audit(
+            SearchForkAuditSpec(
+                audit_id=f"{self.session_id}-forks",
+                pivots=pivots,
+                roads_not_taken=list(self._forks),
+                require_motivated_jumps=require_motivated_jumps,
+            )
+        )
+        self._latest_fork_audit = report.to_dict()
+        return report
 
     def record_round(
         self,
@@ -243,13 +302,16 @@ class EpisodicMemory:
         return priors
 
     def to_witness_dict(self) -> Dict[str, Any]:
-        body = {
+        body: Dict[str, Any] = {
             "schema": WITNESS_SCHEMA,
             "session_id": self.session_id,
             "round_count": len(self._events),
             "rounds": [e.to_dict() for e in self._events],
             "expert_jump_priors": self.extract_expert_jump_priors(),
+            "roads_not_taken": [f.to_dict() for f in self._forks],
         }
+        if self._latest_fork_audit is not None:
+            body["search_fork_audit"] = dict(self._latest_fork_audit)
         body["witness_sha256"] = _sha256_canonical(body)
         return body
 

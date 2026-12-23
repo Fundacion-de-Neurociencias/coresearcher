@@ -61,3 +61,11 @@ Entrypoint: `audit_witness_corollaries(...) -> WitnessAuditReport`
 * `SemanticMemory.promote(...)` separates formally audited but empirically ungrounded claims (`GroundingStatus.THEORETICAL_UNGROUNDED`) from claims linked to an SHA-256-sealed `OperationalConceptGrounding` (`GroundingStatus.OPERATIONAL_GROUNDED` with observable, measurement protocol, discriminating experiment, and falsifying outcome), and supports `require_operational_grounding=True`.
 * `EpisodicMemory` and `NeuroSymbolicFrictionLoop` capture structured `JumpRationaleKind` categories and `invariant_hint` priors during human `REVISE` / `ACCEPT` jumps inside `.crpkg`-ready `epistemic_witness.json` artifacts.
 
+---
+
+## 6. Search-Fork Provenance & Unmotivated-Jump ("Rabbit-in-Hat") Auditor (`search_fork_auditor.py`)
+
+* `RoadNotTakenRecord` binds each abandoned search path (`naive_approach` $\to$ `obstruction_kind` + `obstruction_witness_sha256` $\to$ `unblocked_pivot_id`) with canonical SHA-256 sealing (`fork_sha256`).
+* `SearchForkAuditor.audit(...)` checks DAG acyclicity, witness integrity, and non-tautological motivation, flagging unmotivated auxiliary pivots as `VERIFIED_UNMOTIVATED_JUMP` and emitting a chronologically ordered `story_outline`.
+* Integrated into `NeuroSymbolicFrictionLoop` (automatic fork recording on `REVISE` obstructions), `research_package.py` (`.crpkg` `search_fork_provenance` manifest verification), REST (`POST /api/discovery/formal/search-fork-audit`), and CLI (`coresearcher formal search-forks`).
+

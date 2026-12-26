@@ -7477,6 +7477,57 @@
         ]
       }
     },
+    "/api/discovery/formal/residual-equivalence-audit": {
+      "post": {
+        "description": "Audits claimed exact equation or model reductions (e.g. Schrödinger/Madelung quantum\nHamilton-Jacobi vs classical Hamilton-Jacobi) by extracting the exact SymPy residual,\ndetecting omitted higher-order / singular-perturbation terms, checking whether all submitted\nexamples lie on the degenerate zero-residual manifold, and synthesizing a verified\nnon-degenerate counterexample witness.",
+        "operationId": "residual_equivalence_audit_endpoint_api_discovery_formal_residual_equivalence_audit_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "additionalProperties": true,
+                "title": "Payload",
+                "type": "object"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": true,
+                  "title": "Response Residual Equivalence Audit Endpoint Api Discovery Formal Residual Equivalence Audit Post",
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "APIKeyHeader": []
+          }
+        ],
+        "summary": "Residual-Equivalence & Non-Degenerate Probe Gate",
+        "tags": [
+          "Formal Audits"
+        ]
+      }
+    },
     "/api/discovery/formal/search-fork-audit": {
       "post": {
         "description": "Audits whether every auxiliary pivot or representation shift in a derivation DAG\nis motivated by a SHA-256-sealed RoadNotTakenRecord obstruction witness, detecting\nunmotivated 'rabbit-out-of-a-hat' jumps.",

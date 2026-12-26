@@ -1401,3 +1401,25 @@ def counterexample_audit_endpoint(payload: dict) -> dict:
         return CounterexampleStatementGate.audit_payload(payload).to_dict()
     except Exception as e:
         raise HTTPException(status_code=400, detail=str(e))
+
+
+@router.post(
+    "/api/discovery/formal/residual-equivalence-audit",
+    summary="Residual-Equivalence & Non-Degenerate Probe Gate",
+    tags=["Formal Audits"],
+    dependencies=[Depends(require_api_key)],
+)
+def residual_equivalence_audit_endpoint(payload: dict) -> dict:
+    """
+    Audits claimed exact equation or model reductions (e.g. Schrödinger/Madelung quantum
+    Hamilton-Jacobi vs classical Hamilton-Jacobi) by extracting the exact SymPy residual,
+    detecting omitted higher-order / singular-perturbation terms, checking whether all submitted
+    examples lie on the degenerate zero-residual manifold, and synthesizing a verified
+    non-degenerate counterexample witness.
+    """
+    try:
+        from python.discovery.residual_equivalence_gate import ResidualEquivalenceAuditor
+
+        return ResidualEquivalenceAuditor.audit_payload(payload).to_dict()
+    except Exception as e:
+        raise HTTPException(status_code=400, detail=str(e))

@@ -430,6 +430,25 @@ def counterexample(args: argparse.Namespace) -> int:
     return 0 if report.passed else formal_status.EXIT_REFUSAL
 
 
+def residual_equiv(args: argparse.Namespace) -> int:
+    """Audits claimed equation/model reductions for omitted symbolic residuals and degenerate examples."""
+    from python.discovery.residual_equivalence_gate import ResidualEquivalenceAuditor
+
+    raw = _read_json(Path(args.spec), "residual equivalence spec")
+    if not isinstance(raw, dict):
+        raise CliError("residual equivalence spec must be a JSON object", formal_status.EXIT_REFUSAL)
+    try:
+        report = ResidualEquivalenceAuditor.audit_payload(raw)
+    except (TypeError, ValueError) as exc:
+        raise CliError(str(exc), formal_status.EXIT_REFUSAL) from exc
+
+    output = report.to_dict()
+    if args.out:
+        _write_json(Path(args.out), output)
+    print(json.dumps(output, indent=2, ensure_ascii=False))
+    return 0 if report.passed else formal_status.EXIT_REFUSAL
+
+
 def _record_run(
     request: Dict[str, Any], args: argparse.Namespace, subcommand: str, clients: Optional[Dict[str, Any]] = None
 ) -> int:
@@ -871,6 +890,13 @@ def add_parser(subparsers) -> None:
     p_ce.add_argument("--require-kernel", action="store_true", help="Require verified Lean kernel_check record")
     p_ce.add_argument("--out", default=None, help="Optional output JSON report path")
 
+    p_re = sub.add_parser(
+        "residual-equiv",
+        help="Audit claimed equation reductions for omitted symbolic residuals and degenerate examples",
+    )
+    p_re.add_argument("--spec", required=True, help="JSON EquivalenceReductionSpec file")
+    p_re.add_argument("--out", default=None, help="Optional output JSON report path")
+
     p_doc = sub.add_parser("doctor", help="Report z3, Lean and formalizer availability and the thresholds in force")
     p_doc.add_argument("--probe", action="store_true", help="Also contact the formalizer endpoint")
 
@@ -888,10 +914,11 @@ def main(args: argparse.Namespace) -> int:
         "exactness-bailout": exactness_bailout,
         "determinism-check": determinism_check,
         "counterexample": counterexample,
+        "residual-equiv": residual_equiv,
     }
     if not getattr(args, "formal_command", None):
         print(
-            "usage: coresearcher formal {run,analyze,fidelity,lean-lint,manuscript,trust,search-forks,exactness-bailout,determinism-check,counterexample,doctor} ...",
+            "usage: coresearcher formal {run,analyze,fidelity,lean-lint,manuscript,trust,search-forks,exactness-bailout,determinism-check,counterexample,residual-equiv,doctor} ...",
             file=sys.stderr,
         )
         return 2

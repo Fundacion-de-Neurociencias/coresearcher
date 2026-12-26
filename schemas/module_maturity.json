@@ -280,6 +280,13 @@
       "tests": true
     },
     {
+      "api": false,
+      "level": "Tested",
+      "module": "epistemic_funnel_gate",
+      "scripts": false,
+      "tests": true
+    },
+    {
       "api": true,
       "level": "Integrated",
       "module": "epistemic_pr_auditor",
@@ -844,6 +851,13 @@
       "level": "Integrated",
       "module": "research_package",
       "scripts": true,
+      "tests": true
+    },
+    {
+      "api": true,
+      "level": "Integrated",
+      "module": "residual_equivalence_gate",
+      "scripts": false,
       "tests": true
     },
     {

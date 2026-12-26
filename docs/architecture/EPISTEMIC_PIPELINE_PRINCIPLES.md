@@ -29,3 +29,13 @@ flowchart LR
 2. **Any formal or neuro-symbolic claim** must survive Stage 2 (`z3_status != "UNSAT"`) before committing to Lean 4.
 3. **Human intuition decompression**: Every human-originated conjecture must explicitly list its implicit assumptions (or confirm `no_implicit_assumptions_confirmed=True`) at Stage 3.
 4. **Promotion to verified knowledge**: Only claims reaching Stage 4 (`KERNEL_CHECKED` or `INDEPENDENTLY_REPRODUCED`, with `AuditSeal` `INDEPENDENTLY_AUDITED` and decoupled `model_family` when LLM-assisted) may be promoted to `SemanticMemory` (`cognitive_memory.py`) or published as verified `.crpkg` findings.
+
+---
+
+## Compute Advantage $\neq$ Epistemic Capability
+
+Exploring 10,000 candidates by brute-force sampling (*computational advantage*) is not the same as improving scientific reasoning (*epistemic capability*). CoResearcher distinguishes the two via:
+* **Self-review & failure diagnosis** (`failure_engine.py`, `neurosymbolic_friction_loop.py`): detecting *why* an approach failed rather than silently retrying.
+* **Learning from defeated hypotheses** (`defeated_hypotheses_graveyard.py`, `cognitive_memory.py`): reusing prior refutations and constraints so future rounds do not repeat dead ends.
+* **Compute-normalized telemetry** (`CapabilityEfficiencyTelemetry` in `epistemic_funnel_gate.py`): recording `candidates_explored`, `tokens_consumed`, `reused_failure_lessons`, and `self_review_revisions` so brute-force scaling (`is_brute_force_heavy`) is never mistaken for genuine capability gain (`capability_regression.py`).
+

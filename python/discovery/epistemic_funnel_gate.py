@@ -59,6 +59,40 @@ class FunnelDecision(str, Enum):
 
 
 @dataclass(frozen=True)
+class CapabilityEfficiencyTelemetry:
+    """Separates brute-force compute scale from learned capability and self-review."""
+
+    candidates_explored: int = 1
+    tokens_consumed: int = 0
+    reused_failure_lessons: int = 0
+    self_review_revisions: int = 0
+
+    def __post_init__(self) -> None:
+        if self.candidates_explored < 1:
+            raise ValueError("candidates_explored must be >= 1.")
+        if self.tokens_consumed < 0 or self.reused_failure_lessons < 0 or self.self_review_revisions < 0:
+            raise ValueError("telemetry counts must be non-negative.")
+
+    @property
+    def is_brute_force_heavy(self) -> bool:
+        return self.candidates_explored >= 100 and self.reused_failure_lessons == 0
+
+    @property
+    def reuse_ratio(self) -> float:
+        return round(self.reused_failure_lessons / self.candidates_explored, 6)
+
+    def to_dict(self) -> Dict[str, Any]:
+        return {
+            "candidates_explored": self.candidates_explored,
+            "tokens_consumed": self.tokens_consumed,
+            "reused_failure_lessons": self.reused_failure_lessons,
+            "self_review_revisions": self.self_review_revisions,
+            "is_brute_force_heavy": self.is_brute_force_heavy,
+            "reuse_ratio": self.reuse_ratio,
+        }
+
+
+@dataclass(frozen=True)
 class FunnelReceipt:
     claim_id: str
     decision: FunnelDecision
@@ -69,6 +103,7 @@ class FunnelReceipt:
     trust_rung: Optional[str]
     audit_seal: Optional[Dict[str, Any]]
     receipt_sha256: str
+    efficiency_telemetry: Optional[Dict[str, Any]] = None
     schema: str = FUNNEL_SCHEMA
 
     def to_dict(self) -> Dict[str, Any]:
@@ -82,6 +117,7 @@ class FunnelReceipt:
             "implicit_assumptions": list(self.implicit_assumptions),
             "trust_rung": self.trust_rung,
             "audit_seal": self.audit_seal,
+            "efficiency_telemetry": self.efficiency_telemetry,
             "receipt_sha256": self.receipt_sha256,
         }
 
@@ -95,6 +131,7 @@ def _build_receipt(
     implicit_assumptions: Tuple[str, ...],
     trust_rung: Optional[str],
     audit_seal: Optional[Dict[str, Any]],
+    efficiency_telemetry: Optional[Dict[str, Any]] = None,
 ) -> FunnelReceipt:
     payload = {
         "schema": FUNNEL_SCHEMA,
@@ -106,6 +143,7 @@ def _build_receipt(
         "implicit_assumptions": list(implicit_assumptions),
         "trust_rung": trust_rung,
         "audit_seal": audit_seal,
+        "efficiency_telemetry": efficiency_telemetry,
     }
     digest = hashlib.sha256(canonical(payload)).hexdigest()
     return FunnelReceipt(
@@ -118,6 +156,7 @@ def _build_receipt(
         trust_rung=trust_rung,
         audit_seal=audit_seal,
         receipt_sha256=digest,
+        efficiency_telemetry=efficiency_telemetry,
     )
 
 
@@ -136,11 +175,13 @@ def evaluate_epistemic_funnel(
     auditor_role: str = "VERIFIER_TOOL",
     generator_model_family: Optional[str] = None,
     auditor_model_family: Optional[str] = None,
+    capability_telemetry: Optional[CapabilityEfficiencyTelemetry] = None,
 ) -> FunnelReceipt:
     """Enforce the 4-stage verification funnel and return a sealed FunnelReceipt."""
     if not claim_id.strip():
         raise ValueError("claim_id must be non-empty.")
 
+    telemetry_dict = capability_telemetry.to_dict() if capability_telemetry is not None else None
     assumptions = tuple(a.strip() for a in (implicit_assumptions or []) if a and a.strip())
     passed: List[FunnelStage] = []
 
@@ -298,4 +339,5 @@ def evaluate_epistemic_funnel(
         assumptions,
         rung,
         seal.to_dict(),
+        efficiency_telemetry=telemetry_dict,
     )

@@ -7,6 +7,7 @@ import z3
 from python.discovery import formal_trust
 from python.discovery.audit_seal import ProvenanceClass
 from python.discovery.epistemic_funnel_gate import (
+    CapabilityEfficiencyTelemetry,
     FunnelDecision,
     FunnelStage,
     evaluate_epistemic_funnel,
@@ -180,3 +181,34 @@ def test_stage4_certifies_full_funnel_and_blocks_same_model_family():
     assert certified.audit_seal["overall_status"] == ProvenanceClass.INDEPENDENTLY_AUDITED.value
     assert certified.audit_seal["promotable_as_verified"] is True
     assert len(certified.receipt_sha256) == 64
+
+
+def test_capability_efficiency_telemetry_distinguishes_brute_force_from_learned_reuse():
+    ev = _valid_trust_evidence()
+    brute = CapabilityEfficiencyTelemetry(
+        candidates_explored=500,
+        tokens_consumed=2_000_000,
+        reused_failure_lessons=0,
+        self_review_revisions=0,
+    )
+    learned = CapabilityEfficiencyTelemetry(
+        candidates_explored=10,
+        tokens_consumed=25_000,
+        reused_failure_lessons=4,
+        self_review_revisions=2,
+    )
+    assert brute.is_brute_force_heavy is True
+    assert learned.is_brute_force_heavy is False
+    assert learned.reuse_ratio == 0.4
+
+    receipt = evaluate_epistemic_funnel(
+        "gold-gap-learned",
+        trust_evidence=ev,
+        no_implicit_assumptions_confirmed=True,
+        generator_id="mistral-gen",
+        auditor_id="lean-auditor",
+        capability_telemetry=learned,
+    )
+    assert receipt.decision == FunnelDecision.CERTIFIED
+    assert receipt.efficiency_telemetry["is_brute_force_heavy"] is False
+    assert receipt.efficiency_telemetry["reused_failure_lessons"] == 4

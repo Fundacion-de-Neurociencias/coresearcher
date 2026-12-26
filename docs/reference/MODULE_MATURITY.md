@@ -8,7 +8,7 @@ supports; see the [claims register](CLAIMS_REGISTER.md) for that.
 
 | Level | Meaning | Modules |
 | --- | --- | --- |
-| Integrated | Used by the API and covered by tests | 34 |
+| Integrated | Used by the API and covered by tests | 36 |
 | Tested | Covered by tests, not reachable from the API | 77 |
 | Exercised | Referenced only by benchmark or demo scripts | 18 |
 | Prototype | No test, route or script references it | 19 |
@@ -46,7 +46,9 @@ supports; see the [claims register](CLAIMS_REGISTER.md) for that.
 | `constraint_box` | Prototype | - | - | - |
 | `constraint_court` | Prototype | - | - | - |
 | `constraint_discovery_engine` | Prototype | - | - | - |
+| `counterexample_gate` | Integrated | yes | yes | - |
 | `defeated_hypotheses_graveyard` | Prototype | - | - | - |
+| `determinism_conformance` | Integrated | yes | yes | - |
 | `discovery_forecast_registry` | Exercised | yes | - | yes |
 | `discovery_teams` | Exercised | - | - | yes |
 | `discovery_workbench` | Prototype | - | - | - |

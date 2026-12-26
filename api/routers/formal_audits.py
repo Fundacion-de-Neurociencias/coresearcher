@@ -1352,12 +1352,52 @@ def search_fork_audit_endpoint(payload: dict) -> dict:
 def exactness_bailout_audit_endpoint(payload: dict) -> dict:
     """
     Verifies a fast numeric or compiled path (GPU/CUDA, float32, fixed-width int64,
-    or clamped AST) against an exact Python arithmetic oracle (int, Fraction, Decimal),
-    triggering automatic bailout on overflow, clamp saturation, ill-conditioning, or drift.
+    clamped AST, or IEEE-754 reduction) against exact Python arithmetic (int, Fraction, Decimal, Shewchuk fsum),
+    triggering automatic bailout on overflow, clamp saturation, ill-conditioning, or order drift.
     """
     try:
         from python.discovery.exactness_bailout_guard import ExactnessBailoutGuard
 
         return ExactnessBailoutGuard.audit(payload).to_dict()
+    except Exception as e:
+        raise HTTPException(status_code=400, detail=str(e))
+
+
+@router.post(
+    "/api/discovery/formal/determinism-conformance",
+    summary="CDS-1 Cross-Platform Bitwise & Numeric Determinism Conformance Suite",
+    tags=["Formal Audits"],
+    dependencies=[Depends(require_api_key)],
+)
+def determinism_conformance_endpoint(payload: dict) -> dict:
+    """
+    Executes the CoResearcher Determinism Spec (CDS-1) conformance vectors across IEEE-754
+    binary64 bit-exact encoding, 14k-term non-associative summation, bailout regressions,
+    certified Taylor intervals, and provenance tier classification.
+    """
+    try:
+        from python.discovery.determinism_conformance import DeterminismConformanceRunner
+
+        return DeterminismConformanceRunner.audit(payload or {}).to_dict()
+    except Exception as e:
+        raise HTTPException(status_code=400, detail=str(e))
+
+
+@router.post(
+    "/api/discovery/formal/counterexample-audit",
+    summary="Constructive Counterexample & Statement Definition-Invariance Gate",
+    tags=["Formal Audits"],
+    dependencies=[Depends(require_api_key)],
+)
+def counterexample_audit_endpoint(payload: dict) -> dict:
+    """
+    Verifies that a claimed mathematical counterexample provides a non-tampered constructive
+    witness, preserves all original hypotheses without definition drift, and passes optional
+    exact arithmetic and Lean kernel validation.
+    """
+    try:
+        from python.discovery.counterexample_gate import CounterexampleStatementGate
+
+        return CounterexampleStatementGate.audit_payload(payload).to_dict()
     except Exception as e:
         raise HTTPException(status_code=400, detail=str(e))

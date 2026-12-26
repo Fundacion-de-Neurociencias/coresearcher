@@ -81,4 +81,19 @@ Entrypoints:
 * Enforces the rule that no fast numeric or compiled optimization (`cuda`, `float32`, fixed-width `int32`/`int64`, clamped Torch AST, or floating-point OLS) may emit a final result without a verified range/conditioning/precision proof or automatic bailout to exact Python arithmetic (`int`, `fractions.Fraction`, high-precision `decimal.Decimal`).
 * Detects fixed-width integer wraparound (e.g. `21!` wrapping negative in signed 64-bit), `float32` catastrophic cancellation, silent `clamp_bounds` saturation, ill-conditioned linear design matrices (`cond >= cond_threshold`), and non-finite inputs (`INVALID_OR_NONFINITE_INPUT`).
 * Exposed via REST (`POST /api/discovery/formal/exactness-bailout-audit`) and CLI (`coresearcher formal exactness-bailout`).
+* Supports `ReductionDeterminismSpec` (`mode="reduction"` / `verify_reduction_determinism`): compares IEEE-754 accumulation orders (forward, reverse, sorted magnitude, pairwise tree) against exact **Shewchuk `math.fsum`** and `Fraction`, emitting canonical `!d` IEEE-754 hex representations and flagging decision-threshold crossings (`decision_threshold_crossed`).
+
+---
+
+## 8. Cross-Platform Bitwise Provenance (`formal_provenance.py`) & `CDS-1` (`determinism_conformance.py`)
+
+* `formal_provenance.py` provides opt-in additive helpers `float64_ieee754_hex`, `sha256_bitwise`, and `audit_output_determinism(...)` classifying report outputs into `BIT_EXACT`, `CERTIFIED_BOUNDED`, or `RAW_FLOAT_EXPOSED` without breaking existing `output_sha256` contracts.
+* `DeterminismConformanceRunner.run(...)` executes the `CDS-1.0` corpus across IEEE-754 binary64 encoding, 14k-term non-associative cancelling sums, exact bailout regressions, certified `TaylorModel` interval bounds, and provenance tiering (`POST /api/discovery/formal/determinism-conformance`, `coresearcher formal determinism-check`).
+
+---
+
+## 9. Constructive Counterexample & Definition-Invariance Gate (`counterexample_gate.py`)
+
+* `CounterexampleStatementGate.audit(...)` separates verified constructive counterexamples (`VERIFIED_CONSTRUCTIVE_COUNTEREXAMPLE`) from definition-drifted negations (`REJECTED_STATEMENT_DRIFT_OR_DROPPED_HYPOTHESIS`), non-constructive stubs / unverified Lean `sorryAx` claims / exact-arithmetic falsifications (`REJECTED_NONCONSTRUCTIVE_OR_UNVERIFIED_WITNESS`), and tampered witness hashes (`REJECTED_TAMPERED_OR_INVALID_SPEC`).
+* Exposed via REST (`POST /api/discovery/formal/counterexample-audit`) and CLI (`coresearcher formal counterexample`).
 

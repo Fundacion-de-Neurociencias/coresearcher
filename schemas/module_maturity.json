@@ -224,11 +224,25 @@
       "tests": false
     },
     {
+      "api": true,
+      "level": "Integrated",
+      "module": "counterexample_gate",
+      "scripts": false,
+      "tests": true
+    },
+    {
       "api": false,
       "level": "Prototype",
       "module": "defeated_hypotheses_graveyard",
       "scripts": false,
       "tests": false
+    },
+    {
+      "api": true,
+      "level": "Integrated",
+      "module": "determinism_conformance",
+      "scripts": false,
+      "tests": true
     },
     {
       "api": true,

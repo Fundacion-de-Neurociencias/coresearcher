@@ -18,12 +18,17 @@ from __future__ import annotations
 
 import hashlib
 import json
+import math
 import platform
+import struct
 import sys
 from datetime import datetime, timezone
+from decimal import Decimal
+from enum import Enum
+from fractions import Fraction
 from functools import lru_cache
 from pathlib import Path
-from typing import Any, Dict, Optional
+from typing import Any, Dict, List, Optional, Sequence, Tuple
 
 from python.discovery import formal_thresholds
 
@@ -114,3 +119,140 @@ def build(
 def comparable(provenance: Dict[str, Any]) -> Dict[str, Any]:
     """The provenance block without volatile fields."""
     return {k: v for k, v in provenance.items() if k not in VOLATILE_FIELDS}
+
+
+class DeterminismTier(str, Enum):
+    """Cross-platform reproducibility classification for serialized report payloads."""
+
+    BIT_EXACT = "BIT_EXACT"
+    CERTIFIED_BOUNDED = "CERTIFIED_BOUNDED"
+    RAW_FLOAT_EXPOSED = "RAW_FLOAT_EXPOSED"
+
+
+def float64_ieee754_hex(value: float) -> str:
+    """Return canonical big-endian 16-char IEEE-754 binary64 hex, normalizing -0.0 to +0.0."""
+    if isinstance(value, bool) or not isinstance(value, (int, float)):
+        raise ValueError(f"Expected int or float for IEEE-754 encoding, got {type(value).__name__}.")
+    fv = float(value)
+    if not math.isfinite(fv):
+        raise ValueError(f"Non-finite float cannot be bitwise-encoded: {value!r}")
+    if fv == 0.0:
+        fv = 0.0
+    return struct.pack("!d", fv).hex()
+
+
+def ieee754_hex_to_float64(hex_str: str) -> float:
+    """Decode a 16-char big-endian IEEE-754 binary64 hex string back to a finite float."""
+    s = hex_str.strip().lower()
+    if len(s) != 16:
+        raise ValueError(f"Expected 16-char IEEE-754 binary64 hex string, got length {len(s)}.")
+    raw = bytes.fromhex(s)
+    fv = struct.unpack("!d", raw)[0]
+    if not math.isfinite(fv):
+        raise ValueError(f"Decoded IEEE-754 value is non-finite: {fv!r}")
+    return fv
+
+
+def encode_bitwise_payload(data: Any) -> Any:
+    """Recursively convert numbers into bit-exact cross-platform representations."""
+    if isinstance(data, bool) or data is None or isinstance(data, (int, str)):
+        return data
+    if isinstance(data, Fraction):
+        return {"__fraction__": [str(data.numerator), str(data.denominator)]}
+    if isinstance(data, Decimal):
+        if not data.is_finite():
+            raise ValueError(f"Non-finite Decimal cannot be bitwise-encoded: {data!r}")
+        return {"__decimal__": str(data)}
+    if isinstance(data, float):
+        fv = 0.0 if data == 0.0 else data
+        return {"__ieee754_f64__": float64_ieee754_hex(fv), "hex": float.hex(fv)}
+    if isinstance(data, Enum):
+        return encode_bitwise_payload(data.value)
+    if isinstance(data, dict):
+        return {str(k): encode_bitwise_payload(v) for k, v in sorted(data.items(), key=lambda kv: str(kv[0]))}
+    if isinstance(data, (list, tuple)):
+        return [encode_bitwise_payload(v) for v in data]
+    return str(data)
+
+
+def canonical_bitwise(data: Any) -> bytes:
+    """Canonical UTF-8 JSON bytes over bitwise-normalized values."""
+    return canonical(encode_bitwise_payload(data))
+
+
+def sha256_bitwise(data: Any) -> str:
+    """SHA-256 digest of the bitwise-normalized canonical representation."""
+    return sha256_bytes(canonical_bitwise(data))
+
+
+def _scan_raw_floats(obj: Any, path: str, out: List[Tuple[str, float]]) -> None:
+    if isinstance(obj, float):
+        out.append((path or "$", obj))
+        return
+    if isinstance(obj, dict):
+        for k, v in sorted(obj.items(), key=lambda kv: str(kv[0])):
+            child = f"{path}.{k}" if path else str(k)
+            _scan_raw_floats(v, child, out)
+        return
+    if isinstance(obj, (list, tuple)):
+        for idx, v in enumerate(obj):
+            _scan_raw_floats(v, f"{path}[{idx}]", out)
+
+
+def audit_output_determinism(
+    output_body: Dict[str, Any],
+    *,
+    exact_companion_keys: Sequence[str] = (
+        "exact_values_str",
+        "exact_ieee754_hex",
+        "shewchuk_fsum",
+        "interval_bounds",
+        "lo",
+        "hi",
+        "exact_rational_str",
+    ),
+) -> Dict[str, Any]:
+    """
+    Classify whether `output_body` is bit-exact, interval/exact-companion bounded,
+    or exposes raw IEEE-754 floats sensitive to cross-platform libm/reduction drift.
+    """
+    raw_floats: List[Tuple[str, float]] = []
+    _scan_raw_floats(output_body, "", raw_floats)
+
+    non_finite = [p for p, v in raw_floats if not math.isfinite(v)]
+    all_keys: set[str] = set()
+
+    def _collect_keys(node: Any) -> None:
+        if isinstance(node, dict):
+            for k, v in node.items():
+                all_keys.add(str(k))
+                _collect_keys(v)
+        elif isinstance(node, (list, tuple)):
+            for item in node:
+                _collect_keys(item)
+
+    _collect_keys(output_body)
+    companions_present = sorted(k for k in exact_companion_keys if k in all_keys)
+
+    if not raw_floats:
+        tier = DeterminismTier.BIT_EXACT
+    elif companions_present and not non_finite:
+        tier = DeterminismTier.CERTIFIED_BOUNDED
+    else:
+        tier = DeterminismTier.RAW_FLOAT_EXPOSED
+
+    bitwise_digest: Optional[str]
+    try:
+        bitwise_digest = sha256_bitwise(output_body)
+    except ValueError:
+        bitwise_digest = None
+
+    return {
+        "tier": tier.value,
+        "raw_float_count": len(raw_floats),
+        "raw_float_paths": [p for p, _ in raw_floats[:32]],
+        "non_finite_paths": non_finite,
+        "exact_companions_present": companions_present,
+        "bitwise_sha256": bitwise_digest,
+        "libm_sensitive_warning": tier == DeterminismTier.RAW_FLOAT_EXPOSED,
+    }

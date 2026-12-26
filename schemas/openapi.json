@@ -7324,9 +7324,111 @@
         "summary": "Register Prospective Forecast"
       }
     },
+    "/api/discovery/formal/counterexample-audit": {
+      "post": {
+        "description": "Verifies that a claimed mathematical counterexample provides a non-tampered constructive\nwitness, preserves all original hypotheses without definition drift, and passes optional\nexact arithmetic and Lean kernel validation.",
+        "operationId": "counterexample_audit_endpoint_api_discovery_formal_counterexample_audit_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "additionalProperties": true,
+                "title": "Payload",
+                "type": "object"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": true,
+                  "title": "Response Counterexample Audit Endpoint Api Discovery Formal Counterexample Audit Post",
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "APIKeyHeader": []
+          }
+        ],
+        "summary": "Constructive Counterexample & Statement Definition-Invariance Gate",
+        "tags": [
+          "Formal Audits"
+        ]
+      }
+    },
+    "/api/discovery/formal/determinism-conformance": {
+      "post": {
+        "description": "Executes the CoResearcher Determinism Spec (CDS-1) conformance vectors across IEEE-754\nbinary64 bit-exact encoding, 14k-term non-associative summation, bailout regressions,\ncertified Taylor intervals, and provenance tier classification.",
+        "operationId": "determinism_conformance_endpoint_api_discovery_formal_determinism_conformance_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "additionalProperties": true,
+                "title": "Payload",
+                "type": "object"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": true,
+                  "title": "Response Determinism Conformance Endpoint Api Discovery Formal Determinism Conformance Post",
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "APIKeyHeader": []
+          }
+        ],
+        "summary": "CDS-1 Cross-Platform Bitwise & Numeric Determinism Conformance Suite",
+        "tags": [
+          "Formal Audits"
+        ]
+      }
+    },
     "/api/discovery/formal/exactness-bailout-audit": {
       "post": {
-        "description": "Verifies a fast numeric or compiled path (GPU/CUDA, float32, fixed-width int64,\nor clamped AST) against an exact Python arithmetic oracle (int, Fraction, Decimal),\ntriggering automatic bailout on overflow, clamp saturation, ill-conditioning, or drift.",
+        "description": "Verifies a fast numeric or compiled path (GPU/CUDA, float32, fixed-width int64,\nclamped AST, or IEEE-754 reduction) against exact Python arithmetic (int, Fraction, Decimal, Shewchuk fsum),\ntriggering automatic bailout on overflow, clamp saturation, ill-conditioning, or order drift.",
         "operationId": "exactness_bailout_audit_endpoint_api_discovery_formal_exactness_bailout_audit_post",
         "requestBody": {
           "content": {

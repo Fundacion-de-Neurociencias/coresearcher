@@ -387,6 +387,49 @@ def exactness_bailout(args: argparse.Namespace) -> int:
     return 0
 
 
+def determinism_check(args: argparse.Namespace) -> int:
+    """Runs the CDS-1 cross-platform numeric & bitwise determinism conformance suite."""
+    from python.discovery.determinism_conformance import CDS1RunSpec, DeterminismConformanceRunner
+
+    payload: Dict[str, Any] = {}
+    if getattr(args, "spec", None):
+        raw = _read_json(Path(args.spec), "CDS-1 spec")
+        if not isinstance(raw, dict):
+            raise CliError("CDS-1 spec must be a JSON object", formal_status.EXIT_REFUSAL)
+        payload = raw
+    try:
+        report = DeterminismConformanceRunner.run(CDS1RunSpec.from_dict(payload))
+    except (TypeError, ValueError) as exc:
+        raise CliError(str(exc), formal_status.EXIT_REFUSAL) from exc
+
+    output = report.to_dict()
+    if args.out:
+        _write_json(Path(args.out), output)
+    print(json.dumps(output, indent=2, ensure_ascii=False))
+    return 0 if report.all_passed else formal_status.EXIT_REFUSAL
+
+
+def counterexample(args: argparse.Namespace) -> int:
+    """Audits a claimed constructive counterexample for witness soundness and statement invariance."""
+    from python.discovery.counterexample_gate import CounterexampleStatementGate
+
+    raw = _read_json(Path(args.spec), "counterexample audit spec")
+    if not isinstance(raw, dict):
+        raise CliError("counterexample audit spec must be a JSON object", formal_status.EXIT_REFUSAL)
+    if args.require_kernel:
+        raw = {**raw, "require_kernel": True}
+    try:
+        report = CounterexampleStatementGate.audit_payload(raw)
+    except (TypeError, ValueError) as exc:
+        raise CliError(str(exc), formal_status.EXIT_REFUSAL) from exc
+
+    output = report.to_dict()
+    if args.out:
+        _write_json(Path(args.out), output)
+    print(json.dumps(output, indent=2, ensure_ascii=False))
+    return 0 if report.passed else formal_status.EXIT_REFUSAL
+
+
 def _record_run(
     request: Dict[str, Any], args: argparse.Namespace, subcommand: str, clients: Optional[Dict[str, Any]] = None
 ) -> int:
@@ -805,13 +848,28 @@ def add_parser(subparsers) -> None:
         "exactness-bailout",
         help="Verify fast numeric/compiled results against exact Python arithmetic with automatic bailout",
     )
-    p_eb.add_argument("--spec", required=True, help="JSON exactness spec (expression or linear fit)")
+    p_eb.add_argument("--spec", required=True, help="JSON exactness spec (expression, linear fit, or reduction)")
     p_eb.add_argument(
         "--reject-on-bailout",
         action="store_true",
         help="Reject rather than recover when the fast path requires exact bailout",
     )
     p_eb.add_argument("--out", default=None, help="Optional output JSON report path")
+
+    p_dc = sub.add_parser(
+        "determinism-check",
+        help="Run the CDS-1 bitwise & numeric determinism conformance suite across reduction, IEEE-754, and intervals",
+    )
+    p_dc.add_argument("--spec", default=None, help="Optional JSON CDS1RunSpec filter file")
+    p_dc.add_argument("--out", default=None, help="Optional output JSON report path")
+
+    p_ce = sub.add_parser(
+        "counterexample",
+        help="Audit a claimed counterexample for constructive witness soundness and statement invariance",
+    )
+    p_ce.add_argument("--spec", required=True, help="JSON CounterexampleAuditSpec file")
+    p_ce.add_argument("--require-kernel", action="store_true", help="Require verified Lean kernel_check record")
+    p_ce.add_argument("--out", default=None, help="Optional output JSON report path")
 
     p_doc = sub.add_parser("doctor", help="Report z3, Lean and formalizer availability and the thresholds in force")
     p_doc.add_argument("--probe", action="store_true", help="Also contact the formalizer endpoint")
@@ -828,10 +886,12 @@ def main(args: argparse.Namespace) -> int:
         "trust": trust,
         "search-forks": search_forks,
         "exactness-bailout": exactness_bailout,
+        "determinism-check": determinism_check,
+        "counterexample": counterexample,
     }
     if not getattr(args, "formal_command", None):
         print(
-            "usage: coresearcher formal {run,analyze,fidelity,lean-lint,manuscript,trust,search-forks,exactness-bailout,doctor} ...",
+            "usage: coresearcher formal {run,analyze,fidelity,lean-lint,manuscript,trust,search-forks,exactness-bailout,determinism-check,counterexample,doctor} ...",
             file=sys.stderr,
         )
         return 2

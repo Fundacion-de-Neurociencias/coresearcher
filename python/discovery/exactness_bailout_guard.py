@@ -27,7 +27,7 @@ from typing import Any, Dict, List, Optional, Sequence, Tuple, Union
 
 import numpy as np
 
-from python.discovery.formal_provenance import canonical
+from python.discovery.formal_provenance import canonical, float64_ieee754_hex
 
 GUARD_SCHEMA = "coresearcher.exactness_bailout_guard/v1"
 INT32_MIN, INT32_MAX = -(2**31), 2**31 - 1
@@ -390,6 +390,48 @@ class LinearFitExactnessSpec:
 
 
 @dataclass(frozen=True)
+class ReductionDeterminismSpec:
+    """Audit floating-point sum/reduction order sensitivity against Shewchuk math.fsum & exact Fraction."""
+
+    audit_id: str
+    values: List[Union[int, float, Fraction, Decimal, str]]
+    fast_sum: Optional[float] = None
+    fast_dtype: str = "float64"
+    decision_threshold: Optional[float] = None
+    rel_tol: float = 1e-12
+    abs_tol: float = 1e-15
+    reject_on_bailout: bool = False
+
+    @classmethod
+    def from_dict(cls, payload: Dict[str, Any]) -> "ReductionDeterminismSpec":
+        fs = payload.get("fast_sum")
+        dt = payload.get("decision_threshold")
+        return cls(
+            audit_id=str(payload.get("audit_id", "reduction-determinism-210")),
+            values=list(payload.get("values") or ()),
+            fast_sum=float(fs) if fs is not None else None,
+            fast_dtype=str(payload.get("fast_dtype", "float64")),
+            decision_threshold=float(dt) if dt is not None else None,
+            rel_tol=float(payload.get("rel_tol", 1e-12)),
+            abs_tol=float(payload.get("abs_tol", 1e-15)),
+            reject_on_bailout=bool(payload.get("reject_on_bailout", False)),
+        )
+
+
+def _pairwise_float_sum(vals: Sequence[float]) -> float:
+    n = len(vals)
+    if n == 0:
+        return 0.0
+    if n <= 8:
+        acc = 0.0
+        for v in vals:
+            acc += v
+        return acc
+    mid = n // 2
+    return _pairwise_float_sum(vals[:mid]) + _pairwise_float_sum(vals[mid:])
+
+
+@dataclass(frozen=True)
 class ExactnessBailoutReport:
     """Audited result guaranteeing exact range/conditioning verification or exact Python bailout."""
 
@@ -408,6 +450,10 @@ class ExactnessBailoutReport:
     blocking_reasons: List[str]
     sha256_receipt: str
     schema: str = GUARD_SCHEMA
+    shewchuk_fsum: Optional[float] = None
+    exact_ieee754_hex: Optional[str] = None
+    order_spread: Optional[float] = None
+    decision_threshold_crossed: bool = False
 
     def to_dict(self) -> Dict[str, Any]:
         return {
@@ -425,6 +471,10 @@ class ExactnessBailoutReport:
             "exact_values_str": list(self.exact_values_str),
             "exact_values_float": list(self.exact_values_float),
             "blocking_reasons": list(self.blocking_reasons),
+            "shewchuk_fsum": self.shewchuk_fsum,
+            "exact_ieee754_hex": self.exact_ieee754_hex,
+            "order_spread": self.order_spread,
+            "decision_threshold_crossed": self.decision_threshold_crossed,
             "sha256_receipt": self.sha256_receipt,
         }
 
@@ -768,8 +818,201 @@ class ExactnessBailoutGuard:
         )
 
     @staticmethod
+    def verify_reduction_determinism(spec: ReductionDeterminismSpec) -> ExactnessBailoutReport:
+        """
+        Audit IEEE-754 summation non-associativity against Shewchuk exact `math.fsum` and exact `Fraction`.
+        Detects accumulation-order divergence and boundary crossings near `decision_threshold`.
+        """
+        if not spec.audit_id.strip():
+            raise ValueError("audit_id must be non-empty.")
+        if not spec.values:
+            msg = "ReductionDeterminismSpec requires a non-empty values sequence."
+            return ExactnessBailoutReport(
+                audit_id=spec.audit_id,
+                verdict=ExactnessVerdict.INVALID_OR_NONFINITE_INPUT,
+                fast_path_verified=False,
+                bailout_triggered=False,
+                fast_dtype=spec.fast_dtype,
+                max_relative_error=None,
+                max_absolute_error=None,
+                condition_number=None,
+                clamped_indices=[],
+                overflow_indices=[],
+                exact_values_str=[],
+                exact_values_float=[],
+                blocking_reasons=[msg],
+                sha256_receipt=_sha256_canonical({"audit_id": spec.audit_id, "err": msg}),
+            )
+
+        fracts: List[Fraction] = []
+        f_vals: List[float] = []
+        blocking: List[str] = []
+        for idx, raw_v in enumerate(spec.values):
+            try:
+                q = _to_fraction(raw_v)
+                fv = float(q)
+                if not math.isfinite(fv):
+                    raise ValueError(f"Float conversion non-finite at index {idx}.")
+            except Exception as exc:
+                msg = f"Element {idx}: {exc}"
+                blocking.append(msg)
+                return ExactnessBailoutReport(
+                    audit_id=spec.audit_id,
+                    verdict=ExactnessVerdict.INVALID_OR_NONFINITE_INPUT,
+                    fast_path_verified=False,
+                    bailout_triggered=False,
+                    fast_dtype=spec.fast_dtype,
+                    max_relative_error=None,
+                    max_absolute_error=None,
+                    condition_number=None,
+                    clamped_indices=[],
+                    overflow_indices=[],
+                    exact_values_str=[],
+                    exact_values_float=[],
+                    blocking_reasons=blocking,
+                    sha256_receipt=_sha256_canonical({"audit_id": spec.audit_id, "err": msg}),
+                )
+            fracts.append(q)
+            f_vals.append(fv)
+
+        exact_q = sum(fracts, Fraction(0, 1))
+        exact_str = str(exact_q)
+        fsum_val = math.fsum(f_vals)
+        if not math.isfinite(fsum_val):
+            msg = f"Canonical Shewchuk fsum overflowed float64 ({fsum_val!r})."
+            blocking.append(msg)
+            return ExactnessBailoutReport(
+                audit_id=spec.audit_id,
+                verdict=ExactnessVerdict.BAILOUT_TO_EXACT_PYTHON,
+                fast_path_verified=False,
+                bailout_triggered=True,
+                fast_dtype=spec.fast_dtype,
+                max_relative_error=float("inf"),
+                max_absolute_error=float("inf"),
+                condition_number=None,
+                clamped_indices=[],
+                overflow_indices=[0],
+                exact_values_str=[exact_str],
+                exact_values_float=[float("inf") if exact_q > 0 else float("-inf")],
+                blocking_reasons=blocking,
+                sha256_receipt=_sha256_canonical({"audit_id": spec.audit_id, "exact": exact_str, "overflow": True}),
+            )
+
+        ieee_hex = float64_ieee754_hex(fsum_val)
+        fwd_sum = 0.0
+        for v in f_vals:
+            fwd_sum += v
+        rev_sum = 0.0
+        for v in reversed(f_vals):
+            rev_sum += v
+        abs_sorted_sum = 0.0
+        for v in sorted(f_vals, key=abs):
+            abs_sorted_sum += v
+        desc_abs_sum = 0.0
+        for v in sorted(f_vals, key=abs, reverse=True):
+            desc_abs_sum += v
+        tree_sum = _pairwise_float_sum(f_vals)
+
+        order_sums = [fwd_sum, rev_sum, abs_sorted_sum, desc_abs_sum, tree_sum]
+        finite_orders = [s for s in order_sums if math.isfinite(s)]
+        order_spread = (
+            (max(finite_orders) - min(finite_orders)) if len(finite_orders) == len(order_sums) else float("inf")
+        )
+
+        fast_val = float(spec.fast_sum) if spec.fast_sum is not None else fwd_sum
+        overflowed: List[int] = []
+        need_bailout = False
+
+        with localcontext() as ctx:
+            ctx.prec = 60
+            exact_dec = Decimal(exact_q.numerator) / Decimal(exact_q.denominator)
+            if not math.isfinite(fast_val):
+                overflowed.append(0)
+                need_bailout = True
+                abs_err = float("inf")
+                rel_err = float("inf")
+                blocking.append(f"Fast reduction sum is non-finite ({fast_val!r}); exact bailout triggered.")
+            else:
+                fast_dec = Decimal(str(fast_val))
+                abs_err = float(abs(exact_dec - fast_dec))
+                denom = max(Decimal(1), abs(exact_dec))
+                rel_err = float(abs(exact_dec - fast_dec) / denom)
+                if abs_err > spec.abs_tol and rel_err > spec.rel_tol:
+                    need_bailout = True
+                    blocking.append(
+                        f"Reduction fast_sum={fast_val!r} diverges from exact sum {fsum_val!r} "
+                        f"(rel_err={rel_err:.3e}, abs_err={abs_err:.3e})."
+                    )
+
+        spread_tol = max(spec.abs_tol, spec.rel_tol * max(1.0, abs(fsum_val)))
+        if not math.isfinite(order_spread) or order_spread > spread_tol:
+            need_bailout = True
+            blocking.append(
+                f"Floating-point reduction non-associativity spread ({order_spread:.3e}) exceeds "
+                f"tolerance ({spread_tol:.3e}); canonical Shewchuk fsum / Fraction bailout required."
+            )
+
+        threshold_crossed = False
+        if spec.decision_threshold is not None:
+            th = spec.decision_threshold
+            exact_side = fsum_val >= th
+            if any(not math.isfinite(s) or (s >= th) != exact_side for s in (*order_sums, fast_val)):
+                threshold_crossed = True
+            elif math.isfinite(fast_val) and math.isfinite(order_spread):
+                if abs(fast_val - th) <= max(order_spread, abs(fast_val - fsum_val)) and abs(fast_val - fsum_val) > 0.0:
+                    threshold_crossed = True
+            if threshold_crossed:
+                need_bailout = True
+                blocking.append(
+                    f"Summation order drift threatens decision threshold {th!r} "
+                    f"(fsum={fsum_val!r}, fast={fast_val!r}, spread={order_spread:.3e})."
+                )
+
+        if need_bailout:
+            verdict = (
+                ExactnessVerdict.REJECTED_FAST_PATH_UNVERIFIED_MISMATCH
+                if spec.reject_on_bailout
+                else ExactnessVerdict.BAILOUT_TO_EXACT_PYTHON
+            )
+            fast_ok = False
+            bailout = True
+        else:
+            verdict = ExactnessVerdict.VERIFIED_FAST_PATH_WITHIN_BOUNDS
+            fast_ok = True
+            bailout = False
+
+        body = {
+            "audit_id": spec.audit_id,
+            "verdict": verdict.value,
+            "exact_str": exact_str,
+            "ieee754_hex": ieee_hex,
+        }
+        return ExactnessBailoutReport(
+            audit_id=spec.audit_id,
+            verdict=verdict,
+            fast_path_verified=fast_ok,
+            bailout_triggered=bailout,
+            fast_dtype=spec.fast_dtype,
+            max_relative_error=round(rel_err, 15) if math.isfinite(rel_err) else None,
+            max_absolute_error=round(abs_err, 15) if math.isfinite(abs_err) else None,
+            condition_number=None,
+            clamped_indices=[],
+            overflow_indices=overflowed,
+            exact_values_str=[exact_str],
+            exact_values_float=[fsum_val],
+            blocking_reasons=blocking,
+            sha256_receipt=_sha256_canonical(body),
+            shewchuk_fsum=fsum_val,
+            exact_ieee754_hex=ieee_hex,
+            order_spread=order_spread if math.isfinite(order_spread) else None,
+            decision_threshold_crossed=threshold_crossed,
+        )
+
+    @staticmethod
     def audit(payload: Dict[str, Any]) -> ExactnessBailoutReport:
-        mode = str(payload.get("mode", "")).strip().lower()
+        mode = str(payload.get("mode", payload.get("kind", ""))).strip().lower()
         if mode == "linear_fit" or ("design_matrix" in payload and "beta_fast" in payload):
             return ExactnessBailoutGuard.verify_linear_fit_exactness(LinearFitExactnessSpec.from_dict(payload))
+        if mode == "reduction" or "values" in payload:
+            return ExactnessBailoutGuard.verify_reduction_determinism(ReductionDeterminismSpec.from_dict(payload))
         return ExactnessBailoutGuard.verify_expression_exactness(ExpressionExactnessSpec.from_dict(payload))

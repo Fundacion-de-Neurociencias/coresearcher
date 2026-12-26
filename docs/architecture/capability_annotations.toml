@@ -451,12 +451,39 @@ title = "Exactness bailout guard for fast numeric and compiled evaluators"
 group = "statement-audits"
 what = """
 Verifies fast numeric or compiled evaluation paths (CUDA/GPU, float32, fixed-width integers, clamped Torch ASTs,
-and floating-point OLS fits) against exact Python int, Fraction, and high-precision Decimal arithmetic, triggering
-automatic exact bailout or rejection when overflow, clamping, ill-conditioning, or numeric drift occurs.
+floating-point OLS fits, and non-associative IEEE-754 reductions) against exact Python int, Fraction, Decimal,
+and Shewchuk math.fsum arithmetic, triggering automatic exact bailout or rejection when overflow, clamping,
+ill-conditioning, or order-induced numeric drift occurs.
 """
 files = ["python/discovery/exactness_bailout_guard.py"]
 endpoints = ["POST /api/discovery/formal/exactness-bailout-audit"]
 cli = ["formal exactness-bailout"]
+
+[[capability]]
+id = "determinism-conformance"
+title = "CDS-1 cross-platform bitwise and numeric determinism conformance suite"
+group = "statement-audits"
+what = """
+Runs the CDS-1 conformance specification across IEEE-754 binary64 bitwise encoding, 14,000-term non-associative
+summation reductions, integer/float32 bailout regressions, certified interval transcendentals, and provenance
+determinism tiering to verify cross-platform reproducibility.
+"""
+files = ["python/discovery/determinism_conformance.py"]
+endpoints = ["POST /api/discovery/formal/determinism-conformance"]
+cli = ["formal determinism-check"]
+
+[[capability]]
+id = "counterexample-gate"
+title = "Constructive counterexample and statement definition-invariance gate"
+group = "statement-audits"
+what = """
+Audits claimed mathematical counterexamples for constructive witness explicitness, exact Python arithmetic
+sanity, Lean kernel soundness (rejecting sorryAx and unauthorized axioms), and hypothesis/definition
+preservation relative to the original problem statement.
+"""
+files = ["python/discovery/counterexample_gate.py"]
+endpoints = ["POST /api/discovery/formal/counterexample-audit"]
+cli = ["formal counterexample"]
 
 # --------------------------------------------------------------------------------------------- registry and ledgers
 

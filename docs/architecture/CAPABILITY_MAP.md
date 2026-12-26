@@ -27,7 +27,7 @@ supplies. They are listed here with those caveats, so nobody mistakes them for w
 the product today are the formal core, the verification chain, the statement and manuscript audits, the registry
 and ledgers, the biomedical checks, the regression benchmarks and the research lifecycle.
 
-The map covers **66 capabilities** in 11 groups: 143 REST endpoints, 32 CLI commands and 165 Python modules, plus every script, example, benchmark file and integration in the repository (except `archive/`).
+The map covers **68 capabilities** in 11 groups: 145 REST endpoints, 34 CLI commands and 167 Python modules, plus every script, example, benchmark file and integration in the repository (except `archive/`).
 
 ## How to read an entry
 
@@ -69,6 +69,8 @@ Each capability lists:
 | [Witness corollary audit for formal theorems](#witness-corollary-audit) | Statement and manuscript audits | 0 | 0 | 1 tested | - | - |
 | [Search-fork provenance and unmotivated-jump ('rabbit-in-hat') auditor](#search-fork-auditor) | Statement and manuscript audits | 1 | 1 | 1 integrated | - | - |
 | [Exactness bailout guard for fast numeric and compiled evaluators](#exactness-bailout-guard) | Statement and manuscript audits | 1 | 1 | 1 integrated | - | - |
+| [CDS-1 cross-platform bitwise and numeric determinism conformance suite](#determinism-conformance) | Statement and manuscript audits | 1 | 1 | 1 integrated | - | - |
+| [Constructive counterexample and statement definition-invariance gate](#counterexample-gate) | Statement and manuscript audits | 1 | 1 | 1 integrated | - | - |
 | [Registry of cited results and premises](#cited-registry) | Registry and ledgers | 8 | 7 | 1 integrated, 2 tested, 1 outside register | yes | 1 |
 | [Obligation ledger and machine-checked proof cases](#obligation-ledger) | Registry and ledgers | 2 | 0 | 1 integrated, 2 tested, 1 exercised | - | - |
 | [Pre-flight data hygiene, cryptographic audit seal, and refutation ROI](#preflight-audit-and-roi) | Registry and ledgers | 0 | 0 | 3 tested | - | - |
@@ -156,7 +158,7 @@ Represents a hypothesis as variables, constraints and claims over a declared sta
 
 **ADRs:** [ADR-006](../decisions/ADR-DISCOVERY-006_CONSTRAINT_LEDGER_AND_FORMAL_LOGIC.md), [ADR-059](../decisions/ADR-DISCOVERY-059-FORMAL-HYPOTHESIS-OBJECT.md), [ADR-060](../decisions/ADR-DISCOVERY-060-SMT-BACKEND-AND-CONSEQUENCES.md), [ADR-064](../decisions/ADR-DISCOVERY-064-FORMALIZER-SELF-CONSISTENCY-GATE.md), [ADR-067](../decisions/ADR-DISCOVERY-067-EVIDENCE-CONTRACT-FOR-EDITXT.md), [ADR-068](../decisions/ADR-DISCOVERY-068-AUDITABLE-FORMAL-VERDICTS.md)
 
-**Tests:** `test_block_d_freeze_ledger_chain.py`, `test_block_e_biomedical.py`, `test_cited_registry.py`, `test_counterexample_search.py`, `test_ed_polarity_case.py`, `test_evidence_service.py`, `test_exactness_bailout_guard.py`, `test_formal_audit.py`, `test_formal_capabilities.py`, `test_formal_hypothesis.py`, `test_formal_smt.py`, `test_formal_workbench.py`, `test_formalization_gate.py`, `test_formalizer_v2.py`, `test_integer_variables.py`, `test_kernel_records.py`, `test_manuscript_audit.py`, `test_oase_adapter.py`, `test_openai_math_chain.py`, `test_preregistration.py`, `test_statement_fidelity.py`
+**Tests:** `test_block_d_freeze_ledger_chain.py`, `test_block_e_biomedical.py`, `test_cited_registry.py`, `test_counterexample_search.py`, `test_determinism_and_counterexample_gate.py`, `test_ed_polarity_case.py`, `test_evidence_service.py`, `test_exactness_bailout_guard.py`, `test_formal_audit.py`, `test_formal_capabilities.py`, `test_formal_hypothesis.py`, `test_formal_smt.py`, `test_formal_workbench.py`, `test_formalization_gate.py`, `test_formalizer_v2.py`, `test_integer_variables.py`, `test_kernel_records.py`, `test_manuscript_audit.py`, `test_oase_adapter.py`, `test_openai_math_chain.py`, `test_preregistration.py`, `test_statement_fidelity.py`
 
 <a id="formalizer-gate"></a>
 
@@ -248,7 +250,7 @@ A GitHub Actions workflow (Lean kernel checks) runs the Lean kernel on a Linux r
 
 **ADRs:** [ADR-092](../decisions/ADR-DISCOVERY-092-RECORDED-KERNEL-CHECKS.md)
 
-**Tests:** `test_formal_capabilities.py`, `test_kernel_records.py`, `test_local_smoothing_case.py`, `test_preregistration.py`, `test_trivial_witness_probe.py`
+**Tests:** `test_determinism_and_counterexample_gate.py`, `test_formal_capabilities.py`, `test_kernel_records.py`, `test_local_smoothing_case.py`, `test_preregistration.py`, `test_trivial_witness_probe.py`
 
 ## Verification chain
 
@@ -525,7 +527,7 @@ Audits whether every auxiliary lemma, representation switch, or creative pivot i
 
 ### Exactness bailout guard for fast numeric and compiled evaluators
 
-Verifies fast numeric or compiled evaluation paths (CUDA/GPU, float32, fixed-width integers, clamped Torch ASTs, and floating-point OLS fits) against exact Python int, Fraction, and high-precision Decimal arithmetic, triggering automatic exact bailout or rejection when overflow, clamping, ill-conditioning, or numeric drift occurs.
+Verifies fast numeric or compiled evaluation paths (CUDA/GPU, float32, fixed-width integers, clamped Torch ASTs, floating-point OLS fits, and non-associative IEEE-754 reductions) against exact Python int, Fraction, Decimal, and Shewchuk math.fsum arithmetic, triggering automatic exact bailout or rejection when overflow, clamping, ill-conditioning, or order-induced numeric drift occurs.
 
 | Module | Maturity | Endpoints using it |
 | --- | --- | --- |
@@ -535,7 +537,7 @@ Verifies fast numeric or compiled evaluation paths (CUDA/GPU, float32, fixed-wid
 
 | Method | Path | Summary |
 | --- | --- | --- |
-| POST | `/api/discovery/formal/exactness-bailout-audit` | Verifies a fast numeric or compiled path (GPU/CUDA, float32, fixed-width int64, or clamped AST) against an exact Python arithmetic oracle (int, Fraction, Decimal), triggering automatic bailout on overflow, clamp saturation, ill-conditioning, or drift. |
+| POST | `/api/discovery/formal/exactness-bailout-audit` | Verifies a fast numeric or compiled path (GPU/CUDA, float32, fixed-width int64, clamped AST, or IEEE-754 reduction) against exact Python arithmetic (int, Fraction, Decimal, Shewchuk fsum), triggering automatic bailout on overflow, clamp saturation, ill-conditioning, or order drift. |
 
 </details>
 
@@ -543,7 +545,55 @@ Verifies fast numeric or compiled evaluation paths (CUDA/GPU, float32, fixed-wid
 
 **ADRs:** none cited
 
-**Tests:** `test_exactness_bailout_guard.py`
+**Tests:** `test_determinism_and_counterexample_gate.py`, `test_exactness_bailout_guard.py`
+
+<a id="determinism-conformance"></a>
+
+### CDS-1 cross-platform bitwise and numeric determinism conformance suite
+
+Runs the CDS-1 conformance specification across IEEE-754 binary64 bitwise encoding, 14,000-term non-associative summation reductions, integer/float32 bailout regressions, certified interval transcendentals, and provenance determinism tiering to verify cross-platform reproducibility.
+
+| Module | Maturity | Endpoints using it |
+| --- | --- | --- |
+| [`python/discovery/determinism_conformance.py`](../../python/discovery/determinism_conformance.py) | Integrated | - |
+
+<details><summary>1 endpoint(s)</summary>
+
+| Method | Path | Summary |
+| --- | --- | --- |
+| POST | `/api/discovery/formal/determinism-conformance` | Executes the CoResearcher Determinism Spec (CDS-1) conformance vectors across IEEE-754 binary64 bit-exact encoding, 14k-term non-associative summation, bailout regressions, certified Taylor intervals, and provenance tier classification. |
+
+</details>
+
+**CLI:** `coresearcher formal determinism-check`
+
+**ADRs:** none cited
+
+**Tests:** `test_determinism_and_counterexample_gate.py`
+
+<a id="counterexample-gate"></a>
+
+### Constructive counterexample and statement definition-invariance gate
+
+Audits claimed mathematical counterexamples for constructive witness explicitness, exact Python arithmetic sanity, Lean kernel soundness (rejecting sorryAx and unauthorized axioms), and hypothesis/definition preservation relative to the original problem statement.
+
+| Module | Maturity | Endpoints using it |
+| --- | --- | --- |
+| [`python/discovery/counterexample_gate.py`](../../python/discovery/counterexample_gate.py) | Integrated | - |
+
+<details><summary>1 endpoint(s)</summary>
+
+| Method | Path | Summary |
+| --- | --- | --- |
+| POST | `/api/discovery/formal/counterexample-audit` | Verifies that a claimed mathematical counterexample provides a non-tampered constructive witness, preserves all original hypotheses without definition drift, and passes optional exact arithmetic and Lean kernel validation. |
+
+</details>
+
+**CLI:** `coresearcher formal counterexample`
+
+**ADRs:** none cited
+
+**Tests:** `test_determinism_and_counterexample_gate.py`
 
 ## Registry and ledgers
 
@@ -631,7 +681,7 @@ Separates self-reported generator claims from independently audited SHA-256 metr
 
 **ADRs:** none cited
 
-**Tests:** `test_neurosymbolic_friction_loop.py`, `test_preflight_data_gate.py`, `test_verification_cost_and_audit_seal.py`, `test_witness_corollary_audit.py`
+**Tests:** `test_determinism_and_counterexample_gate.py`, `test_neurosymbolic_friction_loop.py`, `test_preflight_data_gate.py`, `test_verification_cost_and_audit_seal.py`, `test_witness_corollary_audit.py`
 
 ## Biomedical domain
 
@@ -1856,7 +1906,7 @@ Assembles the FastAPI application from the routers: CORS, rate limiting, API-key
 
 **ADRs:** [ADR-009](../decisions/ADR-DISCOVERY-009_DISCOVERY_WORKBENCH.md)
 
-**Tests:** `conftest.py`, `test_api_endpoints.py`, `test_api_security.py`, `test_autopoietic_closure_auditor.py`, `test_biomacromolecular_auditor.py`, `test_capability_map.py`, `test_cogentic_proof_orchestrator.py`, `test_era_empirical_engine.py`, `test_evidence_service.py`, `test_exactness_bailout_guard.py`, `test_frontier_math_flywheel.py`, `test_hakken_dream_rsi_engine.py`, `test_hypothesis_tournament_arena.py`, `test_research_lifecycle.py`, `test_search_fork_auditor.py`, `test_vega_decision_engine.py`
+**Tests:** `conftest.py`, `test_api_endpoints.py`, `test_api_security.py`, `test_autopoietic_closure_auditor.py`, `test_biomacromolecular_auditor.py`, `test_capability_map.py`, `test_cogentic_proof_orchestrator.py`, `test_determinism_and_counterexample_gate.py`, `test_era_empirical_engine.py`, `test_evidence_service.py`, `test_exactness_bailout_guard.py`, `test_frontier_math_flywheel.py`, `test_hakken_dream_rsi_engine.py`, `test_hypothesis_tournament_arena.py`, `test_research_lifecycle.py`, `test_search_fork_auditor.py`, `test_vega_decision_engine.py`
 
 <a id="cli-shell"></a>
 
@@ -1876,7 +1926,7 @@ The `coresearcher` command: `serve` starts the API, `test` runs the test suite, 
 
 **ADRs:** [ADR-068](../decisions/ADR-DISCOVERY-068-AUDITABLE-FORMAL-VERDICTS.md), [ADR-085](../decisions/ADR-DISCOVERY-085-FREEZE-LEDGER-CHAIN.md), [ADR-086](../decisions/ADR-DISCOVERY-086-BIOMEDICAL-DOMAIN-TRANSFER.md)
 
-**Tests:** `test_cli.py`, `test_concordance_score.py`, `test_exactness_bailout_guard.py`, `test_research_package.py`, `test_search_fork_auditor.py`, `test_unknown_mechanism_v4.py`
+**Tests:** `test_cli.py`, `test_concordance_score.py`, `test_determinism_and_counterexample_gate.py`, `test_exactness_bailout_guard.py`, `test_research_package.py`, `test_search_fork_auditor.py`, `test_unknown_mechanism_v4.py`
 
 <a id="research-lifecycle"></a>
 

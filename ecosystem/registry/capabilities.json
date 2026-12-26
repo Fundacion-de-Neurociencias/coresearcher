@@ -607,6 +607,27 @@
       "adrs": []
     },
     {
+      "id": "complexity-seam-and-barrier-gate",
+      "title": "Cross-lemma quantifier seam, barrier evasion, and streaming transcript gate",
+      "group": "statement-audits",
+      "description": "Audits complexity separation proofs (such as NEXP != TC0 or P != NP) across Z3/lattice cross-lemma regime and quantifier seams, mandatory Relativization / Natural Proofs / Algebrization evasion accounting, hidden-constant asymptotic crossover domination, and O(1)-RAM streaming multi-model JSONL transcript logs for ad-hoc patches.",
+      "status": "",
+      "verification_chain": "",
+      "caveats": [],
+      "maturity": {
+        "python/discovery/complexity_seam_and_barrier_gate.py": "Integrated"
+      },
+      "endpoints": [
+        "POST /api/discovery/formal/complexity-seam-audit"
+      ],
+      "hidden_endpoints": [],
+      "cli": [
+        "coresearcher formal complexity-seam"
+      ],
+      "files": [],
+      "adrs": []
+    },
+    {
       "id": "cited-registry",
       "title": "Registry of cited results and premises",
       "group": "registry-ledger",

@@ -7324,6 +7324,57 @@
         "summary": "Register Prospective Forecast"
       }
     },
+    "/api/discovery/formal/complexity-seam-audit": {
+      "post": {
+        "description": "Audits complexity-separation proof pipelines (e.g. NEXP != TC0, P != NP) across\ncross-lemma regime/quantifier seams in Z3, Relativization/Natural-Proofs/Algebrization\nevasion accounting, asymptotic hidden-constant crossover bounds, and streaming multi-model\nJSONL proof transcripts.",
+        "operationId": "complexity_seam_audit_endpoint_api_discovery_formal_complexity_seam_audit_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "additionalProperties": true,
+                "title": "Payload",
+                "type": "object"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": true,
+                  "title": "Response Complexity Seam Audit Endpoint Api Discovery Formal Complexity Seam Audit Post",
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "APIKeyHeader": []
+          }
+        ],
+        "summary": "Cross-Lemma Quantifier Seam, Barrier Evasion & Streaming Transcript Gate",
+        "tags": [
+          "Formal Audits"
+        ]
+      }
+    },
     "/api/discovery/formal/counterexample-audit": {
       "post": {
         "description": "Verifies that a claimed mathematical counterexample provides a non-tampered constructive\nwitness, preserves all original hypotheses without definition drift, and passes optional\nexact arithmetic and Lean kernel validation.",

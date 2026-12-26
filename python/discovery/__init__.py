@@ -639,6 +639,16 @@ from .world_model_adapter import (
     SafetyConstraintSpec,
     WorldModelEpistemicAdapter,
 )
+from .complexity_seam_and_barrier_gate import (
+    AsymptoticScalingClaimSpec,
+    BarrierEvasionSpec,
+    ComplexityAuditVerdict,
+    ComplexityProofAuditReport,
+    ComplexityProofAuditSpec,
+    ComplexitySeamAndBarrierAuditor,
+    LemmaContractSpec,
+    stream_audit_transcript_records,
+)
 
 __all__ = [
 
@@ -1113,4 +1123,12 @@ __all__ = [
     "WitnessAuditVerdict",
     "WitnessCorollarySpec",
     "audit_witness_corollaries",
+    "AsymptoticScalingClaimSpec",
+    "BarrierEvasionSpec",
+    "ComplexityAuditVerdict",
+    "ComplexityProofAuditReport",
+    "ComplexityProofAuditSpec",
+    "ComplexitySeamAndBarrierAuditor",
+    "LemmaContractSpec",
+    "stream_audit_transcript_records",
 ]

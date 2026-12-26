@@ -2,7 +2,7 @@
 
 > Generated from [`schemas/openapi.json`](../../schemas/openapi.json). Do not edit by hand.
 
-Operations: 147. Interactive documentation is served at `/docs` when the API runs.
+Operations: 148. Interactive documentation is served at `/docs` when the API runs.
 
 Authentication: write operations (`POST`, `PUT`, `DELETE`) require the `X-API-Key` header
 matching `CORESEARCHER_API_KEY`. Read operations are public on the bound interface.
@@ -45,6 +45,7 @@ Webhooks are verified with the `X-Hub-Signature-256` header.
 | `GET` | `/api/discovery/forecasts/audit-integrity` | Public | Audit Forecast Integrity |
 | `GET` | `/api/discovery/forecasts/list` | Public | List Prospective Forecasts |
 | `POST` | `/api/discovery/forecasts/register` | API key | Register Prospective Forecast |
+| `POST` | `/api/discovery/formal/complexity-seam-audit` | API key | Cross-Lemma Quantifier Seam, Barrier Evasion & Streaming Transcript Gate |
 | `POST` | `/api/discovery/formal/counterexample-audit` | API key | Constructive Counterexample & Statement Definition-Invariance Gate |
 | `POST` | `/api/discovery/formal/determinism-conformance` | API key | CDS-1 Cross-Platform Bitwise & Numeric Determinism Conformance Suite |
 | `POST` | `/api/discovery/formal/exactness-bailout-audit` | API key | Exactness Bailout Guard for Fast Numeric/Compiled Paths |

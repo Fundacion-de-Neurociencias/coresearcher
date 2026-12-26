@@ -27,7 +27,7 @@ supplies. They are listed here with those caveats, so nobody mistakes them for w
 the product today are the formal core, the verification chain, the statement and manuscript audits, the registry
 and ledgers, the biomedical checks, the regression benchmarks and the research lifecycle.
 
-The map covers **71 capabilities** in 11 groups: 148 REST endpoints, 37 CLI commands and 170 Python modules, plus every script, example, benchmark file and integration in the repository (except `archive/`).
+The map covers **72 capabilities** in 11 groups: 149 REST endpoints, 38 CLI commands and 171 Python modules, plus every script, example, benchmark file and integration in the repository (except `archive/`).
 
 ## How to read an entry
 
@@ -74,6 +74,7 @@ Each capability lists:
 | [Residual-equivalence and non-degenerate probe gate](#residual-equivalence-gate) | Statement and manuscript audits | 1 | 1 | 1 integrated | - | - |
 | [Four-stage epistemic funnel and Spec-First Anti-Swarm-Bloat gate](#epistemic-funnel-gate) | Statement and manuscript audits | 1 | 1 | 1 integrated | - | - |
 | [Differential return and state-update completeness gate](#state-update-equivalence) | Statement and manuscript audits | 1 | 1 | 1 integrated | - | - |
+| [Cross-lemma quantifier seam, barrier evasion, and streaming transcript gate](#complexity-seam-and-barrier-gate) | Statement and manuscript audits | 1 | 1 | 1 integrated | - | - |
 | [Registry of cited results and premises](#cited-registry) | Registry and ledgers | 8 | 7 | 1 integrated, 2 tested, 1 outside register | yes | 1 |
 | [Obligation ledger and machine-checked proof cases](#obligation-ledger) | Registry and ledgers | 2 | 0 | 1 integrated, 2 tested, 1 exercised | - | - |
 | [Pre-flight data hygiene, cryptographic audit seal, and refutation ROI](#preflight-audit-and-roi) | Registry and ledgers | 0 | 0 | 3 tested | - | - |
@@ -161,7 +162,7 @@ Represents a hypothesis as variables, constraints and claims over a declared sta
 
 **ADRs:** [ADR-006](../decisions/ADR-DISCOVERY-006_CONSTRAINT_LEDGER_AND_FORMAL_LOGIC.md), [ADR-059](../decisions/ADR-DISCOVERY-059-FORMAL-HYPOTHESIS-OBJECT.md), [ADR-060](../decisions/ADR-DISCOVERY-060-SMT-BACKEND-AND-CONSEQUENCES.md), [ADR-064](../decisions/ADR-DISCOVERY-064-FORMALIZER-SELF-CONSISTENCY-GATE.md), [ADR-067](../decisions/ADR-DISCOVERY-067-EVIDENCE-CONTRACT-FOR-EDITXT.md), [ADR-068](../decisions/ADR-DISCOVERY-068-AUDITABLE-FORMAL-VERDICTS.md)
 
-**Tests:** `test_block_d_freeze_ledger_chain.py`, `test_block_e_biomedical.py`, `test_cited_registry.py`, `test_counterexample_search.py`, `test_determinism_and_counterexample_gate.py`, `test_ed_polarity_case.py`, `test_evidence_service.py`, `test_exactness_bailout_guard.py`, `test_formal_audit.py`, `test_formal_capabilities.py`, `test_formal_hypothesis.py`, `test_formal_smt.py`, `test_formal_workbench.py`, `test_formalization_gate.py`, `test_formalizer_v2.py`, `test_integer_variables.py`, `test_kernel_records.py`, `test_manuscript_audit.py`, `test_oase_adapter.py`, `test_openai_math_chain.py`, `test_preregistration.py`, `test_residual_equivalence_gate.py`, `test_state_update_and_spec_first_gate.py`, `test_statement_fidelity.py`
+**Tests:** `test_block_d_freeze_ledger_chain.py`, `test_block_e_biomedical.py`, `test_cited_registry.py`, `test_complexity_seam_and_barrier_gate.py`, `test_counterexample_search.py`, `test_determinism_and_counterexample_gate.py`, `test_ed_polarity_case.py`, `test_evidence_service.py`, `test_exactness_bailout_guard.py`, `test_formal_audit.py`, `test_formal_capabilities.py`, `test_formal_hypothesis.py`, `test_formal_smt.py`, `test_formal_workbench.py`, `test_formalization_gate.py`, `test_formalizer_v2.py`, `test_integer_variables.py`, `test_kernel_records.py`, `test_manuscript_audit.py`, `test_oase_adapter.py`, `test_openai_math_chain.py`, `test_preregistration.py`, `test_residual_equivalence_gate.py`, `test_state_update_and_spec_first_gate.py`, `test_statement_fidelity.py`
 
 <a id="formalizer-gate"></a>
 
@@ -670,6 +671,30 @@ Executes static Python AST-to-SymPy symbolic comparison between a reference scie
 
 **Tests:** `test_state_update_and_spec_first_gate.py`
 
+<a id="complexity-seam-and-barrier-gate"></a>
+
+### Cross-lemma quantifier seam, barrier evasion, and streaming transcript gate
+
+Audits complexity separation proofs (such as NEXP != TC0 or P != NP) across Z3/lattice cross-lemma regime and quantifier seams, mandatory Relativization / Natural Proofs / Algebrization evasion accounting, hidden-constant asymptotic crossover domination, and O(1)-RAM streaming multi-model JSONL transcript logs for ad-hoc patches.
+
+| Module | Maturity | Endpoints using it |
+| --- | --- | --- |
+| [`python/discovery/complexity_seam_and_barrier_gate.py`](../../python/discovery/complexity_seam_and_barrier_gate.py) | Integrated | - |
+
+<details><summary>1 endpoint(s)</summary>
+
+| Method | Path | Summary |
+| --- | --- | --- |
+| POST | `/api/discovery/formal/complexity-seam-audit` | Audits complexity-separation proof pipelines (e.g. NEXP != TC0, P != NP) across cross-lemma regime/quantifier seams in Z3, Relativization/Natural-Proofs/Algebrization evasion accounting, asymptotic hidden-constant crossover bounds, and streaming multi-model JSONL proof transcripts. |
+
+</details>
+
+**CLI:** `coresearcher formal complexity-seam`
+
+**ADRs:** none cited
+
+**Tests:** `test_complexity_seam_and_barrier_gate.py`
+
 ## Registry and ledgers
 
 Tamper-evident records: the registry of cited results and premises with dependency propagation (ADR-083), and the obligation ledger of claimed mathematical results with its machine-checked proof cases (ADR-076).
@@ -756,7 +781,7 @@ Separates self-reported generator claims from independently audited SHA-256 metr
 
 **ADRs:** none cited
 
-**Tests:** `test_determinism_and_counterexample_gate.py`, `test_epistemic_funnel_gate.py`, `test_neurosymbolic_friction_loop.py`, `test_preflight_data_gate.py`, `test_residual_equivalence_gate.py`, `test_state_update_and_spec_first_gate.py`, `test_verification_cost_and_audit_seal.py`, `test_witness_corollary_audit.py`
+**Tests:** `test_complexity_seam_and_barrier_gate.py`, `test_determinism_and_counterexample_gate.py`, `test_epistemic_funnel_gate.py`, `test_neurosymbolic_friction_loop.py`, `test_preflight_data_gate.py`, `test_residual_equivalence_gate.py`, `test_state_update_and_spec_first_gate.py`, `test_verification_cost_and_audit_seal.py`, `test_witness_corollary_audit.py`
 
 ## Biomedical domain
 
@@ -1981,7 +2006,7 @@ Assembles the FastAPI application from the routers: CORS, rate limiting, API-key
 
 **ADRs:** [ADR-009](../decisions/ADR-DISCOVERY-009_DISCOVERY_WORKBENCH.md)
 
-**Tests:** `conftest.py`, `test_api_endpoints.py`, `test_api_security.py`, `test_autopoietic_closure_auditor.py`, `test_biomacromolecular_auditor.py`, `test_capability_map.py`, `test_cogentic_proof_orchestrator.py`, `test_determinism_and_counterexample_gate.py`, `test_era_empirical_engine.py`, `test_evidence_service.py`, `test_exactness_bailout_guard.py`, `test_frontier_math_flywheel.py`, `test_hakken_dream_rsi_engine.py`, `test_hypothesis_tournament_arena.py`, `test_research_lifecycle.py`, `test_residual_equivalence_gate.py`, `test_search_fork_auditor.py`, `test_state_update_and_spec_first_gate.py`, `test_vega_decision_engine.py`
+**Tests:** `conftest.py`, `test_api_endpoints.py`, `test_api_security.py`, `test_autopoietic_closure_auditor.py`, `test_biomacromolecular_auditor.py`, `test_capability_map.py`, `test_cogentic_proof_orchestrator.py`, `test_complexity_seam_and_barrier_gate.py`, `test_determinism_and_counterexample_gate.py`, `test_era_empirical_engine.py`, `test_evidence_service.py`, `test_exactness_bailout_guard.py`, `test_frontier_math_flywheel.py`, `test_hakken_dream_rsi_engine.py`, `test_hypothesis_tournament_arena.py`, `test_research_lifecycle.py`, `test_residual_equivalence_gate.py`, `test_search_fork_auditor.py`, `test_state_update_and_spec_first_gate.py`, `test_vega_decision_engine.py`
 
 <a id="cli-shell"></a>
 
@@ -2001,7 +2026,7 @@ The `coresearcher` command: `serve` starts the API, `test` runs the test suite, 
 
 **ADRs:** [ADR-068](../decisions/ADR-DISCOVERY-068-AUDITABLE-FORMAL-VERDICTS.md), [ADR-085](../decisions/ADR-DISCOVERY-085-FREEZE-LEDGER-CHAIN.md), [ADR-086](../decisions/ADR-DISCOVERY-086-BIOMEDICAL-DOMAIN-TRANSFER.md)
 
-**Tests:** `test_cli.py`, `test_concordance_score.py`, `test_determinism_and_counterexample_gate.py`, `test_exactness_bailout_guard.py`, `test_research_package.py`, `test_residual_equivalence_gate.py`, `test_search_fork_auditor.py`, `test_state_update_and_spec_first_gate.py`, `test_unknown_mechanism_v4.py`
+**Tests:** `test_cli.py`, `test_complexity_seam_and_barrier_gate.py`, `test_concordance_score.py`, `test_determinism_and_counterexample_gate.py`, `test_exactness_bailout_guard.py`, `test_research_package.py`, `test_residual_equivalence_gate.py`, `test_search_fork_auditor.py`, `test_state_update_and_spec_first_gate.py`, `test_unknown_mechanism_v4.py`
 
 <a id="research-lifecycle"></a>
 

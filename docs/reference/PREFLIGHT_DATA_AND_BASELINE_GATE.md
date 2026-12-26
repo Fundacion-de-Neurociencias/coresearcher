@@ -111,3 +111,13 @@ Entrypoints:
 * `StateUpdateEquivalenceAuditor.audit(...)` compares a reference scientific routine and refactored candidate via static Python AST-to-SymPy analysis across both `return` slots and state-mutation targets (`state["grad"]`, `+=`, `atom.fx`), catching `REJECTED_RETURN_MATCH_STATE_MISMATCH` when returns agree but a computed term is dropped from the state update, as well as `unconsumed_candidate_terms` (`POST /api/discovery/formal/state-update-equivalence`, `coresearcher formal state-update-equiv`).
 * `verify_spec_first_swarm(...)` and `evaluate_epistemic_funnel(..., swarm_contract=..., enforce_spec_first=True)` enforce a frozen `spec_sha256`, `frozen_acceptance_criteria`, and hard `max_budget_usd` / `max_agents_allowed` bounds at Stage 1 (`BLOCKED_UNSPECIFIED_SWARM_OR_BUDGET`; `POST /api/discovery/formal/spec-first-swarm-audit`, `coresearcher formal spec-first-check`).
 
+---
+
+## 12. Complexity Quantifier Seam, Barrier Evasion & Streaming Transcript Gate (`complexity_seam_and_barrier_gate.py`)
+
+* `ComplexitySeamAndBarrierAuditor.audit(...)` inspects multi-lemma separation proofs across four dimensions:
+  1. Cross-lemma regime & quantifier seams in Z3 + lattice rank checks (`FIXED_D2` vs `ARBITRARY_CONST_D`, `DLOGTIME_UNIFORM` vs `NON_UNIFORM_POLY`, `UNIT_MAJORITY` vs `EXPONENTIAL_WEIGHTS`, quantifier alternation, Z3 entailment).
+  2. Explicit step-linked evasion accounting for Relativization, Razborov–Rudich Natural Proofs, and Algebrization (`REJECTED_BARRIER_EVASION_UNACCOUNTED`).
+  3. Asymptotic hidden-constant crossover checks (`REJECTED_ASYMPTOTIC_CROSSOVER_ILLUSION`) when $C(d)$ dominates savings across tested scales.
+  4. O(1)-RAM line-by-line JSONL transcript streaming (`stream_audit_transcript_records`) catching ad-hoc premise patches after refutations and LLM-only acceptances lacking formal oracles (`POST /api/discovery/formal/complexity-seam-audit`, `coresearcher formal complexity-seam`).
+

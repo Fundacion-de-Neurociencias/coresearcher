@@ -203,6 +203,13 @@
       "tests": true
     },
     {
+      "api": true,
+      "level": "Integrated",
+      "module": "complexity_seam_and_barrier_gate",
+      "scripts": false,
+      "tests": true
+    },
+    {
       "api": false,
       "level": "Prototype",
       "module": "constraint_box",

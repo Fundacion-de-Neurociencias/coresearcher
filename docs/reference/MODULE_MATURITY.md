@@ -8,8 +8,8 @@ supports; see the [claims register](CLAIMS_REGISTER.md) for that.
 
 | Level | Meaning | Modules |
 | --- | --- | --- |
-| Integrated | Used by the API and covered by tests | 37 |
-| Tested | Covered by tests, not reachable from the API | 78 |
+| Integrated | Used by the API and covered by tests | 39 |
+| Tested | Covered by tests, not reachable from the API | 77 |
 | Exercised | Referenced only by benchmark or demo scripts | 18 |
 | Prototype | No test, route or script references it | 19 |
 
@@ -54,7 +54,7 @@ supports; see the [claims register](CLAIMS_REGISTER.md) for that.
 | `discovery_workbench` | Prototype | - | - | - |
 | `ed_polarity_case` | Tested | - | yes | yes |
 | `energy_predictive_auditor` | Tested | - | yes | - |
-| `epistemic_funnel_gate` | Tested | - | yes | - |
+| `epistemic_funnel_gate` | Integrated | yes | yes | - |
 | `epistemic_pr_auditor` | Integrated | yes | yes | yes |
 | `epistemic_stigmergy` | Tested | - | yes | yes |
 | `epistemic_trajectory` | Prototype | - | - | - |
@@ -149,6 +149,7 @@ supports; see the [claims register](CLAIMS_REGISTER.md) for that.
 | `sovereign_epistemic_bunker` | Tested | - | yes | - |
 | `sovereign_evidence_engine` | Tested | - | yes | - |
 | `state_space` | Integrated | yes | yes | - |
+| `state_update_equivalence` | Integrated | yes | yes | - |
 | `statement_fidelity` | Tested | - | yes | yes |
 | `structure_property_purpose_engine` | Tested | - | yes | - |
 | `test_manifold_detector` | Prototype | - | - | - |

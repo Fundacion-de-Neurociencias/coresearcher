@@ -28,7 +28,8 @@ Enforces the ordering and invariants documented in
 from __future__ import annotations
 
 import hashlib
-from dataclasses import dataclass, field
+import re
+from dataclasses import dataclass
 from enum import Enum
 from typing import Any, Dict, List, Optional, Sequence, Tuple
 
@@ -41,6 +42,7 @@ from python.discovery.verification_cost_ranker import RankedVerificationPlan
 from python.discovery.witness_corollary_audit import WitnessAuditReport, WitnessAuditVerdict
 
 FUNNEL_SCHEMA = "coresearcher.epistemic_funnel/v1"
+_HEX64 = re.compile(r"^[0-9a-f]{64}$")
 
 
 class FunnelStage(str, Enum):
@@ -53,9 +55,106 @@ class FunnelStage(str, Enum):
 class FunnelDecision(str, Enum):
     CERTIFIED = "CERTIFIED"
     BLOCKED_HYGIENE = "BLOCKED_HYGIENE"
+    BLOCKED_UNSPECIFIED_SWARM_OR_BUDGET = "BLOCKED_UNSPECIFIED_SWARM_OR_BUDGET"
     ABORTED_CHEAP_FALSIFICATION = "ABORTED_CHEAP_FALSIFICATION"
     BLOCKED_FIDELITY_OR_IMPLICIT_ASSUMPTIONS = "BLOCKED_FIDELITY_OR_IMPLICIT_ASSUMPTIONS"
     BLOCKED_KERNEL_OR_AUDIT = "BLOCKED_KERNEL_OR_AUDIT"
+
+
+@dataclass(frozen=True)
+class SwarmExecutionContract:
+    """Pre-flight Spec-First & budget contract preventing un-specified brute-force swarm launches."""
+
+    spec_sha256: str = ""
+    spec_summary: str = ""
+    planned_agents: int = 1
+    planned_subagents: int = 0
+    max_budget_usd: float = 0.0
+    estimated_cost_usd: float = 0.0
+    max_agents_allowed: int = 8
+    frozen_acceptance_criteria: Tuple[str, ...] = ()
+    swarm_justification: str = ""
+
+    def __post_init__(self) -> None:
+        if self.planned_agents < 1:
+            raise ValueError("planned_agents must be >= 1.")
+        if self.planned_subagents < 0:
+            raise ValueError("planned_subagents must be >= 0.")
+        if self.max_agents_allowed < 1:
+            raise ValueError("max_agents_allowed must be >= 1.")
+        if self.max_budget_usd < 0.0 or self.estimated_cost_usd < 0.0:
+            raise ValueError("budget and estimated cost must be non-negative.")
+
+    @classmethod
+    def from_dict(cls, payload: Dict[str, Any]) -> "SwarmExecutionContract":
+        return cls(
+            spec_sha256=str(payload.get("spec_sha256", "")),
+            spec_summary=str(payload.get("spec_summary", "")),
+            planned_agents=int(payload.get("planned_agents", 1)),
+            planned_subagents=int(payload.get("planned_subagents", 0)),
+            max_budget_usd=float(payload.get("max_budget_usd", 0.0)),
+            estimated_cost_usd=float(payload.get("estimated_cost_usd", 0.0)),
+            max_agents_allowed=int(payload.get("max_agents_allowed", 8)),
+            frozen_acceptance_criteria=tuple(str(c) for c in (payload.get("frozen_acceptance_criteria") or ())),
+            swarm_justification=str(payload.get("swarm_justification", "")),
+        )
+
+    def to_dict(self) -> Dict[str, Any]:
+        return {
+            "spec_sha256": self.spec_sha256,
+            "spec_summary": self.spec_summary,
+            "planned_agents": self.planned_agents,
+            "planned_subagents": self.planned_subagents,
+            "total_agents": self.planned_agents + self.planned_subagents,
+            "max_budget_usd": self.max_budget_usd,
+            "estimated_cost_usd": self.estimated_cost_usd,
+            "max_agents_allowed": self.max_agents_allowed,
+            "frozen_acceptance_criteria": list(self.frozen_acceptance_criteria),
+            "swarm_justification": self.swarm_justification,
+        }
+
+
+def verify_spec_first_swarm(contract: SwarmExecutionContract) -> Dict[str, Any]:
+    """Validate Spec-First & Anti-Swarm-Bloat contract before multi-agent or costly execution."""
+    total_agents = contract.planned_agents + contract.planned_subagents
+    is_swarm_or_multi = total_agents > 1 or contract.estimated_cost_usd > 0.0
+    blockers: List[str] = []
+
+    has_valid_spec = bool(contract.spec_sha256 and _HEX64.match(contract.spec_sha256.strip()))
+    if is_swarm_or_multi and not has_valid_spec:
+        blockers.append(
+            "Spec-First gate blocked multi-agent/costly execution: a valid 64-hex `spec_sha256` written contract is required before launching agents."
+        )
+    if is_swarm_or_multi and not contract.frozen_acceptance_criteria:
+        blockers.append(
+            "Spec-First gate blocked execution: at least one explicit entry in `frozen_acceptance_criteria` is required."
+        )
+    if is_swarm_or_multi and contract.max_budget_usd <= 0.0:
+        blockers.append("Spec-First budget gate blocked execution: explicit `max_budget_usd > 0` ceiling is required.")
+    if contract.max_budget_usd > 0.0 and contract.estimated_cost_usd > contract.max_budget_usd:
+        blockers.append(
+            f"Budget ceiling exceeded: estimated_cost_usd={contract.estimated_cost_usd:.2f} > max_budget_usd={contract.max_budget_usd:.2f}."
+        )
+    if total_agents > contract.max_agents_allowed and not contract.swarm_justification.strip():
+        blockers.append(
+            f"Anti-Swarm-Bloat gate blocked {total_agents} total agents (ceiling={contract.max_agents_allowed}) "
+            "without explicit `swarm_justification` proving why a Spec + 2-agent pipeline is insufficient."
+        )
+
+    passed = len(blockers) == 0
+    payload = {
+        "schema": "coresearcher.spec_first_swarm_gate/v1",
+        "passed": passed,
+        "verdict": (
+            "APPROVED_SPEC_FIRST_EXECUTION" if passed else FunnelDecision.BLOCKED_UNSPECIFIED_SWARM_OR_BUDGET.value
+        ),
+        "total_agents": total_agents,
+        "has_valid_spec_sha256": has_valid_spec,
+        "contract": contract.to_dict(),
+        "blockers": blockers,
+    }
+    payload["sha256_receipt"] = hashlib.sha256(canonical(payload)).hexdigest()
+    return payload
 
 
 @dataclass(frozen=True)
@@ -176,6 +275,8 @@ def evaluate_epistemic_funnel(
     generator_model_family: Optional[str] = None,
     auditor_model_family: Optional[str] = None,
     capability_telemetry: Optional[CapabilityEfficiencyTelemetry] = None,
+    swarm_contract: Optional[SwarmExecutionContract] = None,
+    enforce_spec_first: bool = False,
 ) -> FunnelReceipt:
     """Enforce the 4-stage verification funnel and return a sealed FunnelReceipt."""
     if not claim_id.strip():
@@ -185,7 +286,7 @@ def evaluate_epistemic_funnel(
     assumptions = tuple(a.strip() for a in (implicit_assumptions or []) if a and a.strip())
     passed: List[FunnelStage] = []
 
-    # --- Stage 1: HYGIENE_PREFLIGHT ---
+    # --- Stage 1: HYGIENE_PREFLIGHT (including Spec-First & Anti-Swarm-Bloat gate) ---
     if preflight_report is not None and preflight_report.status != PreflightStatus.PASS:
         return _build_receipt(
             claim_id,
@@ -196,7 +297,39 @@ def evaluate_epistemic_funnel(
             assumptions,
             None,
             None,
+            efficiency_telemetry=telemetry_dict,
         )
+
+    if swarm_contract is not None:
+        swarm_chk = verify_spec_first_swarm(swarm_contract)
+        if not swarm_chk["passed"]:
+            return _build_receipt(
+                claim_id,
+                FunnelDecision.BLOCKED_UNSPECIFIED_SWARM_OR_BUDGET,
+                FunnelStage.HYGIENE_PREFLIGHT,
+                passed,
+                list(swarm_chk["blockers"]),
+                assumptions,
+                None,
+                None,
+                efficiency_telemetry=telemetry_dict,
+            )
+    elif enforce_spec_first and capability_telemetry is not None and capability_telemetry.is_brute_force_heavy:
+        return _build_receipt(
+            claim_id,
+            FunnelDecision.BLOCKED_UNSPECIFIED_SWARM_OR_BUDGET,
+            FunnelStage.HYGIENE_PREFLIGHT,
+            passed,
+            [
+                "Stage 1 blocked brute-force/swarm execution (`is_brute_force_heavy=True`) "
+                "without an approved SwarmExecutionContract (`spec_sha256` + `max_budget_usd`)."
+            ],
+            assumptions,
+            None,
+            None,
+            efficiency_telemetry=telemetry_dict,
+        )
+
     passed.append(FunnelStage.HYGIENE_PREFLIGHT)
 
     # --- Stage 2: CHEAP_FALSIFICATION ---
@@ -239,14 +372,10 @@ def evaluate_epistemic_funnel(
             )
         open_lint = audit.get("lint_open_unreviewed")
         if open_lint != 0:
-            stage3_blockers.append(
-                f"Stage 3 blocked: statement_audit.lint_open_unreviewed={open_lint!r} (must be 0)."
-            )
+            stage3_blockers.append(f"Stage 3 blocked: statement_audit.lint_open_unreviewed={open_lint!r} (must be 0).")
 
     if witness_report is not None and witness_report.verdict == WitnessAuditVerdict.VACUOUS_RELATIVE_TO_INTENT:
-        stage3_blockers.append(
-            "Stage 3 blocked: witness_report.verdict is VACUOUS_RELATIVE_TO_INTENT."
-        )
+        stage3_blockers.append("Stage 3 blocked: witness_report.verdict is VACUOUS_RELATIVE_TO_INTENT.")
 
     if stage3_blockers:
         return _build_receipt(
@@ -281,9 +410,7 @@ def evaluate_epistemic_funnel(
         and generator_model_family.strip().lower() == auditor_model_family.strip().lower()
     )
     if same_family:
-        stage4_blockers.append(
-            f"Stage 4 blocked: generator and auditor share model_family {generator_model_family!r}."
-        )
+        stage4_blockers.append(f"Stage 4 blocked: generator and auditor share model_family {generator_model_family!r}.")
 
     stmt_sha = (trust_evidence.get("statement") or {}).get("sha256")
     if (

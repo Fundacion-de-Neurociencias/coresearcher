@@ -2,7 +2,7 @@
 
 > Generated from [`schemas/openapi.json`](../../schemas/openapi.json). Do not edit by hand.
 
-Operations: 145. Interactive documentation is served at `/docs` when the API runs.
+Operations: 147. Interactive documentation is served at `/docs` when the API runs.
 
 Authentication: write operations (`POST`, `PUT`, `DELETE`) require the `X-API-Key` header
 matching `CORESEARCHER_API_KEY`. Read operations are public on the bound interface.
@@ -50,6 +50,8 @@ Webhooks are verified with the `X-Hub-Signature-256` header.
 | `POST` | `/api/discovery/formal/exactness-bailout-audit` | API key | Exactness Bailout Guard for Fast Numeric/Compiled Paths |
 | `POST` | `/api/discovery/formal/residual-equivalence-audit` | API key | Residual-Equivalence & Non-Degenerate Probe Gate |
 | `POST` | `/api/discovery/formal/search-fork-audit` | API key | Search-Fork Provenance & Unmotivated-Jump ('Rabbit-in-Hat') Auditor |
+| `POST` | `/api/discovery/formal/spec-first-swarm-audit` | API key | Spec-First & Anti-Swarm-Bloat Pre-Flight Gate |
+| `POST` | `/api/discovery/formal/state-update-equivalence` | API key | Differential Return & State-Update Completeness Gate |
 | `POST` | `/api/discovery/git/branch/cherry-pick` | API key | Cherry Pick Agora Claim |
 | `POST` | `/api/discovery/git/branch/create` | API key | Create Agora Branch |
 | `GET` | `/api/discovery/git/dead-ends` | Public | Get Agora Dead Ends |

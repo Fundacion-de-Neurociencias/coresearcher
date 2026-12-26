@@ -27,7 +27,7 @@ supplies. They are listed here with those caveats, so nobody mistakes them for w
 the product today are the formal core, the verification chain, the statement and manuscript audits, the registry
 and ledgers, the biomedical checks, the regression benchmarks and the research lifecycle.
 
-The map covers **70 capabilities** in 11 groups: 146 REST endpoints, 35 CLI commands and 169 Python modules, plus every script, example, benchmark file and integration in the repository (except `archive/`).
+The map covers **71 capabilities** in 11 groups: 148 REST endpoints, 37 CLI commands and 170 Python modules, plus every script, example, benchmark file and integration in the repository (except `archive/`).
 
 ## How to read an entry
 
@@ -72,7 +72,8 @@ Each capability lists:
 | [CDS-1 cross-platform bitwise and numeric determinism conformance suite](#determinism-conformance) | Statement and manuscript audits | 1 | 1 | 1 integrated | - | - |
 | [Constructive counterexample and statement definition-invariance gate](#counterexample-gate) | Statement and manuscript audits | 1 | 1 | 1 integrated | - | - |
 | [Residual-equivalence and non-degenerate probe gate](#residual-equivalence-gate) | Statement and manuscript audits | 1 | 1 | 1 integrated | - | - |
-| [Four-stage epistemic funnel gate](#epistemic-funnel-gate) | Statement and manuscript audits | 0 | 0 | 1 tested | - | - |
+| [Four-stage epistemic funnel and Spec-First Anti-Swarm-Bloat gate](#epistemic-funnel-gate) | Statement and manuscript audits | 1 | 1 | 1 integrated | - | - |
+| [Differential return and state-update completeness gate](#state-update-equivalence) | Statement and manuscript audits | 1 | 1 | 1 integrated | - | - |
 | [Registry of cited results and premises](#cited-registry) | Registry and ledgers | 8 | 7 | 1 integrated, 2 tested, 1 outside register | yes | 1 |
 | [Obligation ledger and machine-checked proof cases](#obligation-ledger) | Registry and ledgers | 2 | 0 | 1 integrated, 2 tested, 1 exercised | - | - |
 | [Pre-flight data hygiene, cryptographic audit seal, and refutation ROI](#preflight-audit-and-roi) | Registry and ledgers | 0 | 0 | 3 tested | - | - |
@@ -160,7 +161,7 @@ Represents a hypothesis as variables, constraints and claims over a declared sta
 
 **ADRs:** [ADR-006](../decisions/ADR-DISCOVERY-006_CONSTRAINT_LEDGER_AND_FORMAL_LOGIC.md), [ADR-059](../decisions/ADR-DISCOVERY-059-FORMAL-HYPOTHESIS-OBJECT.md), [ADR-060](../decisions/ADR-DISCOVERY-060-SMT-BACKEND-AND-CONSEQUENCES.md), [ADR-064](../decisions/ADR-DISCOVERY-064-FORMALIZER-SELF-CONSISTENCY-GATE.md), [ADR-067](../decisions/ADR-DISCOVERY-067-EVIDENCE-CONTRACT-FOR-EDITXT.md), [ADR-068](../decisions/ADR-DISCOVERY-068-AUDITABLE-FORMAL-VERDICTS.md)
 
-**Tests:** `test_block_d_freeze_ledger_chain.py`, `test_block_e_biomedical.py`, `test_cited_registry.py`, `test_counterexample_search.py`, `test_determinism_and_counterexample_gate.py`, `test_ed_polarity_case.py`, `test_evidence_service.py`, `test_exactness_bailout_guard.py`, `test_formal_audit.py`, `test_formal_capabilities.py`, `test_formal_hypothesis.py`, `test_formal_smt.py`, `test_formal_workbench.py`, `test_formalization_gate.py`, `test_formalizer_v2.py`, `test_integer_variables.py`, `test_kernel_records.py`, `test_manuscript_audit.py`, `test_oase_adapter.py`, `test_openai_math_chain.py`, `test_preregistration.py`, `test_residual_equivalence_gate.py`, `test_statement_fidelity.py`
+**Tests:** `test_block_d_freeze_ledger_chain.py`, `test_block_e_biomedical.py`, `test_cited_registry.py`, `test_counterexample_search.py`, `test_determinism_and_counterexample_gate.py`, `test_ed_polarity_case.py`, `test_evidence_service.py`, `test_exactness_bailout_guard.py`, `test_formal_audit.py`, `test_formal_capabilities.py`, `test_formal_hypothesis.py`, `test_formal_smt.py`, `test_formal_workbench.py`, `test_formalization_gate.py`, `test_formalizer_v2.py`, `test_integer_variables.py`, `test_kernel_records.py`, `test_manuscript_audit.py`, `test_oase_adapter.py`, `test_openai_math_chain.py`, `test_preregistration.py`, `test_residual_equivalence_gate.py`, `test_state_update_and_spec_first_gate.py`, `test_statement_fidelity.py`
 
 <a id="formalizer-gate"></a>
 
@@ -623,19 +624,51 @@ Audits claimed exact equation or model reductions with SymPy to extract omitted 
 
 <a id="epistemic-funnel-gate"></a>
 
-### Four-stage epistemic funnel gate
+### Four-stage epistemic funnel and Spec-First Anti-Swarm-Bloat gate
 
-Enforces the four-stage verification ordering across hygiene preflight, cheap Z3 falsification, statement fidelity and implicit assumption accounting, and Lean kernel certification wrapped in an independent AuditSeal.
-
-**Status:** Implemented and unit-tested; not yet exposed over the REST API or CLI.
+Enforces the four-stage verification ordering across hygiene preflight (including Spec-First written contract and hard budget ceilings against unspecified swarm launches), cheap Z3 falsification, statement fidelity and implicit assumption accounting, and Lean kernel certification wrapped in an independent AuditSeal.
 
 | Module | Maturity | Endpoints using it |
 | --- | --- | --- |
-| [`python/discovery/epistemic_funnel_gate.py`](../../python/discovery/epistemic_funnel_gate.py) | Tested | - |
+| [`python/discovery/epistemic_funnel_gate.py`](../../python/discovery/epistemic_funnel_gate.py) | Integrated | - |
+
+<details><summary>1 endpoint(s)</summary>
+
+| Method | Path | Summary |
+| --- | --- | --- |
+| POST | `/api/discovery/formal/spec-first-swarm-audit` | Enforces a frozen written specification (64-hex `spec_sha256` and explicit acceptance criteria) plus hard budget ceilings before multi-agent or parallel subagent execution is allowed. |
+
+</details>
+
+**CLI:** `coresearcher formal spec-first-check`
 
 **ADRs:** none cited
 
-**Tests:** `test_epistemic_funnel_gate.py`
+**Tests:** `test_epistemic_funnel_gate.py`, `test_state_update_and_spec_first_gate.py`
+
+<a id="state-update-equivalence"></a>
+
+### Differential return and state-update completeness gate
+
+Executes static Python AST-to-SymPy symbolic comparison between a reference scientific routine and a refactored candidate across both pure return values and state-mutation accumulators, detecting omitted terms across the compute-to-state boundary and unconsumed intermediate computations.
+
+| Module | Maturity | Endpoints using it |
+| --- | --- | --- |
+| [`python/discovery/state_update_equivalence.py`](../../python/discovery/state_update_equivalence.py) | Integrated | - |
+
+<details><summary>1 endpoint(s)</summary>
+
+| Method | Path | Summary |
+| --- | --- | --- |
+| POST | `/api/discovery/formal/state-update-equivalence` | Performs static Python AST-to-SymPy symbolic execution comparing a reference scientific routine against a refactored candidate across both pure return values and state-mutation targets (e.g. gradient accumulators or output buffers), catching omitted update terms even when returns match. |
+
+</details>
+
+**CLI:** `coresearcher formal state-update-equiv`
+
+**ADRs:** none cited
+
+**Tests:** `test_state_update_and_spec_first_gate.py`
 
 ## Registry and ledgers
 
@@ -723,7 +756,7 @@ Separates self-reported generator claims from independently audited SHA-256 metr
 
 **ADRs:** none cited
 
-**Tests:** `test_determinism_and_counterexample_gate.py`, `test_epistemic_funnel_gate.py`, `test_neurosymbolic_friction_loop.py`, `test_preflight_data_gate.py`, `test_residual_equivalence_gate.py`, `test_verification_cost_and_audit_seal.py`, `test_witness_corollary_audit.py`
+**Tests:** `test_determinism_and_counterexample_gate.py`, `test_epistemic_funnel_gate.py`, `test_neurosymbolic_friction_loop.py`, `test_preflight_data_gate.py`, `test_residual_equivalence_gate.py`, `test_state_update_and_spec_first_gate.py`, `test_verification_cost_and_audit_seal.py`, `test_witness_corollary_audit.py`
 
 ## Biomedical domain
 
@@ -1948,7 +1981,7 @@ Assembles the FastAPI application from the routers: CORS, rate limiting, API-key
 
 **ADRs:** [ADR-009](../decisions/ADR-DISCOVERY-009_DISCOVERY_WORKBENCH.md)
 
-**Tests:** `conftest.py`, `test_api_endpoints.py`, `test_api_security.py`, `test_autopoietic_closure_auditor.py`, `test_biomacromolecular_auditor.py`, `test_capability_map.py`, `test_cogentic_proof_orchestrator.py`, `test_determinism_and_counterexample_gate.py`, `test_era_empirical_engine.py`, `test_evidence_service.py`, `test_exactness_bailout_guard.py`, `test_frontier_math_flywheel.py`, `test_hakken_dream_rsi_engine.py`, `test_hypothesis_tournament_arena.py`, `test_research_lifecycle.py`, `test_residual_equivalence_gate.py`, `test_search_fork_auditor.py`, `test_vega_decision_engine.py`
+**Tests:** `conftest.py`, `test_api_endpoints.py`, `test_api_security.py`, `test_autopoietic_closure_auditor.py`, `test_biomacromolecular_auditor.py`, `test_capability_map.py`, `test_cogentic_proof_orchestrator.py`, `test_determinism_and_counterexample_gate.py`, `test_era_empirical_engine.py`, `test_evidence_service.py`, `test_exactness_bailout_guard.py`, `test_frontier_math_flywheel.py`, `test_hakken_dream_rsi_engine.py`, `test_hypothesis_tournament_arena.py`, `test_research_lifecycle.py`, `test_residual_equivalence_gate.py`, `test_search_fork_auditor.py`, `test_state_update_and_spec_first_gate.py`, `test_vega_decision_engine.py`
 
 <a id="cli-shell"></a>
 
@@ -1968,7 +2001,7 @@ The `coresearcher` command: `serve` starts the API, `test` runs the test suite, 
 
 **ADRs:** [ADR-068](../decisions/ADR-DISCOVERY-068-AUDITABLE-FORMAL-VERDICTS.md), [ADR-085](../decisions/ADR-DISCOVERY-085-FREEZE-LEDGER-CHAIN.md), [ADR-086](../decisions/ADR-DISCOVERY-086-BIOMEDICAL-DOMAIN-TRANSFER.md)
 
-**Tests:** `test_cli.py`, `test_concordance_score.py`, `test_determinism_and_counterexample_gate.py`, `test_exactness_bailout_guard.py`, `test_research_package.py`, `test_residual_equivalence_gate.py`, `test_search_fork_auditor.py`, `test_unknown_mechanism_v4.py`
+**Tests:** `test_cli.py`, `test_concordance_score.py`, `test_determinism_and_counterexample_gate.py`, `test_exactness_bailout_guard.py`, `test_research_package.py`, `test_residual_equivalence_gate.py`, `test_search_fork_auditor.py`, `test_state_update_and_spec_first_gate.py`, `test_unknown_mechanism_v4.py`
 
 <a id="research-lifecycle"></a>
 

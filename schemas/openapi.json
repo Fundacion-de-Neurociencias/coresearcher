@@ -7579,6 +7579,108 @@
         ]
       }
     },
+    "/api/discovery/formal/spec-first-swarm-audit": {
+      "post": {
+        "description": "Enforces a frozen written specification (64-hex `spec_sha256` and explicit acceptance criteria)\nplus hard budget ceilings before multi-agent or parallel subagent execution is allowed.",
+        "operationId": "spec_first_swarm_audit_endpoint_api_discovery_formal_spec_first_swarm_audit_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "additionalProperties": true,
+                "title": "Payload",
+                "type": "object"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": true,
+                  "title": "Response Spec First Swarm Audit Endpoint Api Discovery Formal Spec First Swarm Audit Post",
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "APIKeyHeader": []
+          }
+        ],
+        "summary": "Spec-First & Anti-Swarm-Bloat Pre-Flight Gate",
+        "tags": [
+          "Formal Audits"
+        ]
+      }
+    },
+    "/api/discovery/formal/state-update-equivalence": {
+      "post": {
+        "description": "Performs static Python AST-to-SymPy symbolic execution comparing a reference scientific routine\nagainst a refactored candidate across both pure return values and state-mutation targets\n(e.g. gradient accumulators or output buffers), catching omitted update terms even when returns match.",
+        "operationId": "state_update_equivalence_endpoint_api_discovery_formal_state_update_equivalence_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "additionalProperties": true,
+                "title": "Payload",
+                "type": "object"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": true,
+                  "title": "Response State Update Equivalence Endpoint Api Discovery Formal State Update Equivalence Post",
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "APIKeyHeader": []
+          }
+        ],
+        "summary": "Differential Return & State-Update Completeness Gate",
+        "tags": [
+          "Formal Audits"
+        ]
+      }
+    },
     "/api/discovery/git/branch/cherry-pick": {
       "post": {
         "description": "Agora Shared Memory: Adopts a verified claim from another branch as a parent edge in the target branch.",

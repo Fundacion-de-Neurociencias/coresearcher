@@ -1423,3 +1423,43 @@ def residual_equivalence_audit_endpoint(payload: dict) -> dict:
         return ResidualEquivalenceAuditor.audit_payload(payload).to_dict()
     except Exception as e:
         raise HTTPException(status_code=400, detail=str(e))
+
+
+@router.post(
+    "/api/discovery/formal/state-update-equivalence",
+    summary="Differential Return & State-Update Completeness Gate",
+    tags=["Formal Audits"],
+    dependencies=[Depends(require_api_key)],
+)
+def state_update_equivalence_endpoint(payload: dict) -> dict:
+    """
+    Performs static Python AST-to-SymPy symbolic execution comparing a reference scientific routine
+    against a refactored candidate across both pure return values and state-mutation targets
+    (e.g. gradient accumulators or output buffers), catching omitted update terms even when returns match.
+    """
+    try:
+        from python.discovery.state_update_equivalence import StateUpdateEquivalenceAuditor
+
+        return StateUpdateEquivalenceAuditor.audit_payload(payload).to_dict()
+    except Exception as e:
+        raise HTTPException(status_code=400, detail=str(e))
+
+
+@router.post(
+    "/api/discovery/formal/spec-first-swarm-audit",
+    summary="Spec-First & Anti-Swarm-Bloat Pre-Flight Gate",
+    tags=["Formal Audits"],
+    dependencies=[Depends(require_api_key)],
+)
+def spec_first_swarm_audit_endpoint(payload: dict) -> dict:
+    """
+    Enforces a frozen written specification (64-hex `spec_sha256` and explicit acceptance criteria)
+    plus hard budget ceilings before multi-agent or parallel subagent execution is allowed.
+    """
+    try:
+        from python.discovery.epistemic_funnel_gate import SwarmExecutionContract, verify_spec_first_swarm
+
+        contract = SwarmExecutionContract.from_dict(payload)
+        return verify_spec_first_swarm(contract)
+    except Exception as e:
+        raise HTTPException(status_code=400, detail=str(e))

@@ -500,14 +500,29 @@ cli = ["formal residual-equiv"]
 
 [[capability]]
 id = "epistemic-funnel-gate"
-title = "Four-stage epistemic funnel gate"
+title = "Four-stage epistemic funnel and Spec-First Anti-Swarm-Bloat gate"
 group = "statement-audits"
 what = """
-Enforces the four-stage verification ordering across hygiene preflight, cheap Z3 falsification, statement fidelity
+Enforces the four-stage verification ordering across hygiene preflight (including Spec-First written contract
+and hard budget ceilings against unspecified swarm launches), cheap Z3 falsification, statement fidelity
 and implicit assumption accounting, and Lean kernel certification wrapped in an independent AuditSeal.
 """
-status = "Implemented and unit-tested; not yet exposed over the REST API or CLI."
 files = ["python/discovery/epistemic_funnel_gate.py"]
+endpoints = ["POST /api/discovery/formal/spec-first-swarm-audit"]
+cli = ["formal spec-first-check"]
+
+[[capability]]
+id = "state-update-equivalence"
+title = "Differential return and state-update completeness gate"
+group = "statement-audits"
+what = """
+Executes static Python AST-to-SymPy symbolic comparison between a reference scientific routine and a refactored
+candidate across both pure return values and state-mutation accumulators, detecting omitted terms across
+the compute-to-state boundary and unconsumed intermediate computations.
+"""
+files = ["python/discovery/state_update_equivalence.py"]
+endpoints = ["POST /api/discovery/formal/state-update-equivalence"]
+cli = ["formal state-update-equiv"]
 
 # --------------------------------------------------------------------------------------------- registry and ledgers
 

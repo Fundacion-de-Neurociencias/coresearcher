@@ -280,8 +280,8 @@
       "tests": true
     },
     {
-      "api": false,
-      "level": "Tested",
+      "api": true,
+      "level": "Integrated",
       "module": "epistemic_funnel_gate",
       "scripts": false,
       "tests": true
@@ -941,6 +941,13 @@
       "api": true,
       "level": "Integrated",
       "module": "state_space",
+      "scripts": false,
+      "tests": true
+    },
+    {
+      "api": true,
+      "level": "Integrated",
+      "module": "state_update_equivalence",
       "scripts": false,
       "tests": true
     },

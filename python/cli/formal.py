@@ -449,6 +449,43 @@ def residual_equiv(args: argparse.Namespace) -> int:
     return 0 if report.passed else formal_status.EXIT_REFUSAL
 
 
+def state_update_equiv(args: argparse.Namespace) -> int:
+    """Audits differential return & state-mutation equivalence between reference and refactored kernels."""
+    from python.discovery.state_update_equivalence import StateUpdateEquivalenceAuditor
+
+    raw = _read_json(Path(args.spec), "state-update equivalence spec")
+    if not isinstance(raw, dict):
+        raise CliError("state-update equivalence spec must be a JSON object", formal_status.EXIT_REFUSAL)
+    try:
+        report = StateUpdateEquivalenceAuditor.audit_payload(raw)
+    except (TypeError, ValueError) as exc:
+        raise CliError(str(exc), formal_status.EXIT_REFUSAL) from exc
+
+    output = report.to_dict()
+    if args.out:
+        _write_json(Path(args.out), output)
+    print(json.dumps(output, indent=2, ensure_ascii=False))
+    return 0 if report.passed else formal_status.EXIT_REFUSAL
+
+
+def spec_first_check(args: argparse.Namespace) -> int:
+    """Enforces Spec-First & Anti-Swarm-Bloat pre-flight contract before multi-agent launches."""
+    from python.discovery.epistemic_funnel_gate import SwarmExecutionContract, verify_spec_first_swarm
+
+    raw = _read_json(Path(args.spec), "swarm execution contract")
+    if not isinstance(raw, dict):
+        raise CliError("swarm execution contract must be a JSON object", formal_status.EXIT_REFUSAL)
+    try:
+        output = verify_spec_first_swarm(SwarmExecutionContract.from_dict(raw))
+    except (TypeError, ValueError) as exc:
+        raise CliError(str(exc), formal_status.EXIT_REFUSAL) from exc
+
+    if args.out:
+        _write_json(Path(args.out), output)
+    print(json.dumps(output, indent=2, ensure_ascii=False))
+    return 0 if output["passed"] else formal_status.EXIT_REFUSAL
+
+
 def _record_run(
     request: Dict[str, Any], args: argparse.Namespace, subcommand: str, clients: Optional[Dict[str, Any]] = None
 ) -> int:
@@ -897,6 +934,20 @@ def add_parser(subparsers) -> None:
     p_re.add_argument("--spec", required=True, help="JSON EquivalenceReductionSpec file")
     p_re.add_argument("--out", default=None, help="Optional output JSON report path")
 
+    p_su = sub.add_parser(
+        "state-update-equiv",
+        help="Audit differential return and state-mutation equivalence between reference and refactored routines",
+    )
+    p_su.add_argument("--spec", required=True, help="JSON StateUpdateEquivalenceSpec file")
+    p_su.add_argument("--out", default=None, help="Optional output JSON report path")
+
+    p_sf2 = sub.add_parser(
+        "spec-first-check",
+        help="Audit Spec-First & Anti-Swarm-Bloat contract before multi-agent execution",
+    )
+    p_sf2.add_argument("--spec", required=True, help="JSON SwarmExecutionContract file")
+    p_sf2.add_argument("--out", default=None, help="Optional output JSON report path")
+
     p_doc = sub.add_parser("doctor", help="Report z3, Lean and formalizer availability and the thresholds in force")
     p_doc.add_argument("--probe", action="store_true", help="Also contact the formalizer endpoint")
 
@@ -915,10 +966,12 @@ def main(args: argparse.Namespace) -> int:
         "determinism-check": determinism_check,
         "counterexample": counterexample,
         "residual-equiv": residual_equiv,
+        "state-update-equiv": state_update_equiv,
+        "spec-first-check": spec_first_check,
     }
     if not getattr(args, "formal_command", None):
         print(
-            "usage: coresearcher formal {run,analyze,fidelity,lean-lint,manuscript,trust,search-forks,exactness-bailout,determinism-check,counterexample,residual-equiv,doctor} ...",
+            "usage: coresearcher formal {run,analyze,fidelity,lean-lint,manuscript,trust,search-forks,exactness-bailout,determinism-check,counterexample,residual-equiv,state-update-equiv,spec-first-check,doctor} ...",
             file=sys.stderr,
         )
         return 2

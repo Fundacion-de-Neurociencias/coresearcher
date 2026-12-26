@@ -38,4 +38,5 @@ Exploring 10,000 candidates by brute-force sampling (*computational advantage*) 
 * **Self-review & failure diagnosis** (`failure_engine.py`, `neurosymbolic_friction_loop.py`): detecting *why* an approach failed rather than silently retrying.
 * **Learning from defeated hypotheses** (`defeated_hypotheses_graveyard.py`, `cognitive_memory.py`): reusing prior refutations and constraints so future rounds do not repeat dead ends.
 * **Compute-normalized telemetry** (`CapabilityEfficiencyTelemetry` in `epistemic_funnel_gate.py`): recording `candidates_explored`, `tokens_consumed`, `reused_failure_lessons`, and `self_review_revisions` so brute-force scaling (`is_brute_force_heavy`) is never mistaken for genuine capability gain (`capability_regression.py`).
+* **Pre-Flight Spec-First & Anti-Swarm-Bloat Gate** (`SwarmExecutionContract`, `verify_spec_first_swarm` in `epistemic_funnel_gate.py`): blocks multi-agent or parallel subagent spawns lacking a SHA-256-sealed written specification (`spec_sha256`), `frozen_acceptance_criteria`, and an explicit `max_budget_usd` ceiling (`BLOCKED_UNSPECIFIED_SWARM_OR_BUDGET`).
 

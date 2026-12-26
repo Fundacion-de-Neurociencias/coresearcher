@@ -104,3 +104,10 @@ Entrypoints:
 * `ResidualEquivalenceAuditor.audit(...)` parses original vs. reduced equations (plus optional rewrite substitutions) in SymPy, computes exact residual $R = \mathrm{simplify}(\mathrm{orig} - \mathrm{red})$, detects omitted singular-perturbation / higher-order derivative terms (`singular_perturbation_dropped`), checks whether all submitted validation examples lie on $\{R = 0\}$ (`confounded_special_case_claim`), and automatically synthesizes a non-degenerate counterexample (e.g. anharmonic curvature) handed off to `CounterexampleStatementGate`.
 * Exposed via REST (`POST /api/discovery/formal/residual-equivalence-audit`) and CLI (`coresearcher formal residual-equiv`).
 
+---
+
+## 11. Differential State-Update Completeness (`state_update_equivalence.py`) & Spec-First Anti-Swarm Gate (`epistemic_funnel_gate.py`)
+
+* `StateUpdateEquivalenceAuditor.audit(...)` compares a reference scientific routine and refactored candidate via static Python AST-to-SymPy analysis across both `return` slots and state-mutation targets (`state["grad"]`, `+=`, `atom.fx`), catching `REJECTED_RETURN_MATCH_STATE_MISMATCH` when returns agree but a computed term is dropped from the state update, as well as `unconsumed_candidate_terms` (`POST /api/discovery/formal/state-update-equivalence`, `coresearcher formal state-update-equiv`).
+* `verify_spec_first_swarm(...)` and `evaluate_epistemic_funnel(..., swarm_contract=..., enforce_spec_first=True)` enforce a frozen `spec_sha256`, `frozen_acceptance_criteria`, and hard `max_budget_usd` / `max_agents_allowed` bounds at Stage 1 (`BLOCKED_UNSPECIFIED_SWARM_OR_BUDGET`; `POST /api/discovery/formal/spec-first-swarm-audit`, `coresearcher formal spec-first-check`).
+

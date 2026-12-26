@@ -8,8 +8,8 @@ supports; see the [claims register](CLAIMS_REGISTER.md) for that.
 
 | Level | Meaning | Modules |
 | --- | --- | --- |
-| Integrated | Used by the API and covered by tests | 36 |
-| Tested | Covered by tests, not reachable from the API | 77 |
+| Integrated | Used by the API and covered by tests | 37 |
+| Tested | Covered by tests, not reachable from the API | 78 |
 | Exercised | Referenced only by benchmark or demo scripts | 18 |
 | Prototype | No test, route or script references it | 19 |
 
@@ -54,6 +54,7 @@ supports; see the [claims register](CLAIMS_REGISTER.md) for that.
 | `discovery_workbench` | Prototype | - | - | - |
 | `ed_polarity_case` | Tested | - | yes | yes |
 | `energy_predictive_auditor` | Tested | - | yes | - |
+| `epistemic_funnel_gate` | Tested | - | yes | - |
 | `epistemic_pr_auditor` | Integrated | yes | yes | yes |
 | `epistemic_stigmergy` | Tested | - | yes | yes |
 | `epistemic_trajectory` | Prototype | - | - | - |
@@ -135,6 +136,7 @@ supports; see the [claims register](CLAIMS_REGISTER.md) for that.
 | `research_budget_engine` | Tested | - | yes | - |
 | `research_lifecycle` | Integrated | yes | yes | yes |
 | `research_package` | Integrated | yes | yes | yes |
+| `residual_equivalence_gate` | Integrated | yes | yes | - |
 | `result_family_orchestrator` | Tested | - | yes | - |
 | `retrospective_time_split_benchmark` | Exercised | - | - | yes |
 | `rule30_reasoning_bridge` | Tested | - | yes | - |

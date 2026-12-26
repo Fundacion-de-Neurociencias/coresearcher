@@ -27,7 +27,7 @@ supplies. They are listed here with those caveats, so nobody mistakes them for w
 the product today are the formal core, the verification chain, the statement and manuscript audits, the registry
 and ledgers, the biomedical checks, the regression benchmarks and the research lifecycle.
 
-The map covers **68 capabilities** in 11 groups: 145 REST endpoints, 34 CLI commands and 167 Python modules, plus every script, example, benchmark file and integration in the repository (except `archive/`).
+The map covers **70 capabilities** in 11 groups: 146 REST endpoints, 35 CLI commands and 169 Python modules, plus every script, example, benchmark file and integration in the repository (except `archive/`).
 
 ## How to read an entry
 
@@ -71,6 +71,8 @@ Each capability lists:
 | [Exactness bailout guard for fast numeric and compiled evaluators](#exactness-bailout-guard) | Statement and manuscript audits | 1 | 1 | 1 integrated | - | - |
 | [CDS-1 cross-platform bitwise and numeric determinism conformance suite](#determinism-conformance) | Statement and manuscript audits | 1 | 1 | 1 integrated | - | - |
 | [Constructive counterexample and statement definition-invariance gate](#counterexample-gate) | Statement and manuscript audits | 1 | 1 | 1 integrated | - | - |
+| [Residual-equivalence and non-degenerate probe gate](#residual-equivalence-gate) | Statement and manuscript audits | 1 | 1 | 1 integrated | - | - |
+| [Four-stage epistemic funnel gate](#epistemic-funnel-gate) | Statement and manuscript audits | 0 | 0 | 1 tested | - | - |
 | [Registry of cited results and premises](#cited-registry) | Registry and ledgers | 8 | 7 | 1 integrated, 2 tested, 1 outside register | yes | 1 |
 | [Obligation ledger and machine-checked proof cases](#obligation-ledger) | Registry and ledgers | 2 | 0 | 1 integrated, 2 tested, 1 exercised | - | - |
 | [Pre-flight data hygiene, cryptographic audit seal, and refutation ROI](#preflight-audit-and-roi) | Registry and ledgers | 0 | 0 | 3 tested | - | - |
@@ -158,7 +160,7 @@ Represents a hypothesis as variables, constraints and claims over a declared sta
 
 **ADRs:** [ADR-006](../decisions/ADR-DISCOVERY-006_CONSTRAINT_LEDGER_AND_FORMAL_LOGIC.md), [ADR-059](../decisions/ADR-DISCOVERY-059-FORMAL-HYPOTHESIS-OBJECT.md), [ADR-060](../decisions/ADR-DISCOVERY-060-SMT-BACKEND-AND-CONSEQUENCES.md), [ADR-064](../decisions/ADR-DISCOVERY-064-FORMALIZER-SELF-CONSISTENCY-GATE.md), [ADR-067](../decisions/ADR-DISCOVERY-067-EVIDENCE-CONTRACT-FOR-EDITXT.md), [ADR-068](../decisions/ADR-DISCOVERY-068-AUDITABLE-FORMAL-VERDICTS.md)
 
-**Tests:** `test_block_d_freeze_ledger_chain.py`, `test_block_e_biomedical.py`, `test_cited_registry.py`, `test_counterexample_search.py`, `test_determinism_and_counterexample_gate.py`, `test_ed_polarity_case.py`, `test_evidence_service.py`, `test_exactness_bailout_guard.py`, `test_formal_audit.py`, `test_formal_capabilities.py`, `test_formal_hypothesis.py`, `test_formal_smt.py`, `test_formal_workbench.py`, `test_formalization_gate.py`, `test_formalizer_v2.py`, `test_integer_variables.py`, `test_kernel_records.py`, `test_manuscript_audit.py`, `test_oase_adapter.py`, `test_openai_math_chain.py`, `test_preregistration.py`, `test_statement_fidelity.py`
+**Tests:** `test_block_d_freeze_ledger_chain.py`, `test_block_e_biomedical.py`, `test_cited_registry.py`, `test_counterexample_search.py`, `test_determinism_and_counterexample_gate.py`, `test_ed_polarity_case.py`, `test_evidence_service.py`, `test_exactness_bailout_guard.py`, `test_formal_audit.py`, `test_formal_capabilities.py`, `test_formal_hypothesis.py`, `test_formal_smt.py`, `test_formal_workbench.py`, `test_formalization_gate.py`, `test_formalizer_v2.py`, `test_integer_variables.py`, `test_kernel_records.py`, `test_manuscript_audit.py`, `test_oase_adapter.py`, `test_openai_math_chain.py`, `test_preregistration.py`, `test_residual_equivalence_gate.py`, `test_statement_fidelity.py`
 
 <a id="formalizer-gate"></a>
 
@@ -250,7 +252,7 @@ A GitHub Actions workflow (Lean kernel checks) runs the Lean kernel on a Linux r
 
 **ADRs:** [ADR-092](../decisions/ADR-DISCOVERY-092-RECORDED-KERNEL-CHECKS.md)
 
-**Tests:** `test_determinism_and_counterexample_gate.py`, `test_formal_capabilities.py`, `test_kernel_records.py`, `test_local_smoothing_case.py`, `test_preregistration.py`, `test_trivial_witness_probe.py`
+**Tests:** `test_determinism_and_counterexample_gate.py`, `test_epistemic_funnel_gate.py`, `test_formal_capabilities.py`, `test_kernel_records.py`, `test_local_smoothing_case.py`, `test_preregistration.py`, `test_trivial_witness_probe.py`
 
 ## Verification chain
 
@@ -359,7 +361,7 @@ Grades each claim on five rungs, by mechanical rules over recorded evidence: fro
 
 **ADRs:** [ADR-068](../decisions/ADR-DISCOVERY-068-AUDITABLE-FORMAL-VERDICTS.md), [ADR-070](../decisions/ADR-DISCOVERY-070-CELLULAR-AUTOMATA-BARRIER-AUDITOR.md), [ADR-070](../decisions/ADR-DISCOVERY-070-STATEMENT-FIDELITY-AUDIT.md), [ADR-076](../decisions/ADR-DISCOVERY-076-OBLIGATION-LEDGER.md), [ADR-080](../decisions/ADR-DISCOVERY-080-INTENT-PROBE-TRUST-LADDER-FIDELITY-SERVICE.md), [ADR-081](../decisions/ADR-DISCOVERY-081-PREREGISTERED-EXISTENCE-AUDIT.md), [ADR-092](../decisions/ADR-DISCOVERY-092-RECORDED-KERNEL-CHECKS.md)
 
-**Tests:** `test_block_d_freeze_ledger_chain.py`, `test_formal_capabilities.py`, `test_kernel_records.py`, `test_preregistration.py`
+**Tests:** `test_block_d_freeze_ledger_chain.py`, `test_epistemic_funnel_gate.py`, `test_formal_capabilities.py`, `test_kernel_records.py`, `test_preregistration.py`
 
 <a id="neurosymbolic-friction-memory"></a>
 
@@ -380,7 +382,7 @@ Separates ephemeral working memory, append-only audited episodic witness logs, a
 
 **ADRs:** none cited
 
-**Tests:** `test_neurosymbolic_friction_loop.py`, `test_search_fork_auditor.py`
+**Tests:** `test_epistemic_funnel_gate.py`, `test_neurosymbolic_friction_loop.py`, `test_search_fork_auditor.py`
 
 ## Statement and manuscript audits
 
@@ -497,7 +499,7 @@ Audits whether a pinned formal theorem derives its registered concrete witness c
 
 **ADRs:** [ADR-081](../decisions/ADR-DISCOVERY-081-PREREGISTERED-EXISTENCE-AUDIT.md)
 
-**Tests:** `test_witness_corollary_audit.py`
+**Tests:** `test_epistemic_funnel_gate.py`, `test_witness_corollary_audit.py`
 
 <a id="search-fork-auditor"></a>
 
@@ -593,7 +595,47 @@ Audits claimed mathematical counterexamples for constructive witness explicitnes
 
 **ADRs:** none cited
 
-**Tests:** `test_determinism_and_counterexample_gate.py`
+**Tests:** `test_determinism_and_counterexample_gate.py`, `test_residual_equivalence_gate.py`
+
+<a id="residual-equivalence-gate"></a>
+
+### Residual-equivalence and non-degenerate probe gate
+
+Audits claimed exact equation or model reductions with SymPy to extract omitted symbolic residuals, detect dropped singular-perturbation/higher-order derivative terms, flag special-case benchmarks where all examples lie on the zero-residual manifold, and synthesize non-degenerate counterexamples verified through the counterexample gate.
+
+| Module | Maturity | Endpoints using it |
+| --- | --- | --- |
+| [`python/discovery/residual_equivalence_gate.py`](../../python/discovery/residual_equivalence_gate.py) | Integrated | - |
+
+<details><summary>1 endpoint(s)</summary>
+
+| Method | Path | Summary |
+| --- | --- | --- |
+| POST | `/api/discovery/formal/residual-equivalence-audit` | Audits claimed exact equation or model reductions (e.g. Schrödinger/Madelung quantum Hamilton-Jacobi vs classical Hamilton-Jacobi) by extracting the exact SymPy residual, detecting omitted higher-order / singular-perturbation terms, checking whether all submitted examples lie on the degenerate zero-residual manifold, and synthesizing a verified non-degenerate counterexample witness. |
+
+</details>
+
+**CLI:** `coresearcher formal residual-equiv`
+
+**ADRs:** none cited
+
+**Tests:** `test_residual_equivalence_gate.py`
+
+<a id="epistemic-funnel-gate"></a>
+
+### Four-stage epistemic funnel gate
+
+Enforces the four-stage verification ordering across hygiene preflight, cheap Z3 falsification, statement fidelity and implicit assumption accounting, and Lean kernel certification wrapped in an independent AuditSeal.
+
+**Status:** Implemented and unit-tested; not yet exposed over the REST API or CLI.
+
+| Module | Maturity | Endpoints using it |
+| --- | --- | --- |
+| [`python/discovery/epistemic_funnel_gate.py`](../../python/discovery/epistemic_funnel_gate.py) | Tested | - |
+
+**ADRs:** none cited
+
+**Tests:** `test_epistemic_funnel_gate.py`
 
 ## Registry and ledgers
 
@@ -681,7 +723,7 @@ Separates self-reported generator claims from independently audited SHA-256 metr
 
 **ADRs:** none cited
 
-**Tests:** `test_determinism_and_counterexample_gate.py`, `test_neurosymbolic_friction_loop.py`, `test_preflight_data_gate.py`, `test_verification_cost_and_audit_seal.py`, `test_witness_corollary_audit.py`
+**Tests:** `test_determinism_and_counterexample_gate.py`, `test_epistemic_funnel_gate.py`, `test_neurosymbolic_friction_loop.py`, `test_preflight_data_gate.py`, `test_residual_equivalence_gate.py`, `test_verification_cost_and_audit_seal.py`, `test_witness_corollary_audit.py`
 
 ## Biomedical domain
 
@@ -1906,7 +1948,7 @@ Assembles the FastAPI application from the routers: CORS, rate limiting, API-key
 
 **ADRs:** [ADR-009](../decisions/ADR-DISCOVERY-009_DISCOVERY_WORKBENCH.md)
 
-**Tests:** `conftest.py`, `test_api_endpoints.py`, `test_api_security.py`, `test_autopoietic_closure_auditor.py`, `test_biomacromolecular_auditor.py`, `test_capability_map.py`, `test_cogentic_proof_orchestrator.py`, `test_determinism_and_counterexample_gate.py`, `test_era_empirical_engine.py`, `test_evidence_service.py`, `test_exactness_bailout_guard.py`, `test_frontier_math_flywheel.py`, `test_hakken_dream_rsi_engine.py`, `test_hypothesis_tournament_arena.py`, `test_research_lifecycle.py`, `test_search_fork_auditor.py`, `test_vega_decision_engine.py`
+**Tests:** `conftest.py`, `test_api_endpoints.py`, `test_api_security.py`, `test_autopoietic_closure_auditor.py`, `test_biomacromolecular_auditor.py`, `test_capability_map.py`, `test_cogentic_proof_orchestrator.py`, `test_determinism_and_counterexample_gate.py`, `test_era_empirical_engine.py`, `test_evidence_service.py`, `test_exactness_bailout_guard.py`, `test_frontier_math_flywheel.py`, `test_hakken_dream_rsi_engine.py`, `test_hypothesis_tournament_arena.py`, `test_research_lifecycle.py`, `test_residual_equivalence_gate.py`, `test_search_fork_auditor.py`, `test_vega_decision_engine.py`
 
 <a id="cli-shell"></a>
 
@@ -1926,7 +1968,7 @@ The `coresearcher` command: `serve` starts the API, `test` runs the test suite, 
 
 **ADRs:** [ADR-068](../decisions/ADR-DISCOVERY-068-AUDITABLE-FORMAL-VERDICTS.md), [ADR-085](../decisions/ADR-DISCOVERY-085-FREEZE-LEDGER-CHAIN.md), [ADR-086](../decisions/ADR-DISCOVERY-086-BIOMEDICAL-DOMAIN-TRANSFER.md)
 
-**Tests:** `test_cli.py`, `test_concordance_score.py`, `test_determinism_and_counterexample_gate.py`, `test_exactness_bailout_guard.py`, `test_research_package.py`, `test_search_fork_auditor.py`, `test_unknown_mechanism_v4.py`
+**Tests:** `test_cli.py`, `test_concordance_score.py`, `test_determinism_and_counterexample_gate.py`, `test_exactness_bailout_guard.py`, `test_research_package.py`, `test_residual_equivalence_gate.py`, `test_search_fork_auditor.py`, `test_unknown_mechanism_v4.py`
 
 <a id="research-lifecycle"></a>
 
@@ -1963,7 +2005,7 @@ Moves a research project through fixed stages (question, hypothesis, protocol, e
 
 **ADRs:** [ADR-063](../decisions/ADR-DISCOVERY-063-RESEARCH-LIFECYCLE-STAGE-GATES.md)
 
-**Tests:** `test_block_d_freeze_ledger_chain.py`, `test_evidence_service.py`, `test_neurosymbolic_friction_loop.py`, `test_research_lifecycle.py`, `test_research_package.py`, `test_search_fork_auditor.py`, `test_verification_cost_and_audit_seal.py`
+**Tests:** `test_block_d_freeze_ledger_chain.py`, `test_epistemic_funnel_gate.py`, `test_evidence_service.py`, `test_neurosymbolic_friction_loop.py`, `test_research_lifecycle.py`, `test_research_package.py`, `test_search_fork_auditor.py`, `test_verification_cost_and_audit_seal.py`
 
 <a id="research-packages"></a>
 
@@ -1990,7 +2032,7 @@ One file that carries a lifecycle project to another machine: its event log, eve
 
 **ADRs:** [ADR-063](../decisions/ADR-DISCOVERY-063-RESEARCH-LIFECYCLE-STAGE-GATES.md), [ADR-065](../decisions/ADR-DISCOVERY-065-RESEARCH-PACKAGES.md)
 
-**Tests:** `test_evidence_service.py`, `test_neurosymbolic_friction_loop.py`, `test_research_lifecycle.py`, `test_research_package.py`, `test_search_fork_auditor.py`, `test_verification_cost_and_audit_seal.py`
+**Tests:** `test_epistemic_funnel_gate.py`, `test_evidence_service.py`, `test_neurosymbolic_friction_loop.py`, `test_research_lifecycle.py`, `test_research_package.py`, `test_search_fork_auditor.py`, `test_verification_cost_and_audit_seal.py`
 
 <a id="capability-catalogue"></a>
 

@@ -485,6 +485,30 @@ files = ["python/discovery/counterexample_gate.py"]
 endpoints = ["POST /api/discovery/formal/counterexample-audit"]
 cli = ["formal counterexample"]
 
+[[capability]]
+id = "residual-equivalence-gate"
+title = "Residual-equivalence and non-degenerate probe gate"
+group = "statement-audits"
+what = """
+Audits claimed exact equation or model reductions with SymPy to extract omitted symbolic residuals, detect
+dropped singular-perturbation/higher-order derivative terms, flag special-case benchmarks where all examples lie
+on the zero-residual manifold, and synthesize non-degenerate counterexamples verified through the counterexample gate.
+"""
+files = ["python/discovery/residual_equivalence_gate.py"]
+endpoints = ["POST /api/discovery/formal/residual-equivalence-audit"]
+cli = ["formal residual-equiv"]
+
+[[capability]]
+id = "epistemic-funnel-gate"
+title = "Four-stage epistemic funnel gate"
+group = "statement-audits"
+what = """
+Enforces the four-stage verification ordering across hygiene preflight, cheap Z3 falsification, statement fidelity
+and implicit assumption accounting, and Lean kernel certification wrapped in an independent AuditSeal.
+"""
+status = "Implemented and unit-tested; not yet exposed over the REST API or CLI."
+files = ["python/discovery/epistemic_funnel_gate.py"]
+
 # --------------------------------------------------------------------------------------------- registry and ledgers
 
 [[capability]]

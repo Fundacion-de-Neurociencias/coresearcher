@@ -97,3 +97,10 @@ Entrypoints:
 * `CounterexampleStatementGate.audit(...)` separates verified constructive counterexamples (`VERIFIED_CONSTRUCTIVE_COUNTEREXAMPLE`) from definition-drifted negations (`REJECTED_STATEMENT_DRIFT_OR_DROPPED_HYPOTHESIS`), non-constructive stubs / unverified Lean `sorryAx` claims / exact-arithmetic falsifications (`REJECTED_NONCONSTRUCTIVE_OR_UNVERIFIED_WITNESS`), and tampered witness hashes (`REJECTED_TAMPERED_OR_INVALID_SPEC`).
 * Exposed via REST (`POST /api/discovery/formal/counterexample-audit`) and CLI (`coresearcher formal counterexample`).
 
+---
+
+## 10. Residual-Equivalence & Non-Degenerate Probe Gate (`residual_equivalence_gate.py`)
+
+* `ResidualEquivalenceAuditor.audit(...)` parses original vs. reduced equations (plus optional rewrite substitutions) in SymPy, computes exact residual $R = \mathrm{simplify}(\mathrm{orig} - \mathrm{red})$, detects omitted singular-perturbation / higher-order derivative terms (`singular_perturbation_dropped`), checks whether all submitted validation examples lie on $\{R = 0\}$ (`confounded_special_case_claim`), and automatically synthesizes a non-degenerate counterexample (e.g. anharmonic curvature) handed off to `CounterexampleStatementGate`.
+* Exposed via REST (`POST /api/discovery/formal/residual-equivalence-audit`) and CLI (`coresearcher formal residual-equiv`).
+

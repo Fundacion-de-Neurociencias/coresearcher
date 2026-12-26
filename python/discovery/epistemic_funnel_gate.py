@@ -1,0 +1,301 @@
+"""
+python/discovery/epistemic_funnel_gate.py - Mechanically Enforced 4-Stage Epistemic Funnel.
+
+Enforces the ordering and invariants documented in
+`docs/architecture/EPISTEMIC_PIPELINE_PRINCIPLES.md`:
+
+1. HYGIENE_PREFLIGHT:
+   If a `PreflightReport` is attached and its status is not `PASS`, halts immediately
+   (`BLOCKED_HYGIENE`) without running downstream formalization.
+2. CHEAP_FALSIFICATION:
+   Checks fast deterministic Z3 consistency (`FormalAnchor.z3_status != "UNSAT"`) and
+   optional `RankedVerificationPlan` affordability. If Z3 refutes the claim (`UNSAT`),
+   aborts immediately (`ABORTED_CHEAP_FALSIFICATION`) before spending Lean 4 or lab budget.
+3. STATEMENT_FIDELITY:
+   Requires:
+   - Explicit accounting of human-compressed implicit assumptions (`implicit_assumptions`
+     non-empty OR `no_implicit_assumptions_confirmed=True`).
+   - Statement audit fidelity in `("EQUIVALENT", "STRONGER")` with `lint_open_unreviewed == 0`.
+   - If a `WitnessAuditReport` is attached, `verdict != VACUOUS_RELATIVE_TO_INTENT`.
+   Any failure halts with `BLOCKED_FIDELITY_OR_IMPLICIT_ASSUMPTIONS` even if a Lean
+   kernel check was provided.
+4. LEAN_KERNEL_CERTIFICATION:
+   Verifies `formal_trust.assess(trust_evidence)` reaches `KERNEL_CHECKED` or
+   `INDEPENDENTLY_REPRODUCED`, and wraps the verdict in an `AuditSeal` enforcing
+   independent auditor identity and model-family decoupling (when `model_family` is set).
+"""
+
+from __future__ import annotations
+
+import hashlib
+from dataclasses import dataclass, field
+from enum import Enum
+from typing import Any, Dict, List, Optional, Sequence, Tuple
+
+from python.discovery import formal_trust
+from python.discovery.audit_seal import AuditSeal, MetricClaim, ProvenanceClass
+from python.discovery.formal_provenance import canonical
+from python.discovery.neurosymbolic_friction_loop import FormalAnchor
+from python.discovery.preflight_data_gate import PreflightReport, PreflightStatus
+from python.discovery.verification_cost_ranker import RankedVerificationPlan
+from python.discovery.witness_corollary_audit import WitnessAuditReport, WitnessAuditVerdict
+
+FUNNEL_SCHEMA = "coresearcher.epistemic_funnel/v1"
+
+
+class FunnelStage(str, Enum):
+    HYGIENE_PREFLIGHT = "HYGIENE_PREFLIGHT"
+    CHEAP_FALSIFICATION = "CHEAP_FALSIFICATION"
+    STATEMENT_FIDELITY = "STATEMENT_FIDELITY"
+    LEAN_KERNEL_CERTIFICATION = "LEAN_KERNEL_CERTIFICATION"
+
+
+class FunnelDecision(str, Enum):
+    CERTIFIED = "CERTIFIED"
+    BLOCKED_HYGIENE = "BLOCKED_HYGIENE"
+    ABORTED_CHEAP_FALSIFICATION = "ABORTED_CHEAP_FALSIFICATION"
+    BLOCKED_FIDELITY_OR_IMPLICIT_ASSUMPTIONS = "BLOCKED_FIDELITY_OR_IMPLICIT_ASSUMPTIONS"
+    BLOCKED_KERNEL_OR_AUDIT = "BLOCKED_KERNEL_OR_AUDIT"
+
+
+@dataclass(frozen=True)
+class FunnelReceipt:
+    claim_id: str
+    decision: FunnelDecision
+    highest_stage_reached: FunnelStage
+    stages_passed: Tuple[FunnelStage, ...]
+    blockers: Tuple[str, ...]
+    implicit_assumptions: Tuple[str, ...]
+    trust_rung: Optional[str]
+    audit_seal: Optional[Dict[str, Any]]
+    receipt_sha256: str
+    schema: str = FUNNEL_SCHEMA
+
+    def to_dict(self) -> Dict[str, Any]:
+        return {
+            "schema": self.schema,
+            "claim_id": self.claim_id,
+            "decision": self.decision.value,
+            "highest_stage_reached": self.highest_stage_reached.value,
+            "stages_passed": [s.value for s in self.stages_passed],
+            "blockers": list(self.blockers),
+            "implicit_assumptions": list(self.implicit_assumptions),
+            "trust_rung": self.trust_rung,
+            "audit_seal": self.audit_seal,
+            "receipt_sha256": self.receipt_sha256,
+        }
+
+
+def _build_receipt(
+    claim_id: str,
+    decision: FunnelDecision,
+    highest: FunnelStage,
+    passed: List[FunnelStage],
+    blockers: List[str],
+    implicit_assumptions: Tuple[str, ...],
+    trust_rung: Optional[str],
+    audit_seal: Optional[Dict[str, Any]],
+) -> FunnelReceipt:
+    payload = {
+        "schema": FUNNEL_SCHEMA,
+        "claim_id": claim_id,
+        "decision": decision.value,
+        "highest_stage_reached": highest.value,
+        "stages_passed": [s.value for s in passed],
+        "blockers": blockers,
+        "implicit_assumptions": list(implicit_assumptions),
+        "trust_rung": trust_rung,
+        "audit_seal": audit_seal,
+    }
+    digest = hashlib.sha256(canonical(payload)).hexdigest()
+    return FunnelReceipt(
+        claim_id=claim_id,
+        decision=decision,
+        highest_stage_reached=highest,
+        stages_passed=tuple(passed),
+        blockers=tuple(blockers),
+        implicit_assumptions=implicit_assumptions,
+        trust_rung=trust_rung,
+        audit_seal=audit_seal,
+        receipt_sha256=digest,
+    )
+
+
+def evaluate_epistemic_funnel(
+    claim_id: str,
+    *,
+    trust_evidence: Dict[str, Any],
+    preflight_report: Optional[PreflightReport] = None,
+    formal_anchor: Optional[FormalAnchor] = None,
+    verification_plan: Optional[RankedVerificationPlan] = None,
+    witness_report: Optional[WitnessAuditReport] = None,
+    implicit_assumptions: Optional[Sequence[str]] = None,
+    no_implicit_assumptions_confirmed: bool = False,
+    generator_id: str = "generator",
+    auditor_id: Optional[str] = None,
+    auditor_role: str = "VERIFIER_TOOL",
+    generator_model_family: Optional[str] = None,
+    auditor_model_family: Optional[str] = None,
+) -> FunnelReceipt:
+    """Enforce the 4-stage verification funnel and return a sealed FunnelReceipt."""
+    if not claim_id.strip():
+        raise ValueError("claim_id must be non-empty.")
+
+    assumptions = tuple(a.strip() for a in (implicit_assumptions or []) if a and a.strip())
+    passed: List[FunnelStage] = []
+
+    # --- Stage 1: HYGIENE_PREFLIGHT ---
+    if preflight_report is not None and preflight_report.status != PreflightStatus.PASS:
+        return _build_receipt(
+            claim_id,
+            FunnelDecision.BLOCKED_HYGIENE,
+            FunnelStage.HYGIENE_PREFLIGHT,
+            passed,
+            [f"Stage 1 failed: preflight_report.status={preflight_report.status.value}"],
+            assumptions,
+            None,
+            None,
+        )
+    passed.append(FunnelStage.HYGIENE_PREFLIGHT)
+
+    # --- Stage 2: CHEAP_FALSIFICATION ---
+    stage2_blockers: List[str] = []
+    if formal_anchor is not None and formal_anchor.z3_status == "UNSAT":
+        stage2_blockers.append("Stage 2 aborted: Z3 FormalAnchor is UNSAT (claim refuted cheaply).")
+    if verification_plan is not None and not verification_plan.affordable:
+        stage2_blockers.append(
+            f"Stage 2 aborted: verification plan not affordable ({verification_plan.affordability_reason})."
+        )
+    if stage2_blockers:
+        return _build_receipt(
+            claim_id,
+            FunnelDecision.ABORTED_CHEAP_FALSIFICATION,
+            FunnelStage.CHEAP_FALSIFICATION,
+            passed,
+            stage2_blockers,
+            assumptions,
+            None,
+            None,
+        )
+    passed.append(FunnelStage.CHEAP_FALSIFICATION)
+
+    # --- Stage 3: STATEMENT_FIDELITY & DECOMPRESSED ASSUMPTIONS ---
+    stage3_blockers: List[str] = []
+    if not assumptions and not no_implicit_assumptions_confirmed:
+        stage3_blockers.append(
+            "Stage 3 blocked: implicit human assumptions must be explicitly listed or "
+            "no_implicit_assumptions_confirmed=True must be set."
+        )
+
+    audit = trust_evidence.get("statement_audit")
+    if not isinstance(audit, dict):
+        stage3_blockers.append("Stage 3 blocked: trust_evidence.statement_audit is missing.")
+    else:
+        fidelity = audit.get("fidelity")
+        if fidelity not in formal_trust.AUDIT_ACCEPTS:
+            stage3_blockers.append(
+                f"Stage 3 blocked: statement_audit.fidelity={fidelity!r} not in {list(formal_trust.AUDIT_ACCEPTS)}."
+            )
+        open_lint = audit.get("lint_open_unreviewed")
+        if open_lint != 0:
+            stage3_blockers.append(
+                f"Stage 3 blocked: statement_audit.lint_open_unreviewed={open_lint!r} (must be 0)."
+            )
+
+    if witness_report is not None and witness_report.verdict == WitnessAuditVerdict.VACUOUS_RELATIVE_TO_INTENT:
+        stage3_blockers.append(
+            "Stage 3 blocked: witness_report.verdict is VACUOUS_RELATIVE_TO_INTENT."
+        )
+
+    if stage3_blockers:
+        return _build_receipt(
+            claim_id,
+            FunnelDecision.BLOCKED_FIDELITY_OR_IMPLICIT_ASSUMPTIONS,
+            FunnelStage.STATEMENT_FIDELITY,
+            passed,
+            stage3_blockers,
+            assumptions,
+            None,
+            None,
+        )
+    passed.append(FunnelStage.STATEMENT_FIDELITY)
+
+    # --- Stage 4: LEAN_KERNEL_CERTIFICATION & AUDIT SEAL ---
+    assessment = formal_trust.assess(trust_evidence)
+    rung = assessment.get("rung")
+    stage4_blockers: List[str] = []
+
+    if rung not in (
+        formal_trust.TrustRung.KERNEL_CHECKED.value,
+        formal_trust.TrustRung.INDEPENDENTLY_REPRODUCED.value,
+    ):
+        stage4_blockers.append(
+            f"Stage 4 blocked: trust rung is {rung!r}; requires KERNEL_CHECKED or INDEPENDENTLY_REPRODUCED "
+            f"(stopped_by={assessment.get('stopped_by')})."
+        )
+
+    same_family = (
+        generator_model_family is not None
+        and auditor_model_family is not None
+        and generator_model_family.strip().lower() == auditor_model_family.strip().lower()
+    )
+    if same_family:
+        stage4_blockers.append(
+            f"Stage 4 blocked: generator and auditor share model_family {generator_model_family!r}."
+        )
+
+    stmt_sha = (trust_evidence.get("statement") or {}).get("sha256")
+    if (
+        not stage4_blockers
+        and auditor_id
+        and auditor_id.strip() != generator_id.strip()
+        and auditor_role != "AGENT"
+        and isinstance(stmt_sha, str)
+    ):
+        claim = MetricClaim(
+            metric_name="epistemic_funnel_certified",
+            value=True,
+            provenance=ProvenanceClass.INDEPENDENTLY_AUDITED,
+            generator_id=generator_id,
+            auditor_id=auditor_id,
+            auditor_role=auditor_role,
+            evidence_sha256=stmt_sha,
+            model_family=auditor_model_family,
+            notes=f"rung={rung}",
+        )
+    else:
+        claim = MetricClaim(
+            metric_name="epistemic_funnel_certified",
+            value=False,
+            provenance=ProvenanceClass.SELF_REPORTED,
+            generator_id=generator_id,
+            model_family=generator_model_family,
+            notes=f"rung={rung}; blockers={stage4_blockers or ['missing independent auditor']}",
+        )
+        if not stage4_blockers:
+            stage4_blockers.append("Stage 4 blocked: independent auditor_id distinct from generator_id is required.")
+
+    seal = AuditSeal.build(claim_id, [claim])
+    if stage4_blockers:
+        return _build_receipt(
+            claim_id,
+            FunnelDecision.BLOCKED_KERNEL_OR_AUDIT,
+            FunnelStage.LEAN_KERNEL_CERTIFICATION,
+            passed,
+            stage4_blockers,
+            assumptions,
+            rung,
+            seal.to_dict(),
+        )
+
+    passed.append(FunnelStage.LEAN_KERNEL_CERTIFICATION)
+    return _build_receipt(
+        claim_id,
+        FunnelDecision.CERTIFIED,
+        FunnelStage.LEAN_KERNEL_CERTIFICATION,
+        passed,
+        [],
+        assumptions,
+        rung,
+        seal.to_dict(),
+    )

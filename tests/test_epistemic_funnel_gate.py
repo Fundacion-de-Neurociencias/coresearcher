@@ -212,3 +212,59 @@ def test_capability_efficiency_telemetry_distinguishes_brute_force_from_learned_
     assert receipt.decision == FunnelDecision.CERTIFIED
     assert receipt.efficiency_telemetry["is_brute_force_heavy"] is False
     assert receipt.efficiency_telemetry["reused_failure_lessons"] == 4
+
+
+def test_funnel_receipt_exports_from_discovery_and_packages_into_crpkg(tmp_path):
+    import json
+    from python.discovery import (
+        AuditSeal,
+        FunnelDecision as ExportedDecision,
+        evaluate_epistemic_funnel as exported_evaluate,
+    )
+    from python.discovery.research_lifecycle import ActorRole, LifecycleService
+    from python.discovery.research_package import export_package, import_package
+
+    assert ExportedDecision is FunnelDecision
+    assert AuditSeal is not None
+
+    receipt = exported_evaluate(
+        "gold-gap-crpkg",
+        trust_evidence=_valid_trust_evidence(),
+        implicit_assumptions=["Tangent disks intersection has zero Lebesgue measure"],
+        generator_id="mistral-gen",
+        auditor_id="lean-auditor",
+        generator_model_family="mistral",
+        auditor_model_family="qwen",
+        capability_telemetry=CapabilityEfficiencyTelemetry(
+            candidates_explored=5,
+            tokens_consumed=12_000,
+            reused_failure_lessons=2,
+            self_review_revisions=1,
+        ),
+    )
+    assert receipt.decision == FunnelDecision.CERTIFIED
+
+    rel = "runs/funnel_receipt.json"
+    receipt_path = tmp_path / rel
+    receipt_path.parent.mkdir(parents=True, exist_ok=True)
+    raw = (json.dumps(receipt.to_dict(), sort_keys=True, indent=2) + "\n").encode("utf-8")
+    receipt_path.write_bytes(raw)
+    sha = hashlib.sha256(raw).hexdigest()
+
+    svc = LifecycleService()
+    svc.create_project("funnel-demo", "FunnelReceipt package demo", template="benchmark")
+    svc.submit_result("funnel-demo", "question.owner", True, "mistral-gen", ActorRole.AGENT)
+    svc.submit_result(
+        "funnel-demo",
+        "question.statement",
+        True,
+        "lean-auditor",
+        ActorRole.VERIFIER_TOOL,
+        artifact_path=rel,
+        sha256=sha,
+    )
+    data, manifest = export_package(svc, "funnel-demo", tmp_path)
+    pkg = import_package(data)
+    assert rel in pkg.summary()["artifacts"]
+    assert json.loads(pkg.objects[sha].decode("utf-8"))["receipt_sha256"] == receipt.receipt_sha256
+    assert manifest["audit_provenance"]["overall_status"] == ProvenanceClass.MIXED_UNAUDITED_CLAIMS.value

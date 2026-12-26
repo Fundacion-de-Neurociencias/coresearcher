@@ -524,6 +524,19 @@ files = ["python/discovery/state_update_equivalence.py"]
 endpoints = ["POST /api/discovery/formal/state-update-equivalence"]
 cli = ["formal state-update-equiv"]
 
+[[capability]]
+id = "complexity-seam-and-barrier-gate"
+title = "Cross-lemma quantifier seam, barrier evasion, and streaming transcript gate"
+group = "statement-audits"
+what = """
+Audits complexity separation proofs (such as NEXP != TC0 or P != NP) across Z3/lattice cross-lemma regime
+and quantifier seams, mandatory Relativization / Natural Proofs / Algebrization evasion accounting, hidden-constant
+asymptotic crossover domination, and O(1)-RAM streaming multi-model JSONL transcript logs for ad-hoc patches.
+"""
+files = ["python/discovery/complexity_seam_and_barrier_gate.py"]
+endpoints = ["POST /api/discovery/formal/complexity-seam-audit"]
+cli = ["formal complexity-seam"]
+
 # --------------------------------------------------------------------------------------------- registry and ledgers
 
 [[capability]]

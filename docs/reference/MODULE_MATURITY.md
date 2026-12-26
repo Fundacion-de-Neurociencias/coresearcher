@@ -8,7 +8,7 @@ supports; see the [claims register](CLAIMS_REGISTER.md) for that.
 
 | Level | Meaning | Modules |
 | --- | --- | --- |
-| Integrated | Used by the API and covered by tests | 39 |
+| Integrated | Used by the API and covered by tests | 40 |
 | Tested | Covered by tests, not reachable from the API | 77 |
 | Exercised | Referenced only by benchmark or demo scripts | 18 |
 | Prototype | No test, route or script references it | 19 |
@@ -43,6 +43,7 @@ supports; see the [claims register](CLAIMS_REGISTER.md) for that.
 | `cogentic_proof_orchestrator` | Tested | - | yes | - |
 | `cognitive_memory` | Tested | - | yes | - |
 | `collatz_case` | Tested | - | yes | yes |
+| `complexity_seam_and_barrier_gate` | Integrated | yes | yes | - |
 | `constraint_box` | Prototype | - | - | - |
 | `constraint_court` | Prototype | - | - | - |
 | `constraint_discovery_engine` | Prototype | - | - | - |

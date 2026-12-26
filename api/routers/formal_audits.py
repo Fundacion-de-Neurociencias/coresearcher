@@ -1463,3 +1463,24 @@ def spec_first_swarm_audit_endpoint(payload: dict) -> dict:
         return verify_spec_first_swarm(contract)
     except Exception as e:
         raise HTTPException(status_code=400, detail=str(e))
+
+
+@router.post(
+    "/api/discovery/formal/complexity-seam-audit",
+    summary="Cross-Lemma Quantifier Seam, Barrier Evasion & Streaming Transcript Gate",
+    tags=["Formal Audits"],
+    dependencies=[Depends(require_api_key)],
+)
+def complexity_seam_audit_endpoint(payload: dict) -> dict:
+    """
+    Audits complexity-separation proof pipelines (e.g. NEXP != TC0, P != NP) across
+    cross-lemma regime/quantifier seams in Z3, Relativization/Natural-Proofs/Algebrization
+    evasion accounting, asymptotic hidden-constant crossover bounds, and streaming multi-model
+    JSONL proof transcripts.
+    """
+    try:
+        from python.discovery.complexity_seam_and_barrier_gate import ComplexitySeamAndBarrierAuditor
+
+        return ComplexitySeamAndBarrierAuditor.audit_payload(payload).to_dict()
+    except Exception as e:
+        raise HTTPException(status_code=400, detail=str(e))

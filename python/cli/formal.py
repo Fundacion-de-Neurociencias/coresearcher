@@ -486,6 +486,27 @@ def spec_first_check(args: argparse.Namespace) -> int:
     return 0 if output["passed"] else formal_status.EXIT_REFUSAL
 
 
+def complexity_seam(args: argparse.Namespace) -> int:
+    """Audits complexity proof seams, barrier evasion accounts, asymptotic crossovers, and streaming transcripts."""
+    from python.discovery.complexity_seam_and_barrier_gate import ComplexitySeamAndBarrierAuditor
+
+    raw = _read_json(Path(args.spec), "complexity seam audit spec")
+    if not isinstance(raw, dict):
+        raise CliError("complexity seam audit spec must be a JSON object", formal_status.EXIT_REFUSAL)
+    if args.transcript:
+        raw = {**raw, "transcript_jsonl_path": str(args.transcript)}
+    try:
+        report = ComplexitySeamAndBarrierAuditor.audit_payload(raw)
+    except (TypeError, ValueError, FileNotFoundError) as exc:
+        raise CliError(str(exc), formal_status.EXIT_REFUSAL) from exc
+
+    output = report.to_dict()
+    if args.out:
+        _write_json(Path(args.out), output)
+    print(json.dumps(output, indent=2, ensure_ascii=False))
+    return 0 if report.passed else formal_status.EXIT_REFUSAL
+
+
 def _record_run(
     request: Dict[str, Any], args: argparse.Namespace, subcommand: str, clients: Optional[Dict[str, Any]] = None
 ) -> int:
@@ -948,6 +969,14 @@ def add_parser(subparsers) -> None:
     p_sf2.add_argument("--spec", required=True, help="JSON SwarmExecutionContract file")
     p_sf2.add_argument("--out", default=None, help="Optional output JSON report path")
 
+    p_cs = sub.add_parser(
+        "complexity-seam",
+        help="Audit complexity proof lemma seams, barrier evasion accounting, scaling crossovers, and transcripts",
+    )
+    p_cs.add_argument("--spec", required=True, help="JSON ComplexityProofAuditSpec file")
+    p_cs.add_argument("--transcript", default=None, help="Optional JSONL transcript file to stream-audit")
+    p_cs.add_argument("--out", default=None, help="Optional output JSON report path")
+
     p_doc = sub.add_parser("doctor", help="Report z3, Lean and formalizer availability and the thresholds in force")
     p_doc.add_argument("--probe", action="store_true", help="Also contact the formalizer endpoint")
 
@@ -968,10 +997,11 @@ def main(args: argparse.Namespace) -> int:
         "residual-equiv": residual_equiv,
         "state-update-equiv": state_update_equiv,
         "spec-first-check": spec_first_check,
+        "complexity-seam": complexity_seam,
     }
     if not getattr(args, "formal_command", None):
         print(
-            "usage: coresearcher formal {run,analyze,fidelity,lean-lint,manuscript,trust,search-forks,exactness-bailout,determinism-check,counterexample,residual-equiv,state-update-equiv,spec-first-check,doctor} ...",
+            "usage: coresearcher formal {run,analyze,fidelity,lean-lint,manuscript,trust,search-forks,exactness-bailout,determinism-check,counterexample,residual-equiv,state-update-equiv,spec-first-check,complexity-seam,doctor} ...",
             file=sys.stderr,
         )
         return 2
